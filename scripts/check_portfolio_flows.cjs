@@ -93,6 +93,12 @@ async function researchTopics(page) {
   await page.goto(origin + '/publications/#interest-' + slug, { waitUntil: 'domcontentloaded' });
   const selected = topic => page.locator('[data-map-select="' + topic + '"][aria-expanded="true"]');
   await selected(slug).waitFor();
+  const list = page.locator('[data-research-map]');
+  const buttons = list.locator('[data-map-select]');
+  const count = await buttons.count();
+  assert.equal(await list.locator('.topic-figure').count(), count);
+  assert.equal(await list.locator('.topic-figure:visible').count(), 1);
+  assert.ok(await list.locator('.is-expanded .topic-figure img[alt]').isVisible());
   assert.ok(await page.locator('#context-' + slug).isVisible());
   assert.ok((await page.locator('#context-' + slug + ' p').textContent()).trim());
   const next = page.locator('[data-map-select="' + linked + '"]');
@@ -105,9 +111,47 @@ async function researchTopics(page) {
   await selected(slug).waitFor();
   await page.goForward();
   await selected(linked).waitFor();
+  const related = 'multimodal-sensing';
+  await list.locator('.is-expanded .topic-relations a[href="#interest-' + related + '"]').press('Enter');
+  await selected(related).waitFor();
+  assert.ok(await selected(related).evaluate(button => button === document.activeElement));
+  assert.ok(await list.locator('.is-expanded .topic-visual svg').isVisible());
+  assert.match(await list.locator('.is-expanded figcaption').innerText(), /concept illustration/i);
+  assert.equal(new URL(page.url()).hash, '#interest-' + related);
+  // Capture the request without writing to the desktop clipboard.
+  const copy = await list.locator('.is-expanded .topic-permalink').evaluate(link => {
+    let address;
+    document.addEventListener('site:copy', event => {
+      event.stopImmediatePropagation();
+      address = event.detail.text;
+    }, { capture: true, once: true });
+    link.click();
+    return address;
+  });
+  assert.equal(copy, page.url());
   await page.locator('[data-map-hub]').press('Enter');
   assert.equal(await page.locator('.research-map-context:visible').count(), 0);
   assert.equal(new URL(page.url()).hash, '#research-interests');
+  assert.equal(await list.locator('.topic-summary:visible').count(), count);
+  if (page.viewportSize().width > 760) {
+    await buttons.last().focus();
+    await list.locator('.research-map-node:last-child.is-previewed').waitFor();
+    assert.equal(new URL(page.url()).hash, '#research-interests');
+  } else {
+    assert.equal(await list.locator('.topic-figure:visible').count(), count);
+  }
+  await page.emulateMedia({ media: 'print' });
+  assert.equal(await list.locator('.research-map-context:visible').count(), count);
+  await page.emulateMedia({ media: 'screen' });
+
+  // A late topic used to open with the top of its illustration above the viewport.
+  const last = await buttons.last().getAttribute('data-map-select');
+  await page.goto(origin + '/publications/#interest-' + last, { waitUntil: 'domcontentloaded' });
+  await selected(last).waitFor();
+  await page.waitForFunction(() => {
+    const top = document.querySelector('.is-expanded .topic-visual').getBoundingClientRect().top;
+    return top >= 0 && top < innerHeight / 2;
+  });
 }
 
 async function curriculumVitae(page) {

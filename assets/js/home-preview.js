@@ -1,47 +1,5 @@
 (() => {
-  const jumpBar = document.querySelector('.home-jumps');
-  const jumps = [...document.querySelectorAll('.home-jumps a')].map(link => ({
-    link, heading: document.getElementById(link.hash.slice(1)),
-  })).filter(item => item.heading);
-  // One pill slides between sections; the current link keeps its own state without it.
-  const pill = jumpBar && document.createElement('div');
-  if (pill) {
-    pill.className = 'home-jumps-pill';
-    pill.setAttribute('aria-hidden', 'true');
-    jumpBar.append(pill);
-    jumpBar.classList.add('has-pill');
-  }
-  let marked = null;
-  function placePill(item) {
-    if (!pill) return;
-    if (!item) { pill.classList.remove('is-visible'); return; }
-    const bar = jumpBar.getBoundingClientRect();
-    const rect = item.link.getBoundingClientRect();
-    pill.style.setProperty('--pill-x', `${(rect.left - bar.left - jumpBar.clientLeft).toFixed(1)}px`);
-    pill.style.setProperty('--pill-w', `${rect.width.toFixed(1)}px`);
-    pill.classList.add('is-visible');
-  }
-  let scheduled = false;
-  function markSection() {
-    scheduled = false;
-    const endOfPage = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
-    const current = endOfPage ? jumps.at(-1) : jumps.filter(item => item.heading.getBoundingClientRect().top <= 120).at(-1);
-    for (const item of jumps) {
-      if (item === current) item.link.setAttribute('aria-current', 'location');
-      else item.link.removeAttribute('aria-current');
-    }
-    if (current !== marked) { marked = current; placePill(current); }
-  }
-  if ('ResizeObserver' in window && jumpBar) new ResizeObserver(() => placePill(marked)).observe(jumpBar);
-  function scheduleUpdate() {
-    if (!scheduled) requestAnimationFrame(markSection);
-    scheduled = true;
-  }
-  window.addEventListener('scroll', scheduleUpdate, { passive: true });
-  window.addEventListener('resize', scheduleUpdate);
-  window.addEventListener('pageshow', scheduleUpdate);
-  markSection();
-
+  'use strict';
   const dialog = document.querySelector('#quick-look');
   if (!dialog || typeof dialog.showModal !== 'function') return;
   const projects = [...document.querySelectorAll('.selected-project')].map(row => ({
@@ -56,15 +14,59 @@
   let selected = 0;
   let opener;
 
-  function showProject(index) {
-    if (dialog.open) body.dataset.step = index > selected ? 'next' : 'previous';
-    else delete body.dataset.step;
-    selected = (index + projects.length) % projects.length;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const wrap = index => (index + projects.length) % projects.length;
+  let drag, track, offset = 0, frame;
+  function place(x) {
+    offset = x;
+    track.style.transform = x ? 'translate3d(' + x + 'px,0,0)' : '';
+  }
+  function clearTrack() {
+    cancelAnimationFrame(frame);
+    if (!track) return;
+    place(0);
+    track.querySelectorAll('[aria-hidden]').forEach(img => img.remove());
+  }
+  function stop() {
+    drag = null;
+    clearTrack();
+  }
+  function neighbor(side) {
+    if (track.querySelector('[data-side="' + side + '"]')) return;
+    const img = projects[wrap(selected + side)].template.content.querySelector('img').cloneNode();
+    img.dataset.side = side;
+    img.setAttribute('aria-hidden', 'true');
+    img.style.left = side * 100 + '%';
+    track.append(img);
+  }
+  // Critically damped, with position and release velocity in px and px/s.
+  // Keeping the current offset lets another touch interrupt the return.
+  function settle(distance, velocity) {
+    if (reduce.matches || !distance) { stop(); return; }
+    neighbor(-Math.sign(distance));
+    const start = performance.now();
+    const omega = 2 * Math.PI / .3;
+    velocity = Math.max(-Math.abs(distance) * omega, Math.min(Math.abs(distance) * omega, velocity));
+    function step(now) {
+      const t = Math.max(0, now - start) / 1000;
+      const x = (distance + (velocity + omega * distance) * t) * Math.exp(-omega * t);
+      if (Math.abs(x) < .35) { stop(); return; }
+      place(x);
+      frame = requestAnimationFrame(step);
+    }
+    step(start);
+  }
+  function showProject(index, distance = 0, velocity = 0) {
+    stop();
+    body.toggleAttribute('data-step', !!distance);
+    selected = wrap(index);
     body.replaceChildren(projects[selected].template.content.cloneNode(true));
+    track = body.querySelector('.quick-track');
     const position = (selected + 1) + ' of ' + projects.length;
     counter.textContent = position;
     status.textContent = body.querySelector('h2').textContent + ', ' + position;
     dialog.scrollTop = 0;
+    if (distance) settle(distance, velocity);
   }
   projects.forEach(({ trigger }, index) => {
     trigger.hidden = false;
@@ -76,8 +78,8 @@
     });
   });
   previous.hidden = next.hidden = projects.length < 2;
-  previous.addEventListener('click', () => showProject(selected - 1));
-  next.addEventListener('click', () => showProject(selected + 1));
+  previous.addEventListener('click', event => showProject(selected - 1, event.detail ? -track.offsetWidth : 0));
+  next.addEventListener('click', event => showProject(selected + 1, event.detail ? +track.offsetWidth : 0));
   dialog.querySelector('[data-quick-close]').addEventListener('click', () => dialog.close());
   dialog.addEventListener('keydown', event => {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -86,19 +88,47 @@
       showProject(selected + (event.key === 'ArrowLeft' ? -1 : 1));
     }
   });
-  // Horizontal swipes turn the page. The browser retains vertical scroll and pinch zoom.
-  let touchStart;
+  // Only lock a horizontal drag. Vertical scrolling and pinch zoom stay native.
   body.addEventListener('pointerdown', event => {
-    touchStart = event.pointerType === 'touch' && event.isPrimary && event.target.closest('.quick-figure img')
-      ? { id: event.pointerId, x: event.clientX, y: event.clientY } : null;
+    if (projects.length < 2 || event.pointerType !== 'touch' || !event.isPrimary || !event.target.closest('.quick-media')) return;
+    cancelAnimationFrame(frame);
+    drag = { id:event.pointerId, x:event.clientX, y:event.clientY, start:offset, width:track.offsetWidth,
+      last:event.clientX, time:event.timeStamp, velocity:0, active:false, still:reduce.matches };
   });
-  body.addEventListener('pointercancel', () => { touchStart = null; });
-  body.addEventListener('pointerup', event => {
-    if (!touchStart || touchStart.id !== event.pointerId) return;
-    const deltaX = event.clientX - touchStart.x;
-    const deltaY = event.clientY - touchStart.y;
-    touchStart = null;
-    if (Math.abs(deltaX) > 46 && Math.abs(deltaX) > 1.5 * Math.abs(deltaY)) showProject(selected + (deltaX < 0 ? 1 : -1));
+  body.addEventListener('pointermove', event => {
+    if (drag?.id !== event.pointerId) return;
+    const dx = event.clientX - drag.x;
+    if (!drag.active) {
+      if (Math.abs(dx) < 6 || Math.abs(dx) <= Math.abs(event.clientY - drag.y)) return;
+      drag.active = true;
+      body.setPointerCapture(event.pointerId);
+      if (!drag.still) { neighbor(-1); neighbor(1); }
+    }
+    const elapsed = Math.max(8, event.timeStamp - drag.time);
+    drag.velocity = drag.velocity * .45 + .55 * (event.clientX - drag.last) * 1000 / elapsed;
+    drag.time = event.timeStamp;
+    drag.last = event.clientX;
+    if (!drag.still) place(Math.max(-drag.width, Math.min(drag.width, drag.start + dx)));
+  });
+  function release(event) {
+    // Transferring implicit capture from the image emits a bubbling loss first.
+    if (event.type === 'lostpointercapture' && event.target !== body) return;
+    if (drag?.id !== event.pointerId) return;
+    const { active, x, width, time, velocity, still } = drag;
+    drag = null;
+    if (!active || event.type !== 'pointerup') { settle(offset, 0); return; }
+    const speed = event.timeStamp - time < 80 ? velocity : 0;
+    const projected = (still ? event.clientX - x : offset) + speed * .10;
+    if (Math.abs(projected) < width * .27) { settle(offset, speed); return; }
+    const direction = projected < 0 ? 1 : -1;
+    showProject(selected + direction, still ? 0 : offset + direction * width, speed);
+  }
+  ['pointerup','pointercancel','lostpointercapture'].forEach(type => body.addEventListener(type, release));
+  reduce.addEventListener('change', () => {
+    // A preference change settles motion without swallowing a gesture in progress.
+    if (!reduce.matches) return;
+    if (drag) drag.still = true;
+    clearTrack();
   });
   dialog.addEventListener('click', event => {
     if (event.target !== dialog) return;
@@ -106,6 +136,8 @@
     if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
   });
   dialog.addEventListener('close', () => {
+    if (dialog.open) return;
+    stop();
     document.body.classList.remove('quick-open');
     if (!document.querySelector('dialog[open]')) opener?.focus({ preventScroll: true });
   });

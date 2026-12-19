@@ -1,5 +1,4 @@
-/* Research shows the existing demonstrations before the broader interests.
-   Loaded only on /publications/; the shared document width and media controls stay intact. */
+/* Research interests, followed by the project and lab demonstrations. */
 .research-page .research-projects {
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
@@ -18,44 +17,26 @@
 }
 .research-projects .research-project-media { width:100%; }
 .research-projects .research-project-copy { padding-top:16px; }
-.research-projects .project-meta { margin-bottom:7px; font-size:12px; }
-.research-projects .research-project-copy h3 { font-size:20px; }
-.research-projects .research-project-links { gap:8px 16px; }
+.research-projects .project-meta { margin-bottom:7px; font:var(--label-font); }
 
 @media (max-width:760px) {
   .research-page .research-projects { grid-template-columns:1fr; gap:28px; }
   .research-projects .research-project + .research-project { padding-top:24px; border-top:1px solid var(--line); }
   .research-projects .research-project-copy { padding-top:14px; }
-  .research-projects .research-project-copy h3 { font-size:19px; }
-  
-  
-  
-  
-  
-  
-  
-  
-  
 }
 
 @media print {
   .research-page .research-projects { display:block; }
   .research-projects .research-project + .research-project { margin-top:22px; }
-  
-  
-  
 }
 
-.research-heading > p { max-width:55ch; font-size:clamp(17px,2.3vw,21px); line-height:1.5; }
-.research-heading .folio-jumps { margin-block:24px 0; }
-.research-page [id] { scroll-margin-top:95px; }
-.research-page .section-heading { align-items:center; }
-.research-page .section-heading > a, .research-page .publication-empty a { display:inline-flex; align-items:center; gap:6px; min-height:44px; }
+.research-page [id] { scroll-margin-top:calc(clamp(12px,4vh,44px) + var(--topic-offset,0px)); }
+.research-page .section-heading > a, .research-page .publication-empty a { display:inline-flex; align-items:center; gap:4px; min-height:44px; font:var(--body-font); }
 .research-page .section-heading .icon, .research-page .publication-empty .icon { width:15px; height:15px; }
 .research-projects .project-meta { display:flex; align-items:center; justify-content:space-between; }
-.research-projects .research-project-copy h3, .research-page .lab-demo-copy h3 { font-size:clamp(19px,2.4vw,23px); font-weight:550; line-height:1.23; letter-spacing:-.026em; }
 .method-specs { margin-top:12px; border-block:1px solid var(--line); }
-.method-specs summary { padding:11px 0; color:var(--accent); font-size:13px; font-weight:550; cursor:pointer; }
+.method-specs summary { padding:11px 0; min-height:44px; color:var(--accent); font-size:.875rem; font-weight:500; cursor:pointer; }
+.method-specs dl { padding:12px 16px; border-radius:var(--radius-control); background:var(--plate); }
 .method-specs dl { display:grid; gap:5px; margin:0 0 13px; }
 .method-specs dl div { display:flex; justify-content:space-between; align-items:baseline; gap:12px; font-size:13px; }
 .method-specs dt { color:var(--muted); }
@@ -63,39 +44,38 @@
 .research-projects .research-project-links { gap:3px 15px; margin-top:1px; }
 .research-project-links a { display:inline-flex; align-items:center; min-height:44px; }
 
-.research-page .publication-empty { border-left:3px solid var(--accent); padding:12px 16px; background:var(--hover); }
+.research-page .publication-empty { padding:18px 20px; background:var(--plate); border-radius:var(--radius-media); }
 .research-page .publication-empty p { margin:0; }
 .research-page .publication-empty a { margin-bottom:-6px; font-size:13px; }
 @media(max-width:510px) {
   .research-page .section-heading { flex-wrap:wrap; gap:0 10px; }
-  
 }
 
 .research-heading-text {
   display:grid;
   grid-template-columns:minmax(0,.96fr) minmax(0,1.04fr);
   gap:clamp(20px,4vw,44px);
-  align-items:end;
+  align-items:center;
 }
-.research-heading-text > p { margin:0 0 3px; max-width:39ch; color:var(--muted); font-size:clamp(17px,2vw,22px); line-height:1.4; }
-.research-heading .research-jumps { border-top:1px solid var(--line); padding-block:3px; }
-.research-page section + section { margin-top:clamp(40px,6.2vw,67px); }
-.research-page .section-heading { align-items:baseline; }
-.research-page h2 { font-size:clamp(25px,3.25vw,36px); line-height:1.12; letter-spacing:-.04em; font-weight:560; }
+.research-heading-text > p { margin:0 0 3px; max-width:39ch; color:var(--muted); font:var(--intro-font); text-wrap:pretty; }
+.research-heading .research-jumps { border-top:0; padding:0; gap:0 26px; margin-block:32px 0; }
+.research-page section + section { margin-top:clamp(56px,7vw,96px); }
+.research-page .section-heading { align-items:baseline; margin-bottom:30px; }
+.research-page h2 { font:var(--section-font); letter-spacing:var(--section-spacing); }
 .research-page .section-heading h2 { margin-bottom:0; }
-.research-projects .research-project-media, .research-page .lab-demo-media { border-radius:3px; }
-.research-projects .project-meta { font:500 11px/1.5 var(--mono); }
-.research-projects .research-project-copy h3, .research-page .lab-demo-copy h3 { font-size:clamp(22px,2.9vw,32px); line-height:1.12; font-weight:550; letter-spacing:-.038em; }
+.research-projects .research-project-media, .research-page .lab-demo-media { border-radius:var(--radius-media); box-shadow:0 0 0 1px var(--line); }
+.research-projects .research-project-copy h3, .research-page .lab-demo-copy h3 { font:var(--card-title); letter-spacing:var(--section-spacing); text-wrap:balance; }
 .research-projects .research-project-copy h3 a { color:var(--ink); }
-.research-projects .research-project-links a { border:0; background:none; padding-inline:0; }
+.research-projects .research-project-links a { border:0; background:none; padding-inline:0; font-size:.875rem; font-weight:500; }
+@media (hover:hover) and (pointer:fine) {
+  .research-projects .research-project-copy h3 a:hover { text-decoration:none; color:var(--accent); }
+}
 
-.research-page .publication-empty { border-radius:0; }
 @media(min-width:761px) {
-  .research-page .research-projects { grid-template-columns:minmax(0,1.21fr) minmax(0,.79fr); gap:clamp(23px,3.8vw,38px); }
+  .research-page .research-projects { grid-template-columns:minmax(0,1.16fr) minmax(0,.84fr); gap:clamp(23px,3.8vw,38px); }
   .research-projects .research-project-media { aspect-ratio:auto; border:0; }
   .research-projects .research-project-media > a > img { height:auto; aspect-ratio:auto; }
   .research-projects .research-project-media > .project-motion { height:auto; }
-  .research-projects .research-project:nth-child(2) { margin-top:28px; }
   .research-page .lab-demo-grid { display:block; }
   .research-page .lab-demo { display:grid; grid-template-columns:minmax(0,1.03fr) minmax(0,.97fr); align-items:center; gap:clamp(24px,4.5vw,50px); }
   .research-page .lab-demo + .lab-demo { margin-top:22px; padding-top:22px; border-top:1px solid var(--line); }
@@ -104,236 +84,129 @@
 @media(max-width:760px) {
   .research-heading-text { display:block; }
   .research-heading-text > p { margin-top:11px; }
-  
+
   .research-projects .research-project-media:has(> a) { aspect-ratio:auto; }
   .research-projects .research-project-media > a > img { height:auto; }
 }
 
-/* Research interests: five topics around a sense–learn–act core, joined by light filaments.
-   Cards stay readable without JavaScript; the core's orbit, pulses and chords are enhancements
-   that pause off screen and disappear with reduced motion. */
-.research-map {
-  --map-hub:168px;
-  --map-line:color-mix(in srgb,var(--accent) 30%,var(--line));
-  --map-card-highlight:rgb(255 255 255 / .7);
-  position:relative;
-  isolation:isolate;
-  display:grid;
-  grid-template-columns:minmax(0,1fr) var(--map-hub) minmax(0,1fr);
-  grid-template-rows:repeat(6,minmax(52px,auto));
-  gap:14px 30px;
-  padding-block:10px;
-}
-:root[data-theme="dark"] .research-map { --map-card-highlight:rgb(255 255 255 / .05); }
-/* A faint engineering field gathers around the core. */
-.research-map::before {
-  content:""; position:absolute; inset:-18px -10px; z-index:-2; pointer-events:none;
-  background-image:radial-gradient(circle,color-mix(in srgb,var(--ink) 20%,transparent) .8px,transparent 1.3px);
-  background-size:16px 16px; background-position:center;
-  mask-image:radial-gradient(ellipse 44% 56% at 50% 50%,#000,rgb(0 0 0 / .4) 55%,transparent 82%);
-}
-.research-map-lines { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; z-index:-1; }
-.research-map-lines path { fill:none; }
-.map-branch { stroke:var(--map-line); stroke-width:1.25; transition:stroke var(--motion-fast) ease-out,stroke-width var(--motion-fast) ease-out,opacity var(--motion-standard) ease-out; }
-.map-branch.is-active { stroke:var(--accent); stroke-width:1.75; filter:drop-shadow(0 0 3px color-mix(in srgb,var(--accent) 55%,transparent)); }
-.research-map[data-active] .map-branch:not(.is-active) { opacity:.38; }
-.map-pulse {
-  stroke:var(--accent); stroke-width:2.25; stroke-linecap:round; opacity:0;
-  stroke-dasharray:22px calc(var(--len,400) * 1px); stroke-dashoffset:22px;
-  filter:drop-shadow(0 0 3px color-mix(in srgb,var(--accent) 70%,transparent));
-}
-.map-chord { stroke:var(--accent); stroke-width:1.5; stroke-dasharray:1.5 5; stroke-linecap:round; opacity:0; transition:opacity var(--motion-standard) ease-out; }
-.map-chord.is-active { opacity:.85; }
-/* A linked card names the shared work on a small tab, outside the flow so nothing moves. */
-.map-shared {
-  position:absolute; top:-11px; right:16px; z-index:3; max-width:calc(100% - 32px);
-  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
-  padding:2px 9px; border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line)); border-radius:999px;
-  background:var(--surface); color:var(--accent); font:500 10.5px/1.5 var(--mono);
-  opacity:0; translate:0 4px; pointer-events:none;
-  transition:opacity var(--motion-standard) ease-out,translate var(--motion-standard) var(--motion-ease);
-}
-.research-map-node.is-linked > .map-shared { opacity:1; translate:0 0; }
-
-/* The core: a tick ring, the loop track with three stations, and a signal that
-   lights perception, learning and action in turn. */
-.research-map-hub {
-  grid-column:2; grid-row:1 / -1; align-self:center; justify-self:center;
-  position:relative; display:grid; place-content:center; justify-items:center; gap:5px;
-  width:var(--map-hub); aspect-ratio:1; padding:0;
-  border:1px solid color-mix(in srgb,var(--accent) 24%,var(--line)); border-radius:50%;
-  background:radial-gradient(circle at 50% 34%,color-mix(in srgb,var(--accent) 10%,var(--surface)),var(--surface) 72%);
-  box-shadow:0 14px 40px -12px color-mix(in srgb,var(--accent) 32%,transparent),inset 0 1px 0 var(--map-card-highlight);
-  color:var(--ink); text-align:center; cursor:default;
-  transition:border-color var(--motion-fast) ease-out,box-shadow var(--motion-standard) ease-out;
-}
-.hub-dial { position:absolute; inset:7px; border-radius:50%; pointer-events:none; --track:14px; }
-.hub-dial::before {
-  content:""; position:absolute; inset:0; border-radius:50%;
-  background:repeating-conic-gradient(from -.6deg,color-mix(in srgb,var(--ink) 26%,transparent) 0 1.2deg,transparent 1.2deg 7.5deg);
-  mask:radial-gradient(closest-side,transparent calc(100% - 5px),#000 calc(100% - 4.5px));
-}
-.hub-track { position:absolute; inset:var(--track); border-radius:50%; box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 26%,transparent); }
-.hub-orbit { position:absolute; inset:var(--track); border-radius:50%; }
-.hub-sweep {
-  position:absolute; inset:-1px; border-radius:50%;
-  background:conic-gradient(transparent 0 64%,color-mix(in srgb,var(--accent) 10%,transparent) 76%,color-mix(in srgb,var(--accent) 62%,transparent) 98%,var(--accent));
-  mask:radial-gradient(closest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px));
-}
-.hub-head { position:absolute; top:-3.5px; left:50%; width:6px; height:6px; margin-left:-3px; border-radius:50%; background:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 20%,transparent),0 0 10px var(--accent); }
-.hub-station {
-  position:absolute; left:50%; top:50%; width:7px; height:7px; margin:-3.5px 0 0 -3.5px; border-radius:50%;
-  background:var(--surface); box-shadow:0 0 0 1.5px color-mix(in srgb,var(--accent) 70%,var(--line));
-  transform:rotate(calc(var(--i) * 120deg)) translateY(calc(var(--map-hub) / -2 + 7px + var(--track)));
-}
-.research-map-hub-title { position:relative; font-size:17px; font-weight:620; letter-spacing:-.025em; line-height:1.1; }
-.research-map-hub-detail { position:relative; display:grid; gap:1px; color:var(--muted); font:500 9.5px/1.5 var(--mono); letter-spacing:.07em; text-transform:uppercase; }
-.research-map-hub-detail > span { display:block; }
-.research-map.is-interactive .research-map-hub { cursor:pointer; }
-@media (hover:hover) and (pointer:fine) {
-  .research-map.is-interactive .research-map-hub:hover { border-color:color-mix(in srgb,var(--accent) 55%,var(--line)); box-shadow:0 18px 46px -12px color-mix(in srgb,var(--accent) 45%,transparent),inset 0 1px 0 var(--map-card-highlight); }
-}
-
-/* Cards: an icon, an index, the topic and its evidence. */
-.research-map-node {
-  position:relative; min-width:0;
-  padding:16px 18px 15px;
-  border:1px solid color-mix(in srgb,var(--line) 88%,transparent);
-  border-radius:14px;
-  background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 94%,var(--accent)),var(--surface) 42%);
-  box-shadow:inset 0 1px 0 var(--map-card-highlight),0 12px 30px -22px color-mix(in srgb,var(--ink) 55%,transparent);
-  transition:border-color .24s ease,box-shadow .3s ease;
-}
-.research-map-node[data-map-position="1"] { grid-column:1; grid-row:1 / 3; }
-.research-map-node[data-map-position="2"] { grid-column:3; grid-row:2 / 4; }
-.research-map-node[data-map-position="3"] { grid-column:1; grid-row:3 / 5; }
-.research-map-node[data-map-position="4"] { grid-column:3; grid-row:4 / 6; }
-.research-map-node[data-map-position="5"] { grid-column:1; grid-row:5 / 7; }
-.map-node-head { display:grid; grid-template-columns:38px minmax(0,1fr); grid-template-rows:auto auto; column-gap:12px; align-items:center; margin-bottom:9px; }
-.map-node-icon {
-  grid-row:1 / 3; display:grid; place-items:center; width:38px; height:38px; border-radius:11px;
-  color:var(--accent); background:color-mix(in srgb,var(--accent) 10%,transparent);
-  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 20%,transparent);
-  transition:background .24s ease,color .24s ease,opacity .24s ease;
-}
-.map-node-icon .icon { width:20px; height:20px; }
-.map-node-index { margin:0; color:var(--muted); font:500 10.5px/1.3 var(--mono); letter-spacing:.08em; }
-.map-node-head h3 { margin:0; min-width:0; }
+/* Five research questions, one picture at a time. The source order is also
+   the complete reading order when scripting or the two-column layout is off. */
+.research-heading.shell { margin-bottom:0; }
+.research-heading .research-jumps a { min-height:48px; letter-spacing:var(--label-spacing); }
+.research-section { padding-top:clamp(38px,4vw,58px); }
+.topic-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:clamp(20px,3vw,35px); }
+.topic-heading h2 { margin:0; }
+.topic-reset { flex:none; min-height:44px; padding:0; color:var(--accent); font:var(--body-font); }
+.topic-list { position:relative; }
+.research-map-node { min-width:0; }
+.research-map-node + .research-map-node h3 { border-top:1px solid var(--line); }
+.research-map-node h3 { margin:0; }
 .research-map-select {
-  position:relative; display:block; width:100%; min-height:30px; padding:2px 22px 2px 0;
-  color:var(--ink); font-size:16.5px; line-height:1.25; font-weight:620; letter-spacing:-.022em; text-align:left; cursor:default;
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  border:0; padding:16px 0; width:100%; text-align:left; color:var(--ink);
+  font:600 clamp(1.3125rem,1.9vw,1.5rem)/1.17 var(--display);
+  letter-spacing:.006em; text-wrap:balance;
 }
-.research-map.is-interactive .research-map-select { cursor:pointer; }
-.research-map.is-interactive .research-map-select::after {
-  content:""; position:absolute; right:3px; top:calc(50% - 5px); width:6px; height:6px;
-  border:solid var(--accent); border-width:0 1.5px 1.5px 0; transform:rotate(45deg);
-  transition:transform var(--motion-standard) var(--motion-ease),top var(--motion-standard) var(--motion-ease);
+.research-map-select:disabled { cursor:default; opacity:1; -webkit-text-fill-color:currentColor; }
+.topic-toggle { position:relative; width:20px; height:20px; flex:none; color:var(--muted); }
+.topic-toggle::before,.topic-toggle::after {
+  content:""; position:absolute; left:2px; top:9px; width:16px; height:2px;
+  border-radius:1px; background:currentColor;
 }
-.research-map.is-interactive .research-map-select[aria-expanded="true"]::after { transform:rotate(225deg); top:calc(50% - 1px); }
-.map-node-description { margin:0; color:var(--muted); font-size:14px; line-height:1.6; }
-.research-map-links { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
-.research-map-links a {
-  display:inline-flex; align-items:center; gap:6px; min-height:30px; padding:0 12px; border-radius:999px;
-  background:color-mix(in srgb,var(--accent) 9%,transparent); color:var(--accent); font-size:12px; font-weight:560; text-decoration:none;
-  transition:background var(--motion-fast) ease-out;
-}
-.research-map-links a::after { content:"→"; font-size:11px; transition:translate var(--motion-standard) var(--motion-ease); }
-@media (hover:hover) {
-  .research-map-links a:hover { background:color-mix(in srgb,var(--accent) 16%,transparent); text-decoration:none; }
-  .research-map-links a:hover::after { translate:2px 0; }
-}
-/* Ports where the filaments meet each card; shown once the connections are drawn. */
-.research-map-node > .map-port {
-  position:absolute; top:50%; z-index:2; width:9px; height:9px; margin-top:-4.5px; border-radius:50%;
-  background:var(--surface); box-shadow:0 0 0 1.5px var(--map-line); pointer-events:none; opacity:0;
-  transition:background .24s ease,box-shadow .24s ease;
-}
-.research-map.is-interactive .research-map-node > .map-port { opacity:1; }
-.research-map-node:is([data-map-position="1"],[data-map-position="3"],[data-map-position="5"]) > .map-port { right:-5px; }
-.research-map-node:is([data-map-position="2"],[data-map-position="4"]) > .map-port { left:-5px; }
-.research-map-node.is-active {
-  border-color:color-mix(in srgb,var(--accent) 70%,var(--line));
-  box-shadow:inset 0 1px 0 var(--map-card-highlight),0 0 0 1px color-mix(in srgb,var(--accent) 30%,transparent),0 18px 40px -24px color-mix(in srgb,var(--accent) 70%,transparent);
-}
-.research-map-node.is-active .map-node-icon { color:var(--surface); background:var(--accent); }
-.research-map-node.is-active > .map-port { background:var(--accent); box-shadow:0 0 0 1.5px var(--accent),0 0 0 5px color-mix(in srgb,var(--accent) 20%,transparent); }
-.research-map-node.is-linked { border-color:color-mix(in srgb,var(--accent) 40%,var(--line)); }
-.research-map-node.is-linked > .map-port { box-shadow:0 0 0 1.5px var(--accent); }
-/* Other topics recede through their decoration only; their text keeps full contrast. */
-.research-map[data-active] .research-map-node:not(.is-active):not(.is-linked) { border-color:color-mix(in srgb,var(--line) 70%,transparent); box-shadow:inset 0 1px 0 var(--map-card-highlight); }
-.research-map[data-active] .research-map-node:not(.is-active):not(.is-linked) :is(.map-node-icon,.map-port) { opacity:.5; }
-.research-map-node:has(.research-map-select[aria-expanded="true"]:enabled) { border-color:var(--accent); }
-.research-map-context { margin-top:12px; padding-top:12px; border-top:1px solid var(--line); }
-.research-map-context p { margin:0 0 4px; color:var(--ink); font-size:14px; line-height:1.6; }
-.research-map-context a { display:inline-flex; align-items:center; min-height:36px; margin-right:12px; font-size:12px; }
-.research-map-context .topic-permalink { color:var(--muted); text-decoration:underline; text-underline-offset:3px; }
-
-@media (prefers-reduced-motion:no-preference) {
-  /* The signal circles the loop once every 12 s; each station and its word light as it passes. */
-  .research-map.is-visible .hub-orbit { animation:hub-orbit 12s linear infinite; }
-  .research-map.is-visible .hub-station { animation:hub-station 12s linear infinite; animation-delay:calc(var(--i) * 4s - 12s); }
-  .research-map.is-visible .research-map-hub-detail > span { animation:hub-word 12s linear infinite; animation-delay:calc(var(--i) * 4s - 12s); }
-  /* Pulses leave the core one branch at a time; the active branch streams. */
-  .research-map.is-visible .map-pulse { animation:map-pulse 9s cubic-bezier(.45,0,.2,1) infinite; animation-delay:calc(var(--branch,0) * 1.8s); }
-  .research-map.is-visible .map-pulse.is-active { animation:map-stream 2.4s cubic-bezier(.45,0,.2,1) infinite; }
-  .research-map.is-interactive .research-map-context:not([hidden]) { animation:map-context 360ms var(--ease-out-soft,cubic-bezier(.16,1,.3,1)) both; }
-  /* Linked topics: the dashes flow along the orbit while the link is shown. */
-  .research-map.is-visible .map-chord.is-active { animation:map-chord-flow 1.6s linear infinite; }
-}
-@keyframes map-chord-flow { to { stroke-dashoffset:-13px; } }
-@keyframes hub-orbit { to { transform:rotate(1turn); } }
-@keyframes hub-station {
-  0%,3% { background:var(--accent); box-shadow:0 0 0 1.5px var(--accent),0 0 0 5px color-mix(in srgb,var(--accent) 18%,transparent),0 0 12px var(--accent); }
-  24%,100% { background:var(--surface); box-shadow:0 0 0 1.5px color-mix(in srgb,var(--accent) 70%,var(--line)); }
-}
-@keyframes hub-word { 0%,4% { color:var(--accent); } 26%,100% { color:var(--muted); } }
-@keyframes map-pulse {
-  0% { stroke-dashoffset:22px; opacity:0; }
-  2% { opacity:1; }
-  22% { opacity:.9; }
-  26%,100% { stroke-dashoffset:calc(var(--len,400) * -1px); opacity:0; }
-}
-@keyframes map-stream {
-  0% { stroke-dashoffset:22px; opacity:0; }
-  6% { opacity:1; }
-  64% { opacity:.9; }
-  74%,100% { stroke-dashoffset:calc(var(--len,400) * -1px); opacity:0; }
-}
-@keyframes map-context { from { opacity:0; translate:0 -4px; } }
-
-@media (max-width:760px) {
-  .research-map { display:flex; flex-direction:column; align-items:stretch; gap:14px; padding:4px 0 4px 26px; }
-  .research-map::before { inset:-10px -6px; mask-image:linear-gradient(90deg,#000,transparent 70%); opacity:.7; }
-  .research-map-hub {
-    display:grid; grid-template-columns:56px minmax(0,1fr); grid-template-areas:"dial title" "dial detail";
-    align-items:center; justify-items:start; align-self:stretch; column-gap:14px; row-gap:2px;
-    width:auto; aspect-ratio:auto; padding:12px 16px 12px 12px; border-radius:16px; text-align:left;
-    --map-hub:56px;
+.topic-toggle::after { transform:rotate(90deg); }
+[aria-expanded="true"] .topic-toggle::after { transform:none; }
+:disabled > .topic-toggle { display:none; }
+.topic-summary,.research-map-context p { margin:0; font:var(--body-font); letter-spacing:var(--body-spacing); text-wrap:pretty; color:var(--muted); }
+.topic-summary { margin-top:-8px; padding:0 20px 16px 0; }
+.research-map[data-selected] .topic-summary { display:none; }
+.research-map-context { padding:0 0 18px; }
+.research-map-context p { color:var(--ink); }
+.topic-projects,.topic-tools { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 16px; margin-top:10px; }
+.topic-projects a,.topic-tools a { display:inline-flex; align-items:center; gap:2px; min-height:36px; }
+.topic-projects a { font:var(--body-font); }
+.topic-projects .icon { width:14px; height:14px; margin-top:2px; }
+.topic-tools { margin-top:4px; font:var(--label-font); letter-spacing:var(--label-spacing); justify-content:space-between; flex-wrap:nowrap; }
+.topic-tools a { color:var(--muted); gap:4px; }
+.topic-tools .icon { width:16px; height:16px; }
+.topic-relations { color:var(--muted); display:flex; align-items:baseline; flex-wrap:wrap; gap:0 12px; }
+.topic-relations a { color:var(--accent); }
+.topic-relations + .topic-permalink { flex:none; justify-content:center; width:36px; }
+.topic-relations + .topic-permalink span { display:none; }
+.topic-figure { margin:0 0 20px; max-width:460px; }
+.topic-visual { display:grid; grid-template:minmax(0,1fr)/minmax(0,1fr); place-items:center; overflow:hidden; aspect-ratio:1; background:#141414; border-radius:24px; }
+.topic-visual :is(img,svg) { display:block; width:100%; height:100%; object-fit:contain; }
+.topic-figure figcaption { margin:12px 0 0; color:var(--soft); font:var(--label-font); letter-spacing:var(--label-spacing); text-align:center; text-wrap:balance; }
+/* The right pane of the original SAPIEN screenshot contains the tracked gesture. */
+[data-map-node="human-sensing"] img { object-fit:cover; object-position:94% center; height:121%; translate:0 -6%; }
+[data-map-node="embodied-intelligence"] img { object-fit:cover; }
+@media screen and (min-width:761px) {
+  .research-map.is-ready .topic-list { min-height:clamp(432px,53vw,544px); }
+  .research-map.is-ready .research-map-node { width:45%; }
+  .research-map.is-ready .topic-summary { text-wrap:balance; }
+  .is-ready .topic-figure {
+    position:absolute; top:clamp(12px,2vw,24px); right:0; width:48%; margin:0;
+    opacity:0; visibility:hidden; pointer-events:none;
   }
-  .hub-dial { position:relative; inset:auto; grid-area:dial; width:56px; height:56px; --track:8px; }
-  .hub-dial::before { mask:radial-gradient(closest-side,transparent calc(100% - 3.5px),#000 calc(100% - 3px)); }
-  .hub-station { width:5px; height:5px; margin:-2.5px 0 0 -2.5px; transform:rotate(calc(var(--i) * 120deg)) translateY(-20px); }
-  .hub-head { width:5px; height:5px; margin-left:-2.5px; top:-3px; }
-  .research-map-hub-title { grid-area:title; align-self:end; font-size:16px; }
-  .research-map-hub-detail { grid-area:detail; align-self:start; display:flex; flex-wrap:wrap; gap:0 6px; font-size:9.5px; }
-  .research-map-hub-detail > span + span::before { content:"→ "; color:var(--soft); }
-  .research-map-node { padding:15px 16px 14px; }
-  .research-map-node > .map-port { left:-5px !important; right:auto !important; }
-  .research-map-select { min-height:44px; }
-  .research-map-links a { min-height:40px; }
-  .map-chord { display:none; }
+  .is-ready .is-previewed .topic-figure { opacity:1; visibility:visible; }
+  .is-ready .research-map-context { margin-top:-4px; }
+  .is-ready .research-map-node:first-child .research-map-select { padding-top:10px; }
+  .is-ready .research-map-node:last-child .topic-summary { padding-bottom:10px; }
+  .is-ready .research-map-node:last-child .research-map-context { padding-bottom:0; }
 }
-@media (max-width:510px) {
-  .research-map-context a { min-height:44px; }
+@media screen and (max-width:760px) {
+  .research-heading .research-jumps { display:grid; grid-template-columns:auto auto; justify-content:start; gap:0 20px; padding-bottom:10px; margin-top:15px; }
+  .research-heading .research-jumps a { min-height:44px; }
+  .topic-heading { min-height:44px; margin-bottom:12px; }
+  .topic-reset { font-size:.875rem; }
+  .is-ready .research-map-select { padding-block:18px; }
+  .topic-summary { margin-top:-9px; padding-bottom:18px; }
+  .topic-figure { margin-inline:auto; }
+  .is-ready[data-selected] .research-map-node:not(.is-expanded) .topic-figure { display:none; }
+  .is-ready:not([data-selected]) .research-map-node {
+    --thumb:clamp(48px,16vw,68px);
+    position:relative; padding-left:calc(var(--thumb) + 14px); min-height:calc(var(--thumb) + 36px);
+  }
+  .is-ready:not([data-selected]) .research-map-node + .research-map-node { border-top:1px solid var(--line); }
+  .is-ready:not([data-selected]) h3 { border:0; }
+  .is-ready:not([data-selected]) .topic-figure {
+    position:absolute; top:18px; left:0; width:var(--thumb); pointer-events:none;
+  }
+  .is-ready:not([data-selected]) .topic-visual { aspect-ratio:1; border-radius:12px; }
+  .is-ready:not([data-selected]) figcaption { display:none; }
+  .is-ready:not([data-selected]) .research-map-select { font-size:clamp(1.125rem,4.9vw,1.3125rem); gap:4px; }
+  .is-ready:not([data-selected]) .research-map-select::after { content:""; position:absolute; inset:0; }
+  .is-ready:not([data-selected]) .topic-summary { font-size:.9375rem; line-height:1.4; padding-right:4px; }
+  .topic-visual { border-radius:18px; }
+  [data-map-node="embodied-intelligence"] .topic-visual { aspect-ratio:16/9; }
+  .topic-figure figcaption { margin-top:8px; font-size:.8125rem; }
+  .topic-projects,.topic-tools { gap:0 14px; }
+  .topic-projects a,.topic-tools a { min-height:44px; }
+  .topic-projects a { font-size:1rem; }
+  .topic-tools a { display:inline-flex; justify-content:center; min-width:44px; }
+  .topic-relations { display:grid; gap:0; justify-items:start; padding-top:8px; }
+  .research-page .section-heading { margin-bottom:18px; }
+  .research-page .section-heading > a { font-size:1rem; }
 }
-@media (prefers-contrast:more), (forced-colors:active) {
-  .research-map::before,.map-pulse,.hub-sweep,.hub-head { display:none; }
-  .research-map-node { background:var(--surface); }
+@media screen and (max-width:365px) {
+  .topic-heading { flex-wrap:wrap; gap:0 4px; }
+  .topic-heading h2 { font-size:1.5rem; }
+  .research-heading .research-jumps { gap:0 10px; }
+  .research-heading .research-jumps a { font-size:.8125rem; }
+}
+@media (hover:hover) and (pointer:fine) {
+  .topic-reset:hover,.topic-tools a:hover { color:var(--accent); text-decoration:underline; }
+  .research-map-select:hover .topic-toggle,.research-map-select:focus-visible .topic-toggle { color:var(--accent); }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .topic-toggle::after { transition:transform var(--motion-standard) var(--motion-ease); }
+  .topic-toggle { transition:color var(--motion-fast) ease; }
+  @media (min-width:761px) {
+    .can-crossfade .topic-figure { transition:opacity 220ms ease,visibility 0s 220ms; }
+    .can-crossfade .is-previewed .topic-figure { transition-delay:0s; }
+  }
 }
 @media print {
-  .research-map { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:none; gap:16px; padding:0; }
-  .research-map::before,.research-map-hub,.research-map-lines,.map-port,.map-shared { display:none !important; }
-  .research-map-node { grid-column:auto !important; grid-row:auto !important; break-inside:avoid; box-shadow:none !important; background:none; }
-  .research-map-context[hidden] { display:block !important; }
-  .research-map-context .topic-permalink { display:none; }
+  .research-map-context[hidden],.topic-summary { display:block !important; }
+  .research-map-node { break-inside:avoid; }
+  .topic-reset,.topic-tools,.topic-figure,.topic-toggle { display:none !important; }
 }

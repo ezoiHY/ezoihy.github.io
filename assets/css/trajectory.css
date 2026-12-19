@@ -1,17 +1,18 @@
 /* Trajectory: a timeline drawn from the dated entries in _data/profile.yml.
    Loaded on the homepage and About page. The chart is aria-hidden; the lists stay the record. */
 .trajectory {
+  container-type: inline-size;
   --prelude: 11%;
   --main-start: 15.5%;
-  --row: 31px;
+  --row: 34px;
   position: relative;
-  padding-top: 24px;
+  padding-top: 42px;
   color: var(--muted);
-  font: 500 10.5px/1.25 var(--mono);
+  font: 500 .75rem/1.3 var(--system);
   font-variant-numeric: tabular-nums;
   user-select: none;
 }
-.trajectory-axis { position: absolute; inset: 0 0 auto; height: 24px; }
+.trajectory-axis { position: absolute; inset: 0 0 auto; height: 42px; }
 .trajectory-year,
 .trajectory-now-label,
 .trajectory-prelude-year { position: absolute; top: 3px; white-space: nowrap; }
@@ -19,6 +20,7 @@
 .trajectory-prelude-year { left: 0; width: var(--prelude); text-align: center; }
 .trajectory-now-label {
   left: calc(var(--main-start) + (100% - var(--main-start)) * var(--now) / 100);
+  top: 21px;
   translate: -50% 0;
   padding: 0 5px;
   border-radius: 4px;
@@ -98,7 +100,7 @@
   left: 0;
   bottom: 7px;
   color: var(--ink);
-  font-size: 11px;
+  font-size: .8125rem;
   white-space: nowrap;
   transition: color 220ms ease;
 }
@@ -112,9 +114,9 @@
 .trajectory.has-focus :is(.trajectory-span:not(.is-active), .trajectory-mark) { opacity: .22; }
 .trajectory-span.is-active .trajectory-label { color: var(--accent); }
 .trajectory-span.is-industry.is-active .trajectory-label { color: var(--amber); }
-.reveal-ready .trajectory .trajectory-span::after { transform: scaleX(0); transition: transform 1100ms var(--ease-out-soft) calc(var(--draw, 0) * 110ms + 150ms); }
+.reveal-ready .trajectory .trajectory-span::after { transform: scaleX(0); transition: transform 420ms var(--ease-out-soft) calc(var(--draw, 0) * 60ms); }
 .reveal-ready .trajectory :is(.trajectory-label, .trajectory-row-label, .trajectory-mark i),
-.reveal-ready .trajectory .trajectory-span.is-ongoing::before { opacity: 0; transition: opacity 500ms ease calc(var(--draw, 0) * 110ms + 450ms), color 220ms ease; }
+.reveal-ready .trajectory .trajectory-span.is-ongoing::before { opacity: 0; transition: opacity 240ms ease calc(var(--draw, 0) * 60ms + 100ms), color 220ms ease; }
 .reveal-ready .trajectory.is-revealed .trajectory-span::after { transform: none; }
 .reveal-ready .trajectory.is-revealed :is(.trajectory-label, .trajectory-row-label, .trajectory-mark i),
 .reveal-ready .trajectory.is-revealed .trajectory-span.is-ongoing::before { opacity: 1; }
@@ -125,11 +127,11 @@
 /* Scrubber: the pointer reads a date off the axis. */
 .trajectory-scrub {
   position: absolute;
-  top: 18px;
+  top: 38px;
   bottom: 0;
-  left: var(--scrub-x, 0);
-  width: 1px;
-  background: color-mix(in srgb, var(--ink) 55%, transparent);
+  inset-inline: 0;
+  --cursor-color: color-mix(in srgb, var(--ink) 55%, transparent);
+  background: linear-gradient(var(--cursor-color),var(--cursor-color)) no-repeat var(--scrub-x, 0) top / 1px 100%;
   opacity: 0;
   pointer-events: none;
   transition: opacity 160ms ease;
@@ -137,7 +139,7 @@
 .trajectory-scrub span {
   position: absolute;
   top: -18px;
-  left: 0;
+  left: clamp(36px, var(--scrub-x, 0), 100% - 36px);
   translate: -50% 0;
   padding: 1px 5px;
   border-radius: 4px;
@@ -152,8 +154,13 @@
 .experience-list:has(.is-linked) .experience-entry:not(.is-linked) { opacity: .5; }
 .experience-entry.is-linked h3 a { color: var(--accent); }
 @media (max-width: 620px) {
-  .trajectory { --prelude: 13%; --main-start: 19%; --row: 29px; font-size: 10px; }
-  .trajectory-label { font-size: 10.5px; }
+  .trajectory { --prelude: 13%; --main-start: 19%; --row: 31px; font-size: 11px; }
+  .trajectory-label { font-size: 11px; }
+}
+/* Keep both labels intact when the chart is narrower than their combined width. */
+@container (max-width: 318px) {
+  .trajectory-row:first-child { margin-bottom: 16px; }
+  .trajectory-span.is-planned .trajectory-note { bottom: auto; top: 7px; }
 }
 @media print {
   .trajectory, .dossier-row:has(.trajectory) { display: none !important; }

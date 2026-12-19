@@ -1,0 +1,27 @@
+<svg viewBox="0 0 520 520" fill="none" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="signal-blue" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#2068ff"/><stop offset=".34" stop-color="#7cdeff"/><stop offset=".58" stop-color="#e1faff"/><stop offset=".74" stop-color="#73e8ff"/><stop offset="1" stop-color="#0495e7"/>
+    </linearGradient>
+    <linearGradient id="signal-pink">
+      <stop stop-color="#503aec"/><stop offset=".36" stop-color="#b398ff"/><stop offset=".55" stop-color="#ffcee6"/><stop offset=".68" stop-color="#ff88bd"/><stop offset="1" stop-color="#8131c9"/>
+    </linearGradient>
+    <radialGradient id="signal-field">
+      <stop stop-color="#253868"/><stop offset=".64" stop-color="#121e3c"/><stop offset="1" stop-color="#090b14"/>
+    </radialGradient>
+    <path id="signal-trace" d="M-35 264 C42 269 84 155 143 212 S214 411 274 248 S352 118 402 225 S501 267 554 227"/>
+    <path id="signal-wave" d="M-35 281 C23 252 68 316 123 292 S192 133 258 236 S326 432 401 286 S472 267 566 243"/>
+    <filter id="signal-glow" x="-40%" y="-80%" width="180%" height="260%"><feGaussianBlur stdDeviation="20"/></filter>
+  </defs>
+  <path fill="url(#signal-field)" d="M0 0H520V520H0Z"/>
+  <g stroke-width="28" filter="url(#signal-glow)" opacity=".45">
+    <use href="#signal-wave" stroke="url(#signal-pink)"/>
+    <use href="#signal-trace" stroke="url(#signal-blue)"/>
+  </g>
+  <g stroke="url(#signal-pink)" stroke-width="1.15" opacity=".72">
+    {% for i in (0..29) %}<use href="#signal-wave" transform="translate({{ i | times: 1.45 }} {{ i | times: 3.2 | minus: 28 }}) rotate(-{{ i | times: 0.42 }} 260 260)"/>{% endfor %}
+  </g>
+  <g stroke="url(#signal-blue)" stroke-width="1.1" opacity=".87">
+    {% for i in (0..33) %}<use href="#signal-trace" transform="translate(-{{ i | times: 1.6 }} {{ i | times: -2.2 | plus: 40 }}) rotate({{ i | times: 0.5 | minus: 11 }} 260 260)"/>{% endfor %}
+  </g>
+</svg>

@@ -1,5 +1,5 @@
 /* Site-wide details: first-visit intro, live clock, footer, toast, shortcuts, palette rows,
-   reading progress, scroll-linked media, theme reveal and heading anchors.
+   reading progress, project readouts, theme reveal and heading anchors.
    Motion answers an action or arrives once; reduced motion keeps every state still. */
 :root {
   --ease-out-soft:cubic-bezier(.16,1,.3,1);
@@ -7,41 +7,25 @@
 }
 :root[data-theme="dark"] { --amber:#dcae6c; }
 
-/* First visit in a session: the page assembles once, then stays still. */
+/* The first visit resolves in two short groups. No text metrics change. */
 @media (prefers-reduced-motion:no-preference) {
-  :root[data-intro="play"] .header-wrap { animation:intro-drop 700ms var(--ease-out-soft) both; }
-  :root[data-intro="play"] .home-page :is(.profile-location,.biography,.hero-affiliations,.profile-links),
-  :root[data-intro="play"] .home-page > .home-jumps,
+  html { scroll-behavior:smooth; }
+  html:has(:focus-visible) { scroll-behavior:auto; }
+  :root[data-intro="play"] :is(.profile-section,.document-panel > .shell) {
+    animation:arrival 420ms var(--ease-out-soft) backwards;
+  }
   :root[data-intro="play"] .home-page > .home-jumps + .work-block {
-    animation:intro-rise 860ms var(--ease-out-soft) both;
-    animation-delay:calc(110ms + var(--intro-step,0) * 80ms);
+    animation:arrival 420ms var(--ease-out-soft) 70ms backwards;
   }
-  :root[data-intro="play"] .home-page .profile-heading h1 {
-    animation:intro-name 1000ms var(--ease-out-soft) both;
-    animation-delay:190ms;
+  :is(.profile-primary-link,.folio-action,.quick-trigger,.filter-button,.project-view-switch button,.compare-swap,.search-scopes button,.copy-chip) {
+    transition:transform var(--motion-fast) var(--motion-ease),color var(--motion-fast) ease,background-color var(--motion-fast) ease;
   }
-  .home-page .biography { --intro-step:2; }
-  .home-page .hero-affiliations { --intro-step:3; }
-  .home-page .profile-links { --intro-step:4; }
-  .home-page > .home-jumps { --intro-step:6; }
-  .home-page > .home-jumps + .work-block { --intro-step:7; }
-  :root[data-intro="play"] .home-page .profile-portrait { animation:intro-unveil 1200ms var(--ease-out-soft) 170ms both; }
-  :root[data-intro="play"] .home-page .profile-portrait img { animation:intro-focus 1500ms var(--ease-out-soft) 170ms both; }
-  :root[data-intro="play"] .document-panel > :is(.breadcrumbs,header,article,section) {
-    animation:intro-rise 760ms var(--ease-out-soft) both;
-    animation-delay:calc(90ms + var(--intro-step,1) * 90ms);
-  }
-  .document-panel > .breadcrumbs { --intro-step:0; }
-  .document-panel > section { --intro-step:2; }
+  :is(.profile-primary-link,.folio-action,.quick-trigger,.project-view-switch button,.compare-swap,.search-scopes button,.copy-chip):active { transform:scale(.97); }
 }
-@keyframes intro-drop { from { opacity:0; transform:translateY(-8px); } }
-@keyframes intro-rise { from { opacity:0; transform:translateY(18px); } }
-@keyframes intro-name { from { opacity:0; transform:translateY(12px); letter-spacing:-.018em; } }
-@keyframes intro-unveil {
-  from { opacity:0; clip-path:inset(11% 11% 11% 11% round 14px); }
-  to { opacity:1; clip-path:inset(0 round 14px); }
+@keyframes arrival { from { opacity:.22; transform:translateY(9px); } }
+@media (hover:hover) and (pointer:fine) {
+  :is(.profile-primary-link,.folio-action):hover { background-color:color-mix(in srgb,var(--solid-control) 91%,var(--control-ink)); text-decoration:none; }
 }
-@keyframes intro-focus { from { transform:scale(1.14); filter:blur(6px) saturate(.55); } }
 
 /* Live local time, shown only once the script can keep it current. */
 .local-clock { display:inline-flex; align-items:baseline; gap:5px; color:var(--muted); white-space:nowrap; }
@@ -51,7 +35,7 @@
 @media (max-width:680px) { .local-clock-label { display:none; } }
 
 /* Footer: identity, site map and elsewhere links over a single colophon line. */
-.site-footer { display:block; padding:24px 30px 14px; font-size:12px; }
+.site-footer { display:block; padding:26px var(--page-gutter) 14px; font-size:.8125rem; }
 .footer-main { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,.85fr) minmax(0,.6fr); gap:22px clamp(20px,4vw,48px); padding-bottom:20px; border-bottom:1px solid var(--line); }
 .footer-identity p { margin:0; line-height:1.6; }
 .footer-name { color:var(--ink); font-size:15px; font-weight:600; letter-spacing:-.02em; }
@@ -59,16 +43,16 @@
 .footer-identity .footer-clock { display:flex; flex-wrap:wrap; gap:2px 8px; margin-top:10px; color:var(--muted); }
 .footer-clock time { color:var(--ink); font:500 12px/1.6 var(--mono); font-variant-numeric:tabular-nums; }
 .footer-column { display:flex; flex-direction:column; align-items:flex-start; gap:1px; }
-.footer-heading { margin:0 0 5px; color:var(--soft); font:500 10.5px/1.6 var(--mono); letter-spacing:.08em; text-transform:uppercase; }
+.footer-heading { margin:0 0 5px; color:var(--soft); font:var(--label-font); }
 .footer-column a { display:inline-flex; align-items:center; gap:5px; min-height:28px; color:var(--ink); }
 .footer-column a[aria-current] { color:var(--accent); }
 .footer-sitemap { display:grid; grid-template-columns:repeat(2,max-content); column-gap:clamp(20px,3vw,34px); align-content:start; }
 .footer-sitemap .footer-heading { grid-column:1 / -1; }
 .footer-column .icon { width:12px; height:12px; color:var(--muted); }
 .footer-base { display:flex; justify-content:space-between; align-items:center; gap:10px 20px; flex-wrap:wrap; padding-top:10px; }
-.footer-base > p { margin:0; font-size:11px; }
+.footer-base > p { margin:0; font-size:.75rem; }
 .footer-base .footer-links { gap:4px 18px; }
-.footer-base .footer-links a,.footer-shortcuts { display:inline-flex; align-items:center; gap:6px; min-height:36px; font-size:11px; color:var(--muted); }
+.footer-base .footer-links a,.footer-shortcuts { display:inline-flex; align-items:center; gap:6px; min-height:36px; font-size:.75rem; color:var(--muted); }
 .footer-base .footer-links a:first-child:not(:last-child) { color:var(--accent); }
 .footer-shortcuts kbd { color:var(--ink); }
 .back-to-top .icon { width:12px; height:12px; transform:rotate(-90deg); }
@@ -93,15 +77,13 @@
   box-shadow:0 12px 36px #0a172833; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); overflow:visible; }
 .toast::before { content:""; flex:none; width:7px; height:7px; border-radius:50%; background:var(--accent); box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent); }
 @media (prefers-reduced-motion:no-preference) {
-  .toast.is-entering { animation:toast-in 300ms var(--ease-out-soft) both; }
-  .toast.is-leaving { animation:toast-out 180ms ease-in both; }
+  .toast { opacity:0; transform:translateY(9px); transition:opacity 180ms ease,transform var(--motion-standard) var(--motion-ease); }
+  .toast.is-entering { opacity:1; transform:none; }
 }
-@keyframes toast-in { from { opacity:0; transform:translateY(10px) scale(.97); } }
-@keyframes toast-out { to { opacity:0; transform:translateY(6px) scale(.98); } }
 
 /* Keyboard shortcuts sheet. */
 .shortcuts-dialog { width:min(420px,calc(100% - 28px)); max-height:min(80vh,620px); margin:auto; padding:20px 22px 18px; overflow:auto;
-  color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-panel); box-shadow:0 24px 80px #0916264d; }
+  color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-panel); box-shadow:var(--dialog-shadow); }
 .shortcuts-dialog::backdrop { background:#09172866; }
 .shortcuts-heading { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
 .shortcuts-heading h2 { font-size:18px; font-weight:600; letter-spacing:-.02em; }
@@ -112,17 +94,13 @@
 .shortcuts-list dd { margin:0; text-align:right; }
 .shortcuts-list kbd,.search-keys kbd,.footer-shortcuts kbd { display:inline-grid; place-items:center; min-width:20px; height:20px; padding:0 5px; border:1px solid var(--line); border-bottom-width:2px; border-radius:5px; background:var(--bg); color:var(--ink); font:500 10.5px/1 var(--mono); }
 .shortcuts-note { margin-top:12px; color:var(--muted); font-size:11px; }
-@media (prefers-reduced-motion:no-preference) {
-  .shortcuts-dialog[open] { animation:quick-enter 200ms var(--motion-ease); }
-}
-
 /* Command rows inside search share the result layout. */
 .search-result { width:100%; text-align:left; align-items:flex-start; }
 button.search-result { font:inherit; color:inherit; }
 button.search-result:focus { background:var(--hover); outline:none; }
 button.search-result:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
 .search-result[data-kind="action"] .result-type { color:var(--accent); }
-.search-group { margin:10px 12px 2px; padding-top:10px; border-top:1px solid var(--line); color:var(--soft); font:500 10.5px/1.6 var(--mono); letter-spacing:.08em; text-transform:uppercase; }
+.search-group { margin:10px 12px 2px; padding-top:10px; border-top:1px solid var(--line); color:var(--soft); font:var(--label-font); }
 .search-result kbd { margin-left:auto; align-self:center; }
 .search-keys { display:inline-flex; align-items:center; gap:4px; white-space:nowrap; }
 .search-keys kbd { min-width:17px; height:17px; font-size:9.5px; }
@@ -138,35 +116,14 @@ button.search-result:focus-visible { outline:2px solid var(--accent); outline-of
 }
 @keyframes reading-progress { from { transform:scaleX(0); } to { transform:scaleX(1); } }
 
-/* Media settles into its frame as it enters view. Text is never hidden or delayed. */
-@supports (animation-timeline:view()) {
-  @media (prefers-reduced-motion:no-preference) {
-    :is(.selected-project-image,.project-visual,.research-project-media,.lab-demo-media) img:not(.project-motion-poster):not(.lab-demo-poster) {
-      animation:media-settle linear both;
-      animation-timeline:view();
-      animation-range:entry 0% entry 85%;
-    }
-  }
-}
-@keyframes media-settle { from { transform:scale(1.07); } to { transform:none; } }
-
-/* Pointer detail: images lean in, arrows nudge, lit surfaces follow the cursor. */
+/* The source frame remains intact. A stationary mouse must never trigger
+   a specification overlay just because the page moved underneath it. */
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
-  :is(.selected-project-image,.project-visual) img:not(.project-motion-poster) { transition:scale 700ms var(--ease-out-soft); }
-  :is(.selected-project,.project-card):hover :is(.selected-project-image,.project-visual) img:not(.project-motion-poster) { scale:1.035; }
-  :is(.project-details-link,.work-section-heading > a,.quick-project-link,.writing-heading a) .icon { transition:translate 260ms var(--ease-out-soft); }
+  :is(.project-details-link,.work-section-heading > a,.quick-project-link,.writing-heading a) .icon { transition:translate var(--motion-standard) var(--motion-ease); }
   :is(.project-details-link,.work-section-heading > a,.quick-project-link,.writing-heading a):hover .icon { translate:3px 0; }
+  .profile-primary-link .icon { transition:translate var(--motion-standard) var(--motion-ease); }
+  .profile-primary-link:hover .icon { translate:0 2px; }
 }
-@media (hover:hover) and (pointer:fine) {
-  .spotlight-surface { position:relative; isolation:isolate; }
-  .spotlight-surface::before,.spotlight-surface::after { content:""; position:absolute; inset:-1px; z-index:0; border-radius:inherit; pointer-events:none; opacity:0; transition:opacity 360ms ease; }
-  .spotlight-surface::after { background:radial-gradient(300px circle at var(--spot-x,50%) var(--spot-y,50%),color-mix(in srgb,var(--accent) 8%,transparent),transparent 70%); }
-  .spotlight-surface::before { padding:1px; background:radial-gradient(220px circle at var(--spot-x,50%) var(--spot-y,50%),color-mix(in srgb,var(--accent) 60%,transparent),transparent 72%);
-    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0); }
-  .spotlight-surface:hover::before,.spotlight-surface:hover::after { opacity:1; }
-  .spotlight-surface > * { position:relative; z-index:1; }
-}
-
 /* Spec readout over project imagery: the measured facts already in each project's notes. */
 .project-hud {
   position: absolute;
@@ -178,23 +135,23 @@ button.search-result:focus-visible { outline:2px solid var(--accent); outline-of
   max-width: calc(100% - 20px);
   padding: 6px 9px;
   border: 1px solid #ffffff21;
-  border-radius: 7px;
-  background: #0b1626c4;
+  border-radius: 10px;
+  background: #14161bd9;
   color: #c9d7e8;
-  font: 500 10.5px/1.45 var(--mono);
+  font: 500 .75rem/1.45 var(--system);
   letter-spacing: .01em;
   text-align: left;
   pointer-events: none;
   opacity: 0;
   translate: 0 -5px;
   backdrop-filter: blur(6px);
-  transition: opacity 220ms ease, translate 340ms var(--ease-out-soft);
+  transition: opacity 140ms ease, translate var(--motion-standard) var(--motion-ease);
 }
 .project-hud b { color: #fff; font-weight: 650; }
 .work-grid .selected-project-image > .project-motion { position: relative; }
 .project-visual { position: relative; }
 @media (hover: hover) and (pointer: fine) {
-  :is(.selected-project, .project-card):is(:hover, :focus-within) .project-hud { opacity: 1; translate: 0 0; }
+  :is(.selected-project-image,.project-visual).is-inspecting .project-hud, :is(.selected-project,.project-card):has(.project-details-link:focus-visible) .project-hud { opacity: 1; translate: 0 0; }
 }
 .project-explorer[data-view="list"] .project-hud { display: none; }
 @media (hover: none), (pointer: coarse) { .project-hud { display: none; } }
@@ -204,14 +161,18 @@ button.search-result:focus-visible { outline:2px solid var(--accent); outline-of
   :root.theme-transition { view-transition-name:root; }
   :root.theme-transition::view-transition-old(root),
   :root.theme-transition::view-transition-new(root) { animation:none; mix-blend-mode:normal; }
-  :root.theme-transition::view-transition-group(root) { animation-duration:560ms; }
+  :root.theme-transition::view-transition-group(root) { animation-duration:var(--motion-standard); }
 }
 
 /* Section links in long prose. */
-.heading-anchor { display:inline-block; margin-left:.32em; padding-inline:.12em; color:var(--soft); font-weight:400; opacity:0; text-decoration:none; transition:opacity var(--motion-fast) ease-out,color var(--motion-fast) ease-out; }
+/* Out of the text flow, so the mark never wraps a heading onto an empty extra line. */
+.heading-anchor { position:absolute; display:inline-block; margin-left:.32em; padding-inline:.12em; color:var(--soft); font-weight:400; opacity:0; text-decoration:none; transition:opacity var(--motion-fast) ease-out,color var(--motion-fast) ease-out; }
 .heading-anchor::before { content:"#"; }
 :is(h2,h3):hover > .heading-anchor,.heading-anchor:focus-visible { opacity:1; }
 .heading-anchor:hover { color:var(--accent); text-decoration:none; }
+@media (max-width:760px) {
+  :is(h2,h3):has(> .heading-anchor) { padding-inline-end:1.25em; }
+}
 @media (hover:none) { .heading-anchor { opacity:.45; } }
 
 /* Copy chip used beside email addresses. */
@@ -245,7 +206,6 @@ button.search-result:focus-visible { outline:2px solid var(--accent); outline-of
 
 @media (prefers-contrast:more), (forced-colors:active) {
   .toast,.shortcuts-dialog { border-width:2px; }
-  .spotlight-surface::before,.spotlight-surface::after { display:none; }
 }
 @media (prefers-reduced-transparency:reduce) {
   .toast { background:var(--surface); backdrop-filter:none; -webkit-backdrop-filter:none; }

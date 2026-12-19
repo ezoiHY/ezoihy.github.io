@@ -8,6 +8,7 @@ short_title: PaperNAS
 design_choice: Mac and web clients share a FastAPI backend. PostgreSQL stores research records while content-addressed files retain source documents.
 evidence: The repository and demonstration screens show the paper library, document reading, and linked research records.
 category: Software
+media_label: Interface
 code_url: https://github.com/ezoiHY/PaperNAS
 year: "2026"
 sort_year: 2026

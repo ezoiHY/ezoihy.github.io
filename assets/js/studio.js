@@ -28,15 +28,34 @@
   reducedMotion.addEventListener('change', event => {
     if (event.matches) [...motions.values()].forEach(motion => motion.finish());
   });
+  // Let each image browser expand from its own control, including after a resize.
+  document.addEventListener('click', event => {
+    const trigger = event.target.closest('[aria-controls="quick-look"],[aria-controls="project-viewer"]');
+    if (!trigger) return;
+    const panel = document.getElementById(trigger.getAttribute('aria-controls'));
+    if (!panel) return;
+    panel.classList.toggle('via-keyboard', !event.detail);
+    const rect = trigger.getBoundingClientRect();
+    const x = (rect.left + rect.width / 2) / innerWidth * 100;
+    const y = (rect.top + rect.height / 2) / innerHeight * 100;
+    panel.style.setProperty('--origin', x + '% ' + y + '%');
+  }, true);
   const closingDialogs = new WeakSet();
-  function openDialog(panel) {
+  function openDialog(panel, immediate = false) {
     const wasOpen = panel.open;
     const style = wasOpen ? getComputedStyle(panel) : null;
     const from = style ? { opacity: style.opacity, transform: style.transform } : { opacity: 0, transform: 'translateY(-6px) scale(.98)' };
     stopMotion(panel);
     closingDialogs.delete(panel);
+    panel.classList.remove('is-closing');
+    panel.classList.toggle('via-keyboard', immediate);
     if (!wasOpen) panel.showModal();
-    animate(panel, [from, { opacity: 1, transform: 'none' }]);
+    if (panel.id === 'wallpaper-dialog') {
+      const source = backgroundButton.getBoundingClientRect();
+      const bounds = panel.getBoundingClientRect();
+      panel.style.transformOrigin = (source.x + source.width / 2 - bounds.left) + 'px top';
+    }
+    if (!immediate) animate(panel, [from, { opacity: 1, transform: 'none' }]);
   }
   function closeDialog(panel, immediate = false) {
     if (!panel?.open || (closingDialogs.has(panel) && !immediate)) return;
@@ -44,13 +63,14 @@
     const style = getComputedStyle(panel);
     const from = { opacity: style.opacity, transform: style.transform };
     closingDialogs.add(panel);
+    panel.classList.add('is-closing');
     animate(panel, [from, { opacity: 0, transform: 'translateY(-4px) scale(.985)' }], 140, () => {
       closingDialogs.delete(panel);
       panel.close();
     });
   }
   document.querySelectorAll('#search-dialog, #wallpaper-dialog').forEach(panel => {
-    panel.addEventListener('cancel', event => { event.preventDefault(); closeDialog(panel); });
+    panel.addEventListener('cancel', event => { event.preventDefault(); closeDialog(panel, true); });
     panel.addEventListener('close', () => { if (!panel.open) { stopMotion(panel); closingDialogs.delete(panel); } });
   });
   // One surface follows the target. Measure the visible position before cancelling
@@ -66,13 +86,13 @@
     let target = selected();
     function move(next, animated = true) {
       target = next;
-      if (!target || !container.getClientRects().length) { indicator.hidden = true; return; }
+      if (!target || !container.getClientRects().length) { stopMotion(indicator); indicator.hidden = true; return; }
       const before = indicator.hidden ? null : indicator.getBoundingClientRect();
       stopMotion(indicator);
       const bounds = container.getBoundingClientRect();
       const rect = target.getBoundingClientRect();
       Object.assign(indicator.style, {
-        left: `${rect.left - bounds.left}px`, top: `${(underline ? rect.bottom + 3 : rect.top) - bounds.top}px`,
+        left: `${rect.left - bounds.left - container.clientLeft}px`, top: `${(underline ? rect.bottom + 3 : rect.top) - bounds.top - container.clientTop}px`,
         width: `${rect.width}px`, height: `${underline ? 2 : rect.height}px`,
       });
       indicator.hidden = false;
@@ -85,6 +105,37 @@
     move(target, false);
     if ('ResizeObserver' in window) new ResizeObserver(() => move(target, false)).observe(container);
     return move;
+  }
+
+  // Keep section navigation part of the paper until it actually overlaps text.
+  const bar = document.querySelector('.home-jumps');
+  if (bar) {
+    const items = [...bar.querySelectorAll('a')].map(link => ({
+      link, heading: document.getElementById(link.hash.slice(1)),
+    })).filter(item => item.heading);
+    let current = null;
+    const move = movingIndicator(bar, 'home-jumps-pill', () => current?.link);
+    let scheduled = false;
+    const mark = () => {
+      scheduled = false;
+      const edge = bar.getBoundingClientRect().top;
+      const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+      const next = atEnd ? items.at(-1) : items.filter(item => item.heading.getBoundingClientRect().top <= 120).at(-1);
+      bar.classList.toggle('is-pinned', edge <= parseFloat(getComputedStyle(bar).top) + .5);
+      if (next === current) return;
+      current?.link.removeAttribute('aria-current');
+      current = next;
+      current?.link.setAttribute('aria-current', 'location');
+      move(current?.link);
+    };
+    const schedule = () => {
+      if (!scheduled) requestAnimationFrame(mark);
+      scheduled = true;
+    };
+    addEventListener('scroll', schedule, { passive: true });
+    addEventListener('resize', schedule);
+    addEventListener('pageshow', schedule);
+    mark();
   }
   const desktopNav = document.querySelector('.desktop-nav');
   const activeNav = () => desktopNav?.querySelector('.active');
@@ -158,12 +209,12 @@
   }
   updateBackgroundUI();
   new MutationObserver(updateBackgroundUI).observe(root, { attributes:true, attributeFilter:['data-background', 'data-wallpaper-time', 'data-wallpaper-period'] });
-  backgroundButton?.addEventListener('click', () => {
+  backgroundButton?.addEventListener('click', event => {
     if (!wallpaperDialog) return;
     closeDialog(document.querySelector('#search-dialog'), true);
     closeMenu();
     updateBackgroundUI();
-    openDialog(wallpaperDialog);
+    openDialog(wallpaperDialog, !event.detail);
     document.body.classList.add('wallpaper-settings-open');
   });
   wallpaperEnabled?.addEventListener('change', () => setBackground(wallpaperEnabled.checked));
@@ -207,7 +258,7 @@
     root.dataset.theme = dark ? 'dark' : 'light';
     themeButton?.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
     themeButton?.setAttribute('title', dark ? 'Switch to light mode' : 'Switch to dark mode');
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#191c21' : '#fafbfc');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#1b1c20' : '#f2f3f6');
   }
   updateThemeUI();
   function applyTheme(theme) {
@@ -217,9 +268,11 @@
   }
   // The new palette expands from the toggle. Without View Transitions or with reduced
   // motion, the theme changes at once.
-  themeButton?.addEventListener('click', () => {
+  let changingTheme;
+  themeButton?.addEventListener('click', event => {
+    changingTheme?.skipTransition();
     const next = currentTheme() === 'dark' ? 'light' : 'dark';
-    if (reducedMotion.matches || document.hidden || typeof document.startViewTransition !== 'function') { applyTheme(next); return; }
+    if (!event.detail || reducedMotion.matches || document.hidden || typeof document.startViewTransition !== 'function') { applyTheme(next); return; }
     const bounds = themeButton.getBoundingClientRect();
     const x = bounds.left + bounds.width / 2;
     const y = bounds.top + bounds.height / 2;
@@ -227,11 +280,16 @@
     root.classList.add('theme-transition');
     let transition;
     try { transition = document.startViewTransition(() => applyTheme(next)); } catch { root.classList.remove('theme-transition'); applyTheme(next); return; }
+    changingTheme = transition;
     transition.ready.then(() => root.animate(
       { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-      { duration: 560, easing: motionEase, pseudoElement: '::view-transition-new(root)' },
+      { duration: motionDuration, easing: motionEase, pseudoElement: '::view-transition-new(root)' },
     )).catch(() => {});
-    transition.finished.finally(() => root.classList.remove('theme-transition'));
+    transition.finished.finally(() => {
+      if (changingTheme !== transition) return;
+      changingTheme = null;
+      root.classList.remove('theme-transition');
+    });
   });
   colorScheme.addEventListener('change', () => {
     let saved;
@@ -243,36 +301,39 @@
   let menuOpen = false;
   function setMenu(open, immediate = false) {
     if (!menu || (menuOpen === open && !immediate)) return;
-    const height = menu.hidden ? 0 : menu.getBoundingClientRect().height;
-    const opacity = menu.hidden ? 0 : getComputedStyle(menu).opacity;
-    const padding = menu.hidden ? '0px' : getComputedStyle(menu).paddingBottom;
+    const closed = { transform: 'translateY(-7px) scale(.96)', opacity: 0 };
+    const style = getComputedStyle(menu);
+    const from = menu.hidden ? closed : { transform: style.transform, opacity: style.opacity };
     stopMotion(menu);
     menuOpen = open;
     menu.hidden = false;
+    if (!open && menu.contains(document.activeElement)) menuButton?.focus();
     menu.inert = !open;
     menuButton?.setAttribute('aria-expanded', String(open));
     menuButton?.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
-    if (!open && menu.contains(document.activeElement)) menuButton?.focus();
-    const finish = () => { menu.hidden = !open; menu.style.overflow = ''; };
+    const finish = () => { menu.hidden = !open; };
     if (immediate) { finish(); return; }
-    const fullHeight = menu.getBoundingClientRect().height;
-    const fullPadding = getComputedStyle(menu).paddingBottom;
-    menu.style.overflow = 'hidden';
-    animate(menu, [
-      { height: `${height}px`, opacity, paddingBottom: padding },
-      { height: `${open ? fullHeight : 0}px`, opacity: open ? 1 : 0, paddingBottom: open ? fullPadding : '0px' },
-    ], open ? motionDuration : 140, finish);
+    animate(menu, [from, open ? { transform: 'none', opacity: 1 } : closed], open ? motionDuration : 140, finish);
   }
   function closeMenu() { setMenu(false); }
-  menuButton?.addEventListener('click', () => setMenu(!menuOpen));
+  menuButton?.addEventListener('click', event => setMenu(!menuOpen, !event.detail));
+  document.addEventListener('focusin', event => {
+    if (menuOpen && !event.target.closest('.header-wrap')) setMenu(false, true);
+  });
   menu?.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
   document.addEventListener('click', event => { if (!event.target.closest('.header-wrap')) closeMenu(); });
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && menu && !menu.hidden) { closeMenu(); menuButton?.focus(); }
+    if (event.key === 'Escape' && menuOpen) { setMenu(false, true); menuButton?.focus(); }
   });
   window.matchMedia('(min-width: 761px)').addEventListener('change', event => { if (event.matches) setMenu(false, true); });
   const dialog = document.querySelector('#search-dialog');
   const searchInput = document.querySelector('#site-search');
+  if (searchInput) {
+    const compact = matchMedia('(max-width: 389px)');
+    const hint = () => { searchInput.placeholder = compact.matches ? 'Search…' : 'Search or type a command…'; };
+    compact.addEventListener('change', hint);
+    hint();
+  }
   const resultContainer = document.querySelector('#search-results');
   const searchSummary = document.querySelector('#search-summary');
   const normalizeSearch = value => String(value || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase().replace(/[-–—_]/g, ' ');
@@ -315,6 +376,15 @@
       return tokens.every(token => text.includes(token));
     });
   }
+  const pageIcons = new Map([...document.querySelectorAll('.mobile-nav a')].map(link => [link.pathname, link.querySelector('.icon')]));
+  function resultIcon(item) {
+    const pageIcon = pageIcons.get(item.url);
+    if (pageIcon) return pageIcon.cloneNode(true);
+    const name = { Project:'grid', Research:'research', Post:'pen', Action:'spark' }[item.type] || 'book';
+    const icon = document.querySelector('.search-top .icon').cloneNode(true);
+    icon.querySelector('use').setAttribute('href', '#icon-' + name);
+    return icon;
+  }
   function commandElement(command) {
     const element = document.createElement(command.href ? 'a' : 'button');
     element.className = 'search-result';
@@ -338,7 +408,7 @@
       detail.textContent = command.detail;
       copy.append(detail);
     }
-    element.append(type, copy);
+    element.append(resultIcon({ type: 'Action' }), type, copy);
     element.addEventListener('click', event => {
       closeDialog(dialog, true);
       if (!command.run) return;
@@ -404,7 +474,7 @@
       const description = document.createElement('p');
       description.textContent = item.description;
       copy.append(title, description);
-      link.append(type, copy);
+      link.append(resultIcon(item), type, copy);
       resultContainer.append(link);
     }
     const trailing = actions.filter(command => !leading.includes(command));
@@ -437,11 +507,11 @@
     });
   });
 
-  function openSearch() {
+  function openSearch(event) {
     if (!dialog || (dialog.open && !closingDialogs.has(dialog))) return;
     const other = document.querySelector('dialog[open]');
     if (other && other !== dialog && other !== wallpaperDialog) other.close();
-    closeMenu(); closeDialog(wallpaperDialog, true); searchInput.value = ''; setScope('all'); renderSearch(); openDialog(dialog); document.body.classList.add('search-open'); searchInput.focus();
+    closeMenu(); closeDialog(wallpaperDialog, true); searchInput.value = ''; setScope('all'); renderSearch(); openDialog(dialog, !event?.detail); document.body.classList.add('search-open'); searchInput.focus();
   }
   document.querySelectorAll('.search-trigger').forEach(button => button.addEventListener('click', openSearch));
   document.querySelector('.search-close')?.addEventListener('click', () => closeDialog(dialog));
@@ -454,7 +524,7 @@
   });
   searchInput?.addEventListener('input', renderSearch);
   searchInput?.addEventListener('keydown', event => {
-    if (event.key === 'Escape') { event.preventDefault(); closeDialog(dialog); return; }
+    if (event.key === 'Escape') { event.preventDefault(); closeDialog(dialog, true); return; }
     if (event.key === 'ArrowDown') { event.preventDefault(); resultContainer.querySelector('.search-result')?.focus(); }
     if (event.key === 'Enter') resultContainer.querySelector('.search-result')?.click();
   });
@@ -494,7 +564,7 @@
     const compare = url.searchParams.get('compare');
     if (compare && explorer.querySelector('#compare-projects[open]')) params.set('compare', compare);
     const query = params.toString();
-    explorer.querySelectorAll('[data-project-link]').forEach(link => {
+    document.querySelectorAll('[data-project-explorer] [data-project-link], [data-project-index] [data-project-link]').forEach(link => {
       link.href = link.closest('[data-project-url]').dataset.projectUrl + (query ? `?${query}` : '');
     });
   }
@@ -510,14 +580,27 @@
       link.href = updateCategory(new URL(link.href)).href;
     });
   }
-  const moveFilter = movingIndicator(document.querySelector('.filter-bar'), 'motion-filter-indicator', () => document.querySelector('[data-filter].active'), true);
+  // The project archive's filters are a segmented control, so its indicator is a sliding pill.
+  const moveFilter = movingIndicator(document.querySelector('.filter-bar'), explorer ? 'motion-filter-pill' : 'motion-filter-indicator', () => document.querySelector('[data-filter].active'), !explorer);
+  const yearGroups = explorer ? [...explorer.querySelectorAll('[data-project-year]')] : [];
+  const indexRows = new Map([...document.querySelectorAll('[data-project-index] [data-index-key]')].map(row => [row.dataset.indexKey, row]));
+  // Year sections without a match step aside, and the index dims the projects a filter hides.
+  function syncProjectGroups() {
+    yearGroups.forEach(group => {
+      const shown = group.querySelectorAll('[data-category]:not([hidden])').length;
+      group.hidden = shown === 0;
+      const count = group.querySelector('[data-year-count]');
+      if (count) count.textContent = `${shown} ${shown === 1 ? 'project' : 'projects'}`;
+    });
+    cards.forEach(card => indexRows.get(card.dataset.compareKey)?.classList.toggle('is-filtered-out', card.hidden));
+  }
   function filterCards(button, { motion = true, historyMode = null } = {}) {
     if (!button) return;
     const before = new Map();
-    if (motion) cards.forEach(card => { if (!card.hidden) before.set(card, { rect: card.getBoundingClientRect(), opacity: getComputedStyle(card).opacity }); });
+    if (motion && !reducedMotion.matches) cards.forEach(card => { if (!card.hidden) before.set(card, { rect: card.getBoundingClientRect(), opacity: getComputedStyle(card).opacity }); });
     cards.forEach(stopMotion);
     filterButtons.forEach(item => { const selected = item === button; item.classList.toggle('active', selected); item.setAttribute('aria-pressed', String(selected)); });
-    moveFilter(button);
+    moveFilter(button, motion);
     let visible = 0;
     const tokens = normalizeSearch(projectQuery?.value).trim().split(/\s+/).filter(Boolean);
     cards.forEach(card => {
@@ -528,12 +611,13 @@
       card.hidden = !areaMatches || (explorer && !tokens.every(token => text.includes(token)));
       if (!card.hidden) visible++;
     });
+    if (explorer) syncProjectGroups();
     if (motion && !reducedMotion.matches) cards.forEach(card => {
       if (card.hidden) return;
       const after = card.getBoundingClientRect();
       if (after.top > innerHeight || after.bottom < 0) return;
       const previous = before.get(card);
-      const from = previous
+      const from = previous && previous.rect.top < innerHeight && previous.rect.bottom > 0
         ? { transform: `translate(${previous.rect.left - after.left}px, ${previous.rect.top - after.top}px)`, opacity: previous.opacity }
         : { transform: 'translateY(6px)', opacity: 0 };
       animate(card, [from, { transform: 'none', opacity: 1 }]);
@@ -548,14 +632,17 @@
       syncWritingLocation(button.dataset.filter, historyMode);
     }
   }
-  filterButtons.forEach(button => button.addEventListener('click', () => {
-    if (!button.classList.contains('active')) filterCards(button, { historyMode: 'push' });
+  filterButtons.forEach(button => button.addEventListener('click', event => {
+    if (!button.classList.contains('active')) filterCards(button, { motion: !!event.detail, historyMode: 'push' });
   }));
   if (explorer) {
     explorer.querySelector('.project-browser-controls').hidden = false;
-    function setProjectView(view) {
+    const moveView = movingIndicator(explorer.querySelector('.project-view-switch'), 'motion-filter-pill',
+      () => explorer.querySelector('[data-project-view][aria-pressed="true"]'));
+    function setProjectView(view, motion = false) {
       explorer.dataset.view = view === 'list' ? 'list' : 'cards';
       projectViews.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.projectView === explorer.dataset.view)));
+      moveView(explorer.querySelector('[data-project-view][aria-pressed="true"]'), motion);
     }
     function restoreProjectLocation() {
       const params = new URLSearchParams(location.search);
@@ -573,11 +660,38 @@
       filterCards(document.querySelector('[data-filter="all"]'), { historyMode: 'push' });
       projectQuery.focus();
     });
-    projectViews.forEach(button => button.addEventListener('click', () => {
+    projectViews.forEach(button => button.addEventListener('click', event => {
+      if (explorer.dataset.view === button.dataset.projectView) return;
+      const motion = event.detail && !reducedMotion.matches;
+      const images = motion ? [...explorer.querySelectorAll('.project-card:not([hidden]) .project-visual')] : [];
+      const before = images.map(image => image.getBoundingClientRect());
       cards.forEach(stopMotion);
-      setProjectView(button.dataset.projectView);
+      setProjectView(button.dataset.projectView, motion);
+      // Move just the pictures. Keep type at its final size and skip offscreen rows.
+      images.forEach((image, i) => {
+        stopMotion(image);
+        const rect = image.getBoundingClientRect();
+        if (!rect.width || rect.top > innerHeight || rect.bottom < 0) return;
+        const prev = before[i];
+        const dx = prev.left + prev.width / 2 - rect.left - rect.width / 2;
+        const dy = prev.top + prev.height / 2 - rect.top - rect.height / 2;
+        const from = prev.top >= innerHeight || prev.bottom < 0
+          ? { opacity: 0, transform: 'translateY(6px)' }
+          : { opacity: .85, transform: `translate(${dx}px, ${dy}px) scale(${prev.width / rect.width})` };
+        animate(image, [from, { transform: 'none', opacity: 1 }]);
+      });
       syncProjectLocation('push');
     }));
+    // A topic on a card searches the whole archive for it, in place.
+    explorer.addEventListener('click', event => {
+      const tag = event.target.closest('[data-project-tag]');
+      if (!tag || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      projectQuery.value = tag.textContent.trim().slice(0, 200);
+      filterCards(document.querySelector('[data-filter="all"]'), { historyMode: 'push' });
+      const controls = explorer.querySelector('.project-browser-controls').getBoundingClientRect();
+      if (controls.top < 0 || controls.bottom > innerHeight) explorer.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'start' });
+    });
   } else if (writingArchive) {
     function restoreWritingLocation() {
       const category = new URLSearchParams(location.search).get('category');

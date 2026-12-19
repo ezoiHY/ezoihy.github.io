@@ -9,12 +9,13 @@ description: Yu Han (Harry), Robotics Engineering undergraduate at SCUT and rese
 {% assign profile = site.data.profile %}
 {% assign selected = site.projects | where: 'featured', true %}
 {% assign selected_years = selected | map: 'sort_year' | sort %}
+{% capture location_line %}<span class="profile-location">{% include icon.liquid name='pin' %}<span>{{ profile.location | escape }}</span><span class="local-clock" data-local-clock data-timezone="{{ site.timezone }}" data-place="{{ profile.location | split: ',' | first | escape }}" hidden><span class="local-clock-sep" aria-hidden="true">·</span><time>--:--</time><span class="local-clock-label">local time</span></span></span>{% endcapture %}
 <article class="home-page shell">
   {% include coastal-field.liquid %}
-  <section class="profile-section glass-panel" aria-labelledby="profile-name">
+  <section class="profile-section" aria-labelledby="profile-name">
     <div class="profile-intro">
       <header class="profile-heading">
-        <p class="profile-location">{% include icon.liquid name='pin' %}<span>{{ profile.location | escape }}</span><span class="local-clock" data-local-clock data-timezone="{{ site.timezone }}" data-place="{{ profile.location | split: ',' | first | escape }}" hidden><span class="local-clock-sep" aria-hidden="true">·</span><time>--:--</time><span class="local-clock-label">local time</span></span></p>
+        {{ location_line }}
         <h1 id="profile-name">Yu Han <span>(Harry)</span></h1>
       </header>
       <div class="biography">
@@ -32,26 +33,24 @@ description: Yu Han (Harry), Robotics Engineering undergraduate at SCUT and rese
     <a class="profile-portrait" href="{{ '/about/' | relative_url }}" aria-label="About {{ profile.name | escape }}">
       <img src="{{ profile.avatar_small | default: profile.avatar | relative_url }}"
            srcset="{{ profile.avatar_small | relative_url }} 480w, {{ profile.avatar_large | relative_url }} 800w"
-           sizes="(max-width: 680px) 23vw, (max-width: 1050px) 21vw, 224px"
+           sizes="(max-width: 680px) 22vw, (max-width: 1000px) 21vw, 202px"
            width="1206" height="1641" fetchpriority="high" alt="Portrait of {{ profile.name | escape }}">
       <span class="portrait-tracker" aria-hidden="true">
-        <span class="tracker-corner" data-corner="tl"></span><span class="tracker-corner" data-corner="tr"></span><span class="tracker-corner" data-corner="bl"></span><span class="tracker-corner" data-corner="br"></span>
-        <span class="tracker-scan"></span>
         <span class="tracker-reticle"></span>
-        <span class="tracker-label"><span class="tracker-dot"></span>Tracking <span data-tracker-readout>x 0.50 y 0.42</span></span>
+        <span class="tracker-label"><span data-tracker-readout>x 0.50 y 0.42</span></span>
       </span>
     </a>
   </section>
 
-  <nav class="home-jumps" aria-label="On this page"><span aria-hidden="true">On this page</span><a href="#projects-title">Projects</a><a href="#software-title">Software</a><a href="#experience-title">Experience</a><a href="#posts-title">Writing</a></nav>
+  <nav class="home-jumps" aria-label="On this page"><a href="#projects-title">Projects</a><a href="#software-title">Software</a><a href="#experience-title">Experience</a><a href="#posts-title">Writing</a>{{ location_line }}</nav>
 
   <section class="home-section work-block" aria-labelledby="projects-title">
     <div class="work-section-heading">
       <div class="section-title">
-        <p class="section-index"><span class="section-number">01</span><span class="section-rule" aria-hidden="true"></span>{{ selected_years.first }}–{{ selected_years.last }} · {{ selected.size }} projects</p>
         <h2 id="projects-title">Selected projects</h2>
+        <p class="section-facts">{{ selected_years.first }}–{{ selected_years.last }} · {{ selected.size }} projects</p>
       </div>
-      <a href="{{ '/projects/' | relative_url }}">All projects {% include icon.liquid name='arrow' %}</a>
+      <a href="{{ '/projects/' | relative_url }}">All projects {% include icon.liquid name='chevron' %}</a>
     </div>
     {% assign robotics = selected | where_exp: 'project', "project.category != 'Software'" %}
     {% assign software = selected | where: 'category', 'Software' %}
@@ -70,7 +69,7 @@ description: Yu Han (Harry), Robotics Engineering undergraduate at SCUT and rese
     <div class="work-software">
       <div class="work-section-heading">
         <h3 id="software-title">Research software</h3>
-        <a href="{{ '/projects/?area=software' | relative_url }}">Browse software {% include icon.liquid name='arrow' %}</a>
+        <a href="{{ '/projects/?area=software' | relative_url }}">Browse software {% include icon.liquid name='chevron' %}</a>
       </div>
       <div class="selected-projects work-grid">
         {% assign project_years = software | group_by: 'sort_year' | sort: 'name' | reverse %}
@@ -84,9 +83,9 @@ description: Yu Han (Harry), Robotics Engineering undergraduate at SCUT and rese
 
   <section class="home-section work-block work-index work-path" aria-labelledby="experience-title">
     <div class="work-section-heading">
-      <p class="section-index"><span class="section-number">02</span><span class="section-rule" aria-hidden="true"></span>{{ profile.background.first.start_date | default: '2023' }} – now</p>
-      <h2 id="experience-title">Experience</h2>
-      <a href="{{ '/cv/#experience' | relative_url }}">Full CV {% include icon.liquid name='arrow' %}</a>
+      <div class="section-title"><h2 id="experience-title">Experience</h2>
+      <p class="section-facts">{{ profile.background.first.start_date | default: '2023' }} – now</p></div>
+      <a href="{{ '/cv/#experience' | relative_url }}">Full CV {% include icon.liquid name='chevron' %}</a>
     </div>
     <div class="work-path-body">
       {% include trajectory.liquid %}
@@ -96,9 +95,11 @@ description: Yu Han (Harry), Robotics Engineering undergraduate at SCUT and rese
 
   <section class="home-section work-block work-index" aria-labelledby="posts-title">
     <div class="work-section-heading">
-      <p class="section-index"><span class="section-number">03</span><span class="section-rule" aria-hidden="true"></span>{{ site.posts | size }} {% if site.posts.size == 1 %}post{% else %}posts{% endif %}</p>
-      <h2 id="posts-title">Writing</h2>
-      <a href="{{ '/posts/' | relative_url }}">All posts {% include icon.liquid name='arrow' %}</a>
+      <div class="section-title">
+        <h2 id="posts-title">Writing</h2>
+        <p class="section-facts">{{ site.posts | size }} {% if site.posts.size == 1 %}post{% else %}posts{% endif %}</p>
+      </div>
+      <a href="{{ '/posts/' | relative_url }}">All posts {% include icon.liquid name='chevron' %}</a>
     </div>
     <div class="news-list">
       {% for post in site.posts limit: 3 %}

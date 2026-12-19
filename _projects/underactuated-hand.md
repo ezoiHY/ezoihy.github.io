@@ -8,6 +8,7 @@ short_title: Prosthetic hand
 design_choice: A pulley-free tendon transmission couples the fingers so one actuator can drive an adaptive grasp.
 evidence: The 304 g prototype grasped objects and operated in wet and underwater conditions.
 category: Mechanism Design
+media_label: Hardware
 year: "2024—2025"
 sort_year: 2024
 sort_priority: 10

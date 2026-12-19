@@ -1,4 +1,4 @@
-/* Progressive image viewing and an outline for long project descriptions. */
+/* Progressive image viewing and an outline, with the current section marked, for long case studies. */
 (() => {
   'use strict';
   const project = document.querySelector('.project-detail');
@@ -13,17 +13,47 @@
     const summary = document.createElement('summary');
     summary.textContent = 'On this page';
     const list = document.createElement('ul');
-    headings.forEach(heading => {
+    const links = headings.map(heading => {
       const item = document.createElement('li');
       const link = document.createElement('a');
       link.href = `#${encodeURIComponent(heading.id)}`;
       link.textContent = heading.textContent.trim();
       item.append(link); list.append(item);
+      return link;
     });
     const desktop = matchMedia('(min-width: 681px)');
+    const rail = matchMedia('(min-width: 1100px)');
     details.open = desktop.matches;
     desktop.addEventListener('change', event => { details.open = event.matches; });
-    details.append(summary, list); navigation.append(details); content.before(navigation);
+    // Beside the text the outline stays a fixed list rather than a disclosure.
+    summary.addEventListener('click', event => { if (rail.matches) event.preventDefault(); });
+    details.append(summary, list); navigation.append(details);
+    const body = content.closest('.case-body');
+    if (body) { body.classList.add('has-outline'); body.prepend(navigation); } else content.before(navigation);
+
+    // The section being read is marked once its heading passes the upper third of the window,
+    // as the home page's section navigator does; at the end of the page the last one is.
+    let current = -1;
+    let scheduled = false;
+    const mark = index => {
+      if (index === current) return;
+      links[current]?.removeAttribute('aria-current');
+      current = index;
+      links[current]?.setAttribute('aria-current', 'location');
+    };
+    const locate = () => {
+      scheduled = false;
+      const line = innerHeight * .3;
+      const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+      let index = -1;
+      headings.forEach((heading, position) => { if (heading.getBoundingClientRect().top <= line) index = position; });
+      mark(atEnd && index >= 0 ? headings.length - 1 : index);
+    };
+    const schedule = () => { if (!scheduled) requestAnimationFrame(locate); scheduled = true; };
+    addEventListener('scroll', schedule, { passive: true });
+    addEventListener('resize', schedule);
+    addEventListener('pageshow', schedule);
+    locate();
   }
 
   const dialog = document.querySelector('#project-viewer');

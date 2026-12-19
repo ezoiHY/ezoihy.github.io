@@ -4,12 +4,12 @@
   ::view-transition { pointer-events: none; }
   ::view-transition-group(project-image) {
     animation-duration: 280ms;
-    animation-timing-function: cubic-bezier(.22, .72, .2, 1);
+    animation-timing-function: var(--motion-ease);
   }
   ::view-transition-image-pair(project-image) {
     isolation: isolate;
     overflow: clip;
-    border-radius: 10px;
+    border-radius: var(--radius-media);
   }
   ::view-transition-old(project-image),
   ::view-transition-new(project-image) {

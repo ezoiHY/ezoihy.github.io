@@ -133,6 +133,41 @@ async function homePreview(page) {
   await page.waitForFunction(() => document.querySelector('.home-jumps [aria-current]')?.hash === '#software-title');
   await page.evaluate(() => window.scrollTo(0, 0));
 }
+// Chromium touch events exercise implicit capture on the image and its transfer
+// to the preview, which manually dispatched PointerEvents cannot reproduce.
+async function swipePreview(browser) {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  try {
+    const page = await context.newPage();
+    await page.goto(origin);
+    const client = await context.newCDPSession(page);
+    const preview = page.locator('#quick-look');
+    const track = preview.locator('.quick-track');
+    const titles = await page.locator('.selected-project:has([data-quick-trigger]) .selected-project-title').allTextContents();
+    await page.locator('[data-quick-trigger]').first().tap();
+    await preview.evaluate(panel => Promise.all(panel.getAnimations().map(animation => animation.finished)));
+    const bounds = await track.boundingBox();
+    const y = Math.round(bounds.y + bounds.height / 2);
+    const touch = (type, x) => client.send('Input.dispatchTouchEvent', {
+      type: 'touch' + type, touchPoints: x == null ? [] : [{ x, y }],
+    });
+    for (const reduce of [false, true]) {
+      await page.emulateMedia({ reducedMotion: reduce ? 'reduce' : 'no-preference' });
+      for (const [start, dx, release, index] of [[315,-175,'End',1], [70,175,'Cancel',1], [70,175,'End',0]]) {
+        await touch('Start', start);
+        for (let i = 1; i <= 7; i++) await touch('Move', start + dx * i / 7);
+        const displacement = await track.evaluate(node => new DOMMatrix(getComputedStyle(node).transform).m41);
+        assert.ok(reduce ? !displacement : Math.abs(displacement - dx) < 36, 'Preview should follow the drag unless motion is reduced');
+        await touch(release);
+        await page.waitForFunction(() => document.querySelector('.quick-track').children.length === 1);
+        assert.equal(await preview.locator('h2').textContent(), titles[index]);
+        assert.ok(Math.abs((await track.boundingBox()).y - bounds.y) < 1, 'Captions must not move the picture');
+      }
+    }
+    await preview.locator('[data-quick-close]').tap();
+    await preview.waitFor({ state: 'hidden' });
+  } finally { await context.close(); }
+}
 function readWallpaperFrame() {
   const scene = document.querySelector('.wallpaper-scene');
   const reflections = document.querySelector('.main-shell .coastal-reflections');
@@ -522,6 +557,9 @@ async function projects(page) {
       } finally { await context.close(); }
       return result;
     });
+    if (browserName === 'chromium' && enabled('quicklook')) {
+      await check('Quick look follows a swipe, handles cancellation and honors reduced motion', () => swipePreview(browser));
+    }
     if (enabled('routes')) await check('320px: routes and horizontal overflow', async () => {
       const context = await browser.newContext({ viewport: { width: 320, height: 740 } });
       const page = await context.newPage();
@@ -532,11 +570,26 @@ async function projects(page) {
           '/projects/monocular-hand-control/', '/projects/robotic-fish/', '/projects/language-quadruped/',
           '/projects/hyadex/', '/projects/papernas/', '/404.html'];
         for (const route of routes) {
-          const response = await page.goto(origin + route, { waitUntil: 'networkidle' });
+          // /papers/ redirects into the lab videos' viewport. Assert the destination
+          // and its content without waiting for third-party video streams to go idle.
+          const response = await page.goto(origin + route, { waitUntil: route === '/papers/' ? 'commit' : 'networkidle' });
+          if (route === '/papers/') {
+            await page.waitForURL(origin + '/publications/#publications', { waitUntil: 'domcontentloaded' });
+            await page.locator('h2#publications').waitFor();
+            assert.equal(await page.locator('.lab-demo-source:visible').count(), await page.locator('[data-lab-demo]').count());
+          }
           const info = await page.evaluate(() => ({ width: innerWidth, scrollWidth: document.documentElement.scrollWidth, h1: document.querySelector('h1')?.textContent.trim(), url: location.pathname }));
           result.push({ route, status: response.status(), ...info });
           assert.equal(response.status(), 200, route);
           assert.ok(info.scrollWidth <= info.width, `${route}: horizontal overflow ${info.scrollWidth}/${info.width}`);
+          if (route === '/' || route === '/about/') {
+            const collision = await page.locator('.trajectory').evaluate(chart => {
+              const labels = [...chart.querySelectorAll('.trajectory-label')].map(label => label.getBoundingClientRect());
+              return labels.some((a, i) => labels.slice(i + 1).some(b =>
+                a.right > b.left && b.right > a.left && a.bottom > b.top && b.bottom > a.top));
+            });
+            assert.equal(collision, false, route + ' has overlapping timeline labels');
+          }
           const canvas = await page.evaluate(readReflectionCanvas);
           assert.ok(canvas.visibleBands, `${route}: both reflection bands must render at 320px`);
           assert.ok(canvas.decorative, `${route}: reflections must be hidden from assistive technology`);

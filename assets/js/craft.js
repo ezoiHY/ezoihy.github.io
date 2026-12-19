@@ -9,7 +9,7 @@
   const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
 
   // The first-visit choreography runs once; afterwards hover and focus styles own transforms.
-  if (root.dataset.intro === 'play') setTimeout(() => { delete root.dataset.intro; }, 2600);
+  if (root.dataset.intro === 'play') setTimeout(() => { delete root.dataset.intro; }, 900);
 
   /* Toast: a visual confirmation plus a separate polite announcement. */
   const toast = document.querySelector('[data-toast]');
@@ -38,7 +38,7 @@
     clearTimeout(toastLeave);
     toast.textContent = message;
     toast.hidden = false;
-    toast.classList.remove('is-leaving', 'is-entering');
+    toast.classList.remove('is-leaving');
     // A manual popover sits in the top layer, above any open modal dialog.
     try { if (typeof toast.showPopover === 'function' && !toast.matches(':popover-open')) toast.showPopover(); } catch { /* Fixed element fallback. */ }
     void toast.offsetWidth;
@@ -235,8 +235,8 @@
     }
   }
 
-  /* One-time reveals for decorative rules and the timeline drawing. */
-  const reveals = document.querySelectorAll('.section-index, [data-trajectory]');
+  /* Draw the timeline once, when it first becomes visible. */
+  const reveals = document.querySelectorAll('[data-trajectory]');
   if (reveals.length && 'IntersectionObserver' in window && !reducedMotion.matches) {
     root.classList.add('reveal-ready');
     const observer = new IntersectionObserver(items => {
@@ -255,22 +255,22 @@
 
   /* Lit surfaces follow the pointer. */
   if (finePointer.matches) {
-    document.querySelectorAll('.work-robotics .selected-project:first-child, [data-spotlight]').forEach(surface => {
-      surface.classList.add('spotlight-surface');
-      let frame = 0;
-      let x = 0;
-      let y = 0;
-      surface.addEventListener('pointermove', event => {
-        const bounds = surface.getBoundingClientRect();
-        x = event.clientX - bounds.left;
-        y = event.clientY - bounds.top;
-        if (!frame) frame = requestAnimationFrame(() => {
-          frame = 0;
-          surface.style.setProperty('--spot-x', `${x.toFixed(1)}px`);
-          surface.style.setProperty('--spot-y', `${y.toFixed(1)}px`);
-        });
+    let inspected;
+    const clearReadout = () => {
+      inspected?.classList.remove('is-inspecting');
+      inspected = null;
+    };
+    document.querySelectorAll('.selected-project-image, .project-visual').forEach(image => {
+      if (!image.querySelector('.project-hud')) return;
+      image.addEventListener('pointermove', event => {
+        if (event.pointerType === 'touch' || inspected === image || !finePointer.matches) return;
+        clearReadout();
+        inspected = image;
+        image.classList.add('is-inspecting');
       });
+      image.addEventListener('pointerleave', clearReadout);
     });
+    window.addEventListener('scroll', clearReadout, { passive: true });
   }
 
   /* Reading progress: CSS scroll timelines where supported, otherwise a passive listener. */
@@ -303,7 +303,7 @@
   }
 
   /* Section links in posts and case studies; the link also copies the address. */
-  document.querySelectorAll('.reading-prose :is(h2, h3)[id], .project-detail > .prose :is(h2, h3)[id]').forEach(heading => {
+  document.querySelectorAll('.reading-prose :is(h2, h3)[id], .project-detail .case-body > .prose :is(h2, h3)[id]').forEach(heading => {
     const anchor = document.createElement('a');
     anchor.className = 'heading-anchor';
     anchor.href = `#${encodeURIComponent(heading.id)}`;

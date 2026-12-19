@@ -43,27 +43,62 @@ nav_section: /projects/
       </dl>
     </section>
   {% endif %}
-  <div class="prose page-content">{{ content }}</div>
+  <div class="case-body"><div class="prose page-content">{{ content }}</div></div>
+  {%- comment -%}Related projects come from front matter; previous and next follow the archive's order.{%- endcomment -%}
+  {%- assign related = "" | split: "" -%}
+  {%- for related_url in page.related_projects -%}
+    {%- assign related_project = site.projects | where: 'url', related_url | first -%}
+    {%- if related_project -%}{%- assign related = related | push: related_project -%}{%- endif -%}
+  {%- endfor -%}
+  {%- assign archive = "" | split: "" -%}
+  {%- assign archive_years = site.projects | group_by: 'sort_year' | sort: 'name' | reverse -%}
+  {%- for archive_year in archive_years -%}
+    {%- assign year_items = archive_year.items | sort: 'sort_priority' | reverse -%}
+    {%- for item in year_items -%}{%- assign archive = archive | push: item -%}{%- endfor -%}
+  {%- endfor -%}
+  {%- assign previous_project = nil -%}
+  {%- assign next_project = nil -%}
+  {%- for item in archive -%}
+    {%- if item.url == page.url -%}
+      {%- assign previous_index = forloop.index0 | minus: 1 -%}
+      {%- assign next_index = forloop.index0 | plus: 1 -%}
+      {%- if previous_index >= 0 -%}{%- assign previous_project = archive[previous_index] -%}{%- endif -%}
+      {%- assign next_project = archive[next_index] -%}
+    {%- endif -%}
+  {%- endfor -%}
+  {%- comment -%}A neighbour already shown as a related project is not repeated.{%- endcomment -%}
+  {%- if previous_project and page.related_projects contains previous_project.url -%}{%- assign previous_project = nil -%}{%- endif -%}
+  {%- if next_project and page.related_projects contains next_project.url -%}{%- assign next_project = nil -%}{%- endif -%}
   <footer class="project-continuation">
-    <nav class="project-return-links" aria-label="Project navigation">
-      <a href="{{ '/projects/' | relative_url }}" data-project-return>All projects</a>
-      {% if site.data.profile.email %}<a href="mailto:{{ site.data.profile.email | escape }}">Email</a>{% endif %}
-    </nav>
-    {% if page.related_projects.size > 0 %}
+    <div class="continuation-head">
+      {% if related.size > 0 %}<h2 id="project-more-title">Related projects</h2>{% endif %}
+      <nav class="project-return-links" aria-label="Project navigation">
+        <a href="{{ '/projects/' | relative_url }}" data-project-return>{% include icon.liquid name='grid' %}All projects</a>
+        {% if site.data.profile.email %}<a href="mailto:{{ site.data.profile.email | escape }}">{% include icon.liquid name='mail' %}Email</a>{% endif %}
+      </nav>
+    </div>
+    {% if related.size > 0 %}
       <nav class="project-more" aria-labelledby="project-more-title">
-        <h2 id="project-more-title">Related projects</h2>
         <ul>
-          {% for related_url in page.related_projects %}
-            {% assign project = site.projects | where: 'url', related_url | first %}
-            {% if project %}
-              <li>
-                <a href="{{ project.url | relative_url }}" data-project-continue>{{ project.title | escape }}</a>
-                <span>{{ project.year }} · {{ project.category }}</span>
-                {% if page.design_choice and project.design_choice %}<a class="case-compare-link" data-project-return href="{{ '/projects/' | relative_url }}?compare={{ page.url | split: '/' | last }},{{ project.url | split: '/' | last }}#compare-projects" aria-label="Compare this project with {{ project.short_title | default: project.title | escape }}">Compare these projects</a>{% endif %}
-              </li>
-            {% endif %}
+          {% for project in related %}
+            {% assign project_cover = project.cover | default: project.image %}
+            <li class="related-card" data-project-url="{{ project.url | relative_url }}">
+              <a class="related-thumb" href="{{ project.url | relative_url }}" data-project-continue tabindex="-1" aria-hidden="true"><img src="{{ project_cover | relative_url }}" alt="" width="{{ project.cover_width | default: 800 }}" height="{{ project.cover_height | default: 450 }}" loading="lazy"></a>
+              <div class="related-copy">
+                <p class="related-meta">{{ project.year | replace: '—', '–' }} · {{ project.category }}{% if project.year contains 'present' %} <span class="project-status">Ongoing</span>{% endif %}</p>
+                <a class="related-title" href="{{ project.url | relative_url }}" data-project-continue>{{ project.title | escape }}</a>
+                <p class="related-description">{{ project.description | escape }}</p>
+                {% if page.design_choice and project.design_choice %}<a class="case-compare-link" data-project-return href="{{ '/projects/' | relative_url }}?compare={{ page.url | split: '/' | last }},{{ project.url | split: '/' | last }}#compare-projects" aria-label="Compare this project with {{ project.short_title | default: project.title | escape }}">{% include icon.liquid name='swap' %}Compare these projects</a>{% endif %}
+              </div>
+            </li>
           {% endfor %}
         </ul>
+      </nav>
+    {% endif %}
+    {% if previous_project or next_project %}
+      <nav class="project-pager" aria-label="Previous and next project">
+        {% if previous_project %}<a class="pager-prev" href="{{ previous_project.url | relative_url }}" rel="prev" data-project-continue><span>Previous project</span><strong>{% include icon.liquid name='arrow' %}{{ previous_project.short_title | default: previous_project.title | escape }}</strong></a>{% endif %}
+        {% if next_project %}<a class="pager-next" href="{{ next_project.url | relative_url }}" rel="next" data-project-continue><span>Next project</span><strong>{{ next_project.short_title | default: next_project.title | escape }}{% include icon.liquid name='arrow' %}</strong></a>{% endif %}
       </nav>
     {% endif %}
   </footer>

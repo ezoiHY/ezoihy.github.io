@@ -1,11 +1,11 @@
 # Interaction motion
 
-Reviewed and implemented on November 16, 2026.
+The site uses the system font and shared motion settings in `assets/css/studio.css`. The first implementation was reviewed on November 16, 2026. Navigation and interaction details below reflect the December 19 revision.
 
 ## References and decisions
 
 - [DesignBookmark Motion](https://designbookmark.com/motion): the Navigation examples, including Tab pill and Smooth tab, informed the continuous selection surface. The existing text navigation remains visible and keeps its original labels.
-- [Bencho Tab bar](https://bencho.dev/blocks/tab-bar): a shared tile preserves continuity between choices. This site uses a restrained sliding background in desktop navigation and an underline in project filters, with no expanding labels or elastic overshoot.
+- The [Bencho Tab bar](https://bencho.dev/blocks/tab-bar) inspired the shared selection indicator. Desktop navigation uses a sliding underline. Project filters use a filled segment.
 - [Motion animation guide](https://motion.dev/docs/react-animation): entrance, exit, and interrupted transitions informed the panel lifecycle. Implementation uses native browser animations rather than adding React or an animation dependency to Jekyll.
 
 These are design references. The implementation is original site code; no component source, fonts, or external runtime was copied or loaded.
@@ -14,10 +14,10 @@ These are design references. The implementation is original site code; no compon
 
 | Interaction | Response |
 | --- | --- |
-| Desktop navigation | One background follows pointer hover or keyboard focus, then returns to the current page. |
-| Project filters | The underline follows the selected button, including wrapped rows. Visible cards move from their previous positions; newly visible cards fade in over a 6px displacement. |
+| Desktop navigation | A thin underline follows the pointer or keyboard focus, then returns to the current page. |
+| Project filters | On Projects a pill slides to the selected segment of the filter control; the blog's category filter keeps its underline, including wrapped rows. Visible cards move from their previous positions; newly visible cards fade in over a 6px displacement. |
 | Search and wallpaper dialogs | A 240ms entrance and 140ms exit, with small translation and scale. Native dialog focus containment and Escape remain supported. |
-| Mobile navigation | Height, opacity, and bottom padding expand together. Closing removes links from keyboard interaction immediately. |
+| Mobile navigation | The menu opens below its button with a small scale and vertical offset. It leaves the document in place. Escape closes it immediately and restores focus. |
 | Theme button | Sun and moon exchange through opacity, rotation, and scale. |
 | Buttons | Brief uniform press scaling, with hover treatments restricted to a fine pointer. |
 
@@ -43,19 +43,19 @@ A second pass adds personality without decoration for its own sake. The language
 
 | Interaction | Response |
 | --- | --- |
-| First page of a visit | The header drops in, the homepage introduction rises in sequence, and the portrait comes into focus (scale and blur settle). Interior pages rise as two blocks. A `sessionStorage` flag (`harry-intro`) limits this to the first page per session; the attribute is removed after 2.6s so hover transforms are never held by a filled animation. |
-| Theme toggle | The new palette expands as a circle from the toggle through a same-document View Transition (560ms). Without View Transitions, or with reduced motion, the theme changes at once. |
-| Portrait (pointer only) | Corner brackets close in, a scan line passes once, and a reticle follows the cursor with normalized `x`/`y` coordinates. Hidden on touch devices. |
-| Project imagery | Images settle from 1.07× to their frame as they scroll into view (CSS `view()` timelines where supported); text is never hidden or delayed. On hover, images lean in slightly and a spec readout shows the project's measured `highlights`. |
-| Lead project | A soft light and a lit edge follow the pointer across the plate. |
-| Section headings | A numbered eyebrow draws its hairline once when it enters view. |
+| First page of a visit | The introduction and portrait arrive together over 420ms. Work follows 70ms later. `harry-intro` in session storage limits this to the first page. The scenery settles separately, and the intro attribute clears after 900ms. |
+| Theme toggle | The new palette expands from the button over 240ms when View Transitions are available. A keyboard shortcut or reduced motion applies the new theme immediately. |
+| Portrait (pointer only) | Two marks move along the image edges. A small label gives the normalized pointer coordinates. |
+| Project imagery | The full preview stays in frame while scrolling. Moving a fine pointer over a picture reveals project facts. |
+| Quick look | Buttons advance the images and arrow keys change the selection immediately. Horizontal drags follow the finger. A 100ms velocity projection determines whether to advance or return. The critically damped spring starts from the release velocity and can be interrupted. Vertical scrolling and pinch zoom stay native. Reduced motion preserves swipes with an immediate change on release. |
+| Section headings | Supporting dates and counts share the heading baseline on wide screens. No separate entry effect runs on the heading. |
 | Timeline | Lines draw from left to right once in view, then labels fade in. Hovering an appointment (or focusing a link inside it) highlights its bar and dims the rest; the pointer shows a date scrubber over the axis, which scrolling clears. |
-| Homepage section navigator | A single pill slides to the section in view. |
+| Homepage section navigator | A single pill follows the section in view. The material appears when the links pin above other content. |
 | Long pages | A 2px reading-progress line follows the scroll position (CSS `scroll()` timeline, or a passive listener where unsupported or with reduced motion). |
 | Feedback | Copy actions show a toast in the top layer (manual popover) and announce the message through a separate polite live region. |
 | 404 page | A planar three-link arm solves inverse kinematics (FABRIK) toward the pointer and reports its joint angles. After 2.6s without input its target drifts along a slow figure eight; out-of-reach targets turn amber. The loop stops while the stage is off screen or the tab is hidden. |
 
-Reduced motion removes the intro, reveals, scroll-linked media, hover lean, theme reveal, idle drift and smoothing; every element starts in its final state and the reticle and arm still follow direct pointer input. No-JavaScript pages keep the timeline drawn and hide controls that need a script (clock, copy, shortcuts, toast, the 404 arm). Print hides decorative layers. Increased contrast and forced colors remove the lit surfaces and the sliding pill.
+Reduced motion skips the introduction, reveals, theme transition, idle drift and easing. Navigation, timeline labels and all controls stay available.
 
 ### Validation
 
@@ -74,7 +74,7 @@ The background light was rebuilt around Apple's published guidance: [Human Inter
 | Give people a stationary frame of reference; avoid motion at the edges of the view. | The photograph no longer pans or zooms. The margins change only in luminance. |
 | Avoid sustained oscillation, especially around 0.2 Hz. | The 8–15s back-and-forth sweeps are gone. Each layer breathes and drifts on its own 30–75s period per axis (full cycles of 30–150s), with amplitudes of at most 2.4%. Every cycle divides one hour, so the composite repeats at most hourly and the clock phase stays continuous across its hourly wrap. |
 | Motion should be realistic and follow expectations. | One sun, interpolated from Apple's own solar samples for these frames (`apple-solar.json`), lights everything. The camera looks up the coast, so sunrise light enters from the land on the right and sunset light from the ocean on the left; midday light is diffuse. Previewing a time moves the sun with a 1.4s glide. |
-| Liquid Glass belongs to the control layer, reflects its surroundings, shows specular highlights that react to movement, and should be used sparingly. | Only the toolbar and the homepage section navigator get a specular edge. It reflects the sky's hue, has sun-tinted light just beneath it, and leans toward a nearby mouse or pen. Content panels keep a standard material with a still 1px top highlight. |
+| Liquid Glass belongs to the control layer, reflects its surroundings, shows specular highlights that react to movement, and should be used sparingly. | The header, pinned section navigator and project toolbar share a specular edge. It reflects the sky's hue, has sun-tinted light just beneath it, and leans toward a nearby mouse or pen. Content panels keep a standard material with a still 1px top highlight. |
 | Make motion optional. | The wallpaper switch is now **Animate light**. Reduced motion keeps the light visible and completely still, with no pointer response. Reduced transparency, increased contrast and forced colors remove the light layers. |
 
 Two further details follow Apple's habits rather than a specific rule. The inline head script sets `--ambient-t` from the clock and every light animation uses it as a negative delay, so the light continues across navigation instead of restarting (measured phase error 0.04s between Home and About). And like macOS Sonoma's aerial wallpaper, which moves on the lock screen and comes to rest on the desktop, the scenery settles into place once, on the first page of a visit, then holds still while you read.
@@ -87,23 +87,42 @@ Two further details follow Apple's habits rather than a specific rule. The inlin
 - `scripts/check_browser.cjs` now expects the photograph to stay still while the sky light and both reflection layers move; every still mode (motion off, reduced motion, high contrast, solid background, hidden tab) keeps all four layers still. 43/43 checks pass.
 - Captures at 06:00, 12:00, 18:00 and 22:00 in both themes on the homepage, Projects, a post and a 390px phone; reduced motion shows the light with no running animation.
 
-## Research map — November 19, 2026
+## Research interests and typography
 
-The research-interest map moved from bordered boxes and grey curves to an instrument-like diagram, keeping its content, order, routes and behavior.
+The desktop layout pairs a list of interests with one illustration at a fixed position in the right column. The overview previews images on pointer entry or keyboard focus without changing the address. Selecting a heading opens its details and changes the URL fragment. A second activation or All topics restores the overview. Related links move focus to the destination heading. The figure stays aligned as the length of the text changes.
 
-| Element | Treatment |
-| --- | --- |
-| Core | A tick ring, a loop track with three stations, and a signal that circles once every 12s; Perception, Learning and Action light in the legend as it passes each station. |
-| Filaments | Leave the core radially and turn level into a port on each card. A short light pulse travels each branch, one branch every 1.8s on a 9s cycle; the active branch streams every 2.4s. |
-| Cards | Line icon, mono index, title, description and link chips on a lightly tinted surface; the pointer light from the homepage lead project follows the cursor. |
-| Shared evidence | Topics citing the same page are joined by a dashed arc on an orbit around the core while either is active; the dashes flow, and the partner card names the shared work on a tab outside the layout flow. |
-| Selection | The selected card's icon and port fill with the accent and its context fades in over 360 ms. Other cards recede through their border, icon and port only; their text keeps full contrast. |
+Only deliberate changes of illustration crossfade, over 220 ms. Heading positions and descriptions settle over 240 ms. New input interrupts those movements. On phones each summary has a thumbnail and the selected topic displays its larger figure above the text. Reduced motion makes changes immediate. The initial render, browser history and links still work without animation.
 
-The orbit, pulses and chord flow run only while the map intersects the viewport (`is-visible`), and none run with reduced motion; the map stays fully drawn. Increased contrast removes the dot field, pulses and sweep. No layout depends on animation: tabs are absolutely positioned and pulses are drawn on separate paths.
-
-Validation: `scripts/check_portfolio_flows.cjs` 7/7 (topic selection, Back/Forward, hub reset, no-JS contexts on desktop and mobile); `scripts/check_browser.cjs` 43/43 including 320px overflow; scripted Chromium checks for animations pausing off screen, keyboard focus showing the linked partner and its tab, reduced motion with no running animation, no-JS with all five contexts visible and no ports, and two-column print.
+The typography takes cues from the [Mac overview](https://www.apple.com/mac/) and [Apple Machine Learning Research](https://machinelearning.apple.com/). The site uses locally available system faces with optical sizing. The display scale, body text and labels are defined in `assets/css/studio.css`. The homepage name has its own size in `assets/css/home-work.css`. Body text uses 17 px type with approximately 25 px line spacing at the default browser font size.
 
 ## Review pass — November 19, 2026
 
 A full review of this revision fixed the following: the timeline axis and prelude are derived from the data (a 2028 date or build no longer overflows the chart); light periods now divide one hour so the clock phase survives its hourly wrap; inactive research cards no longer dim their text below WCAG AA; reading-time text no longer uses reduced opacity (now at least 4.5:1); the toolbar edge reads layout once per frame instead of forcing it; switching motion off returns reflections and the edge to rest; keyboard focus keeps its timeline highlight when the pointer passes; the 404 arm's idle drift actually starts and pauses off screen; the tracking readout hides on portraits too narrow to hold it. CI now runs the wallpaper, light, glass and carousel unit suites before deploying.
+
+## Projects archive — November 21, 2026
+
+The Projects page and case studies were reorganised around the archive's own structure: years, what each picture shows, and how the projects relate.
+
+| Element | Behavior |
+| --- | --- |
+| Index | Beside the introduction, every project by year with a cover thumbnail and its evidence type (Hardware, Simulation, Interface) or Ongoing. A filter dims the rows it hides, and a year whose rows are all hidden dims its label. Hidden on phones. |
+| Toolbar | A translucent bar holds filters, search, result count and layout. Separate indicators follow the area and view choices. Visible pictures move to their new positions when the view changes. The toolbar stays 10px below the top of the window on wide screens and scrolls with the page on phones. |
+| Year sections | Each year has a heading and a live count. A year with no match is hidden in the same pass that moves the cards, so the reflow animates once. |
+| Cards | A kicker with year, category and Ongoing; an evidence label on the image; topic chips that search in place and bring the toolbar into view when it is off screen; the case-study arrow nudges 3px on hover. |
+| Comparison | The summary names the current pair. Covers and years head the columns, and a swap control exchanges them. Changing the pair fades the table from 35% over 260 ms without moving it. |
+| Case-study outline | At 1100px and wider the outline sits in the left column of the engineering-notes grid, stays in view while the text scrolls, and marks the section whose heading has passed the upper third of the window, or the last section at the end of the page (the same rule as the homepage navigator, using one passive scroll listener that reads layout once per frame). |
+| Continuation | Related projects appear as thumbnail cards with descriptions; previous and next follow the archive order and skip a neighbour already shown as related. Thumbnails lean in on hover and the pager arrows nudge toward their direction. |
+| Page transitions | The image morph now also starts from an index thumbnail or a related-project thumbnail, and a case study reached from another case study names its own hero. The picture that was pressed or focused wins; otherwise index thumbnails yield to the larger card images. |
+
+With reduced motion there is no pill slide, card reflow, table fade, hover lean, arrow nudge or image morph; every state still applies at once. Reduced transparency and increased contrast give the toolbar and evidence labels solid surfaces, and forced colors outline the selected filter and layout instead of drawing the pill. Print hides the index, toolbar, comparison and evidence labels.
+
+A section-link mark (`#`) that wrapped some case-study headings onto an empty second line now sits outside the text flow.
+
+### Validation
+
+- `scripts/check_site.py`: 16 HTML pages, 14 required routes, 1643 local links and fragments, 16 search indexes.
+- Unit suites: wallpaper 13/13, light 8/8, glass 13/13, carousel 11/11.
+- `scripts/check_portfolio_flows.cjs` 7/7 (comparison links, Back/Forward, closing the comparison, no-JS); `scripts/check_browser.cjs` 43/43, including project filtering, the manual video preview and 320px overflow on every project page.
+- Scripted Chromium checks: the Software filter hides 2025 and 2024 and dims four index rows; a YOLOv8 chip searches in place and scrolls the toolbar into view; the toolbar sticks at 10px; swapping the comparison updates the URL, headings and covers and keeps the table inside its panel; the Hyadex outline marks no section at the top, the third section mid-page and the last at the end; without JavaScript all six cards and three years show and the controls stay hidden.
+- Captures at 1440px and 390px in both themes, in cards and list layouts, with the comparison open, and on long and short case studies.
 

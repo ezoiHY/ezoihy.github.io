@@ -8,6 +8,7 @@ short_title: RGB hand control
 design_choice: HaMeR reconstructs the hand from a single camera. Optimization-based inverse kinematics transfers its pose to a simulated hand.
 evidence: A SAPIEN screenshot pairs the tracked human gesture with the resulting robot pose. The code is available on GitHub.
 category: Vision & Control
+media_label: Simulation
 code_url: https://github.com/ezoiHY/Kinematic-Control-of-Robotic-Hands-Based-on-a-Monocular-RGB-Cammera
 year: "2026"
 sort_year: 2026

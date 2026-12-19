@@ -3,8 +3,9 @@
   {% assign left = comparable | where: 'url', '/projects/underactuated-hand/' | first | default: comparable.first %}
   {% assign others = comparable | where_exp: 'item', 'item.url != left.url' %}
   {% assign right = others | where: 'url', '/projects/monocular-hand-control/' | first | default: others.first %}
+  {% assign pair = "" | split: "" | push: left | push: right %}
   <details class="project-compare" id="compare-projects">
-    <summary>Compare projects</summary>
+    <summary><span class="compare-summary-title">Compare projects</span><span class="compare-pair" data-compare-pair>{{ left.short_title | default: left.title | escape }} <i>vs</i> {{ right.short_title | default: right.title | escape }}</span></summary>
     <div class="compare-controls" hidden>
       {% for side in (1..2) %}
         <label>{% if side == 1 %}First project{% else %}Second project{% endif %}
@@ -14,11 +15,17 @@
             {% endfor %}
           </select>
         </label>
+        {% if side == 1 %}<button type="button" class="compare-swap" data-compare-swap aria-label="Swap the two projects">{% include icon.liquid name='swap' %}</button>{% endif %}
       {% endfor %}
     </div>
     <table class="compare-table">
       <caption class="sr-only">Project methods, contributions and evidence</caption>
-      <thead><tr><td></td><th scope="col"><a href="{{ left.url | relative_url }}">{{ left.short_title | default: left.title }}</a></th><th scope="col"><a href="{{ right.url | relative_url }}">{{ right.short_title | default: right.title }}</a></th></tr></thead>
+      <thead><tr><td></td>
+        {%- for item in pair -%}
+          {%- assign item_cover = item.cover | default: item.image -%}
+          <th scope="col"><span class="compare-thumb" aria-hidden="true"><img src="{{ item_cover | relative_url }}" alt="" width="{{ item.cover_width | default: 800 }}" height="{{ item.cover_height | default: 450 }}" loading="lazy"></span><a href="{{ item.url | relative_url }}">{{ item.short_title | default: item.title }}</a><span class="compare-meta">{{ item.year | replace: '—', '–' }} · {{ item.category }}</span></th>
+        {%- endfor -%}
+      </tr></thead>
       <tbody>
         <tr data-compare-field="designChoice"><th scope="row">Design choice</th><td>{{ left.design_choice }}</td><td>{{ right.design_choice }}</td></tr>
         <tr data-compare-field="contribution"><th scope="row">My contribution</th><td>{{ left.contribution }}</td><td>{{ right.contribution }}</td></tr>
@@ -26,12 +33,12 @@
       </tbody>
     </table>
     <div class="compare-share" hidden>
-      <button type="button" data-copy-comparison>Copy comparison link</button>
+      <button type="button" data-copy-comparison>{% include icon.liquid name='copy' %}<span>Copy comparison link</span></button>
       <input type="url" readonly hidden aria-label="Comparison link">
     </div>
     <p class="compare-status sr-only" role="status"></p>
     <noscript>
-      <style>.project-compare .compare-table{display:none}</style>
+      <style>.project-compare .compare-table,.project-compare .compare-pair{display:none}</style>
       {% for item in comparable %}
         <article class="comparison-record">
           <h3><a href="{{ item.url | relative_url }}">{{ item.short_title | default: item.title | escape }}</a></h3>

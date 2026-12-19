@@ -1,0 +1,28 @@
+{% assign topic_project = nil %}
+{% assign detail_alt = nil %}
+{% case include.topic %}
+  {% when 'dexterous-manipulation' %}
+    {% assign topic_project = site.projects | where: 'url', '/projects/underactuated-hand/' | first %}
+    {% assign caption = 'Adaptive grasping with a single actuator' %}
+  {% when 'human-sensing' %}
+    {% assign topic_project = site.projects | where: 'url', '/projects/monocular-hand-control/' | first %}
+    {% assign detail_alt = 'RGB landmarks on a two-finger gesture in the hand retargeting demo' %}
+    {% assign caption = 'Tracking a hand gesture with RGB landmarks' %}
+  {% when 'embodied-intelligence' %}
+    {% assign topic_project = site.projects | where: 'url', '/projects/language-quadruped/' | first %}
+    {% assign caption = 'Language-guided motion on the Unitree Go1' %}
+{% endcase %}
+<figure class="topic-figure">
+  {% if topic_project %}
+    <div class="topic-visual">
+      <img src="{{ topic_project.image | relative_url }}" width="{{ topic_project.image_width }}" height="{{ topic_project.image_height }}" alt="{{ detail_alt | default: topic_project.image_alt | escape }}" loading="lazy" decoding="async">
+    </div>
+    <figcaption>{{ caption }}</figcaption>
+  {% elsif include.topic == 'multimodal-sensing' %}
+    <div class="topic-visual">{% include research-signals.liquid %}</div>
+    <figcaption>Concept illustration of two sensing modalities</figcaption>
+  {% elsif include.topic == 'force-aware-robot-learning' %}
+    <div class="topic-visual">{% include research-contact.liquid %}</div>
+    <figcaption>Concept illustration of contact and deformation</figcaption>
+  {% endif %}
+</figure>

@@ -2,13 +2,23 @@
 {% assign project_cover = project.cover | default: project.image %}
 {% assign project_cover_width = project.cover_width | default: project.image_width | default: 800 %}
 {% assign project_cover_height = project.cover_height | default: project.image_height | default: 560 %}
-<article class="project-card" data-category="{{ project.category | escape }}" data-project-area="{% if project.category == 'Software' %}software{% else %}robotics{% endif %}" data-project-url="{{ project.url | relative_url }}"
-  data-compare-key="{{ project.url | split: '/' | last | escape }}" data-short-title="{{ project.short_title | default: project.title | escape }}"
-  data-design-choice="{{ project.design_choice | escape }}" data-contribution="{{ project.contribution | escape }}" data-evidence="{{ project.evidence | escape }}">
+{% assign card_key = project.url | split: '/' | last %}
+{% assign card_year = project.year | replace: '—', '–' %}
+{% capture card_kind %}{% if project.media_label %}<span class="project-kind" aria-hidden="true">{{ project.media_label | escape }}</span>{% endif %}{% endcapture %}
+<article class="project-card" id="project-{{ card_key | escape }}" data-category="{{ project.category | escape }}" data-project-area="{% if project.category == 'Software' %}software{% else %}robotics{% endif %}" data-project-url="{{ project.url | relative_url }}"
+  data-compare-key="{{ card_key | escape }}" data-short-title="{{ project.short_title | default: project.title | escape }}"
+  data-design-choice="{{ project.design_choice | escape }}" data-contribution="{{ project.contribution | escape }}" data-evidence="{{ project.evidence | escape }}"
+  data-cover="{{ project_cover | relative_url }}" data-meta="{{ card_year | escape }} · {{ project.category | escape }}">
   {% if project.video %}
-    <div class="project-visual">{% include project-media.liquid project=project thumbnail=true %}{% include project-hud.liquid project=project highlights_only=true %}</div>
+    <div class="project-visual">{% include project-media.liquid project=project thumbnail=true %}{% include project-hud.liquid project=project highlights_only=true %}{{ card_kind }}</div>
   {% else %}
-    <a class="project-visual" href="{{ project.url | relative_url }}" data-project-link tabindex="-1" aria-hidden="true"><img src="{{ project_cover | relative_url }}" alt="" width="{{ project_cover_width }}" height="{{ project_cover_height }}" loading="lazy">{% include project-hud.liquid project=project highlights_only=true %}</a>
+    <a class="project-visual" href="{{ project.url | relative_url }}" data-project-link tabindex="-1" aria-hidden="true"><img src="{{ project_cover | relative_url }}" alt="" width="{{ project_cover_width }}" height="{{ project_cover_height }}" loading="lazy">{% include project-hud.liquid project=project highlights_only=true %}{{ card_kind }}</a>
   {% endif %}
-  <div class="project-copy"><h2 class="project-card-title"><a href="{{ project.url | relative_url }}" data-project-link>{{ project.title }}</a></h2><p class="project-meta">{{ project.year }} · {{ project.category }}</p><p>{{ project.description }}</p><div class="tag-list">{% for tag in project.tags limit: 3 %}<span>{{ tag }}</span>{% endfor %}</div><div class="project-card-links"><a href="{{ project.url | relative_url }}" data-project-link>View project</a>{% if project.code_url %}<a href="{{ project.code_url | escape }}" target="_blank" rel="noopener noreferrer">Code</a>{% endif %}{% if project.video_source %}<a href="{{ project.video_source | escape }}" target="_blank" rel="noopener noreferrer">Full demo</a>{% endif %}</div></div>
+  <div class="project-copy">
+    <p class="project-meta"><span>{{ card_year }}</span><span>{{ project.category }}</span>{% if project.year contains 'present' %}<span class="project-status">Ongoing</span>{% endif %}</p>
+    <h3 class="project-card-title"><a href="{{ project.url | relative_url }}" data-project-link>{{ project.title }}</a></h3>
+    <p>{{ project.description }}</p>
+    {% if project.tags.size > 0 %}<ul class="tag-list" aria-label="Topics">{% for tag in project.tags limit: 3 %}<li><a href="{{ '/projects/' | relative_url }}?q={{ tag | url_encode }}" data-project-tag>{{ tag | escape }}</a></li>{% endfor %}</ul>{% endif %}
+    <div class="project-card-links"><a class="project-case-link" href="{{ project.url | relative_url }}" data-project-link>Case study {% include icon.liquid name='arrow' %}</a>{% if project.code_url %}<a href="{{ project.code_url | escape }}" target="_blank" rel="noopener noreferrer">{% include icon.liquid name='github' %}Code</a>{% endif %}{% if project.video_source %}<a href="{{ project.video_source | escape }}" target="_blank" rel="noopener noreferrer">{% include icon.liquid name='play' %}Full demo</a>{% endif %}</div>
+  </div>
 </article>

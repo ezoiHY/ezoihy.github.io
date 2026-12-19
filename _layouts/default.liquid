@@ -84,7 +84,7 @@
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="header-wrap">
       <div class="site-header shell">
-        <a class="brand" href="{{ '/' | relative_url }}" aria-label="{{ site.title | escape }} home" title="Back to home"><img class="brand-sign" src="{{ '/assets/img/favicon.svg' | relative_url }}" width="30" height="30" alt=""><span><strong>{{ site.first_name | escape }} {{ site.last_name | escape }}</strong> (Harry)</span></a>
+        <a class="brand" href="{{ '/' | relative_url }}" aria-label="{{ site.title | escape }} home" title="Back to home"><img class="brand-sign" src="{{ '/assets/img/favicon.svg' | relative_url }}" width="30" height="30" alt=""><span><strong>{{ site.first_name | escape }} {{ site.last_name | escape }}</strong><span class="nickname"> (Harry)</span></span></a>
         <nav class="desktop-nav" aria-label="Main navigation">
           {% for item in site.data.navigation %}<a href="{{ item.url | relative_url }}"{% if page.url == item.url %} class="active" aria-current="page"{% elsif page.nav_section == item.url %} class="active" aria-current="true"{% endif %}>{{ item.title }}</a>{% endfor %}
         </nav>
@@ -92,17 +92,17 @@
           <button class="icon-button search-trigger" type="button" aria-label="Search site (Command or Control K)" title="Search ⌘K" aria-haspopup="dialog" aria-controls="search-dialog">{% include icon.liquid name='search' %}</button>
           <button class="icon-button background-toggle" type="button" aria-label="Wallpaper and time" aria-haspopup="dialog" aria-controls="wallpaper-dialog" title="Wallpaper and time">{% include icon.liquid name='wallpaper' %}</button>
           <button class="icon-button theme-toggle" type="button" aria-label="Switch to dark mode" title="Change theme"><span class="theme-sun">{% include icon.liquid name='sun' %}</span><span class="theme-moon">{% include icon.liquid name='moon' %}</span></button>
-          <button class="icon-button menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-nav">{% include icon.liquid name='menu' %}</button>
+          <button class="icon-button menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-nav">{% include icon.liquid name='menu' class='menu-open-icon' %}{% include icon.liquid name='close' class='menu-close-icon' %}</button>
         </div>
       </div>
-      <nav id="mobile-nav" class="mobile-nav shell" aria-label="Mobile navigation" hidden>{% for item in site.data.navigation %}<a href="{{ item.url | relative_url }}"{% if page.url == item.url %} aria-current="page"{% elsif page.nav_section == item.url %} aria-current="true"{% endif %}>{{ item.title }}</a>{% endfor %}</nav>
+      <nav id="mobile-nav" class="mobile-nav shell" aria-label="Mobile navigation" hidden>{% for item in site.data.navigation %}<a href="{{ item.url | relative_url }}"{% if page.url == item.url %} aria-current="page"{% elsif page.nav_section == item.url %} aria-current="true"{% endif %}>{% include icon.liquid name=item.icon %}{{ item.title }}</a>{% endfor %}</nav>
     </header>
     <main id="main" class="main-shell">{% if page.page_class == "home" %}{{ content }}{% else %}<div class="document-panel glass-panel">
       {% include coastal-field.liquid %}
       <nav class="breadcrumbs shell" aria-label="Breadcrumb">
         <a class="breadcrumb-home" href="{{ '/' | relative_url }}">{% include icon.liquid name='home' %}<span>Home</span></a>
-        <span aria-hidden="true">/</span>
-        {% if page.collection == 'projects' %}<a href="{{ '/projects/' | relative_url }}" data-project-return>Projects</a><span aria-hidden="true">/</span>{% elsif page.collection == 'posts' %}<a href="{{ '/posts/' | relative_url }}" data-writing-return>Blog</a><span aria-hidden="true">/</span>{% endif %}
+        <span aria-hidden="true">›</span>
+        {% if page.collection == 'projects' %}<a href="{{ '/projects/' | relative_url }}" data-project-return>Projects</a><span aria-hidden="true">›</span>{% elsif page.collection == 'posts' %}<a href="{{ '/posts/' | relative_url }}" data-writing-return>Blog</a><span aria-hidden="true">›</span>{% endif %}
         <span class="breadcrumb-current" aria-current="page" title="{{ page.title | escape }}">{{ page.title | escape }}</span>
       </nav>
       {{ content }}</div>{% endif %}</main>
@@ -145,7 +145,7 @@
       </fieldset>
     </dialog>
     <dialog id="search-dialog" class="search-dialog glass" aria-labelledby="search-title" data-email="{{ site.data.profile.email | escape }}" data-github="{{ site.data.profile.github | escape }}" data-cv="{{ '/assets/pdf/yu-han-cv.pdf' | relative_url }}" data-rss="{{ '/rss.xml' | relative_url }}">
-      <div class="search-top"><label id="search-title" for="site-search">{% include icon.liquid name='search' %}<span class="sr-only">Search site</span></label><input id="site-search" type="search" placeholder="Search or type a command…" maxlength="200" autocomplete="off"><button class="search-close icon-button" aria-label="Close search" type="button">{% include icon.liquid name='close' %}</button></div>
+      <div class="search-top"><label id="search-title" for="site-search">{% include icon.liquid name='search' %}<span class="sr-only">Search site or run a command</span></label><input id="site-search" type="search" placeholder="Search…" maxlength="200" autocomplete="off"><button class="search-close icon-button" aria-label="Close search" type="button">{% include icon.liquid name='close' %}</button></div>
       <div class="search-scopes" role="group" aria-label="Search within">
         <button type="button" data-search-type="all" aria-pressed="true">All</button>
         <button type="button" data-search-type="Project" aria-pressed="false">Projects</button>

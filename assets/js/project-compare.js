@@ -1,4 +1,4 @@
-// Share a comparison by copying the current project archive URL.
+// Compare two projects side by side and share the pair by copying the archive URL.
 (() => {
   const board = document.querySelector('#compare-projects');
   if (!board) return;
@@ -9,19 +9,26 @@
     .filter(card => allowed.has(card.dataset.compareKey))
     .map(card => [card.dataset.compareKey, card.dataset]));
   const headers = [...board.querySelectorAll('thead a')];
+  const thumbs = [...board.querySelectorAll('thead .compare-thumb img')];
+  const metas = [...board.querySelectorAll('thead .compare-meta')];
+  const pairLabel = board.querySelector('[data-compare-pair]');
+  const table = board.querySelector('.compare-table');
   const rows = [...board.querySelectorAll('[data-compare-field]')];
   const status = board.querySelector('.compare-status');
   const share = board.querySelector('.compare-share');
   const copyButton = share.querySelector('button');
+  const copyLabel = copyButton.querySelector('span') || copyButton;
   const copyField = share.querySelector('input');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let pair = defaults;
 
   function resetCopyLabel() {
     copyField.hidden = true;
-    copyButton.textContent = 'Copy comparison link';
+    copyLabel.textContent = 'Copy comparison link';
   }
 
   function render(keys, announce = false) {
+    const changed = keys.join(',') !== pair.join(',');
     pair = keys;
     resetCopyLabel();
     keys.forEach((key, index) => {
@@ -30,8 +37,19 @@
       headers[index].textContent = record.shortTitle;
       headers[index].dataset.projectLink = '';
       headers[index].dataset.projectUrl = record.projectUrl;
+      if (thumbs[index] && record.cover) thumbs[index].src = record.cover;
+      if (metas[index] && record.meta) metas[index].textContent = record.meta;
       for (const row of rows) row.cells[index + 1].textContent = record[row.dataset.compareField];
     });
+    if (pairLabel) {
+      const versus = document.createElement('i');
+      versus.textContent = 'vs';
+      pairLabel.replaceChildren(headers[0].textContent, ' ', versus, ' ', headers[1].textContent);
+    }
+    // A brief fade marks the columns that changed, without moving them.
+    if (announce && changed && board.open && !reducedMotion.matches && table.animate) {
+      table.animate([{ opacity: .35 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' });
+    }
     if (announce) status.textContent = 'Comparing ' + headers.map(link => link.textContent).join(' and ') + '.';
   }
 
@@ -69,13 +87,17 @@
       updateLocation();
     });
   });
+  board.querySelector('[data-compare-swap]')?.addEventListener('click', () => {
+    render([pair[1], pair[0]], true);
+    updateLocation();
+  });
   board.addEventListener('toggle', updateLocation);
   copyButton.addEventListener('click', async () => {
     updateLocation();
     const url = location.href;
     try {
       await navigator.clipboard.writeText(url);
-      if (location.href === url) copyButton.textContent = 'Copied';
+      if (location.href === url) copyLabel.textContent = 'Copied';
     } catch {
       if (location.href !== url) return;
       copyField.hidden = false;
@@ -90,7 +112,7 @@
     if (event.target.matches('#project-search')) resetCopyLabel();
   });
   explorer.addEventListener('click', event => {
-    if (event.target.closest('[data-filter], [data-project-view], [data-project-reset]')) resetCopyLabel();
+    if (event.target.closest('[data-filter], [data-project-view], [data-project-reset], [data-project-tag]')) resetCopyLabel();
   });
   window.addEventListener('popstate', restoreFromLocation);
   window.addEventListener('hashchange', () => {

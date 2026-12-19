@@ -8,6 +8,7 @@ short_title: Robotic fish
 design_choice: A camera on the robotic fish supplies images for YOLOv8 scene recognition and diver tracking.
 evidence: The tank photograph shows the camera-equipped hardware. This national-level student innovation project is ongoing.
 category: Underwater Robotics
+media_label: Hardware
 year: "2025—present"
 sort_year: 2025
 sort_priority: 20

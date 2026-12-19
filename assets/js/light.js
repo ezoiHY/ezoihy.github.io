@@ -81,7 +81,7 @@
   const lively = () => finePointer.matches && !reducedMotion.matches && !document.hidden &&
     root.dataset.wallpaperMotion !== 'off' && root.dataset.background !== 'solid';
   const fields = [...document.querySelectorAll('.coastal-field')];
-  const rims = [...document.querySelectorAll('.header-wrap, .home-page .home-jumps')].map(element => ({ element, x: null }));
+  const rims = [...document.querySelectorAll('.header-wrap, .home-page .home-jumps, .project-browser-controls')].map(element => ({ element, x: null }));
   let sun = sunAt(wallpaperMinute());
   let pointer = null;
   const tilt = { x: 0, y: 0 };

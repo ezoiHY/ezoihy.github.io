@@ -8,6 +8,7 @@ short_title: Voice-controlled Go1
 design_choice: Ollama runs Qwen locally. An API passes the model output to the Go1 motion-control interface.
 evidence: The hardware demonstration shows the Go1 walking toward the camera and rising onto its hind legs.
 category: Embodied Intelligence
+media_label: Hardware
 year: "2025"
 sort_year: 2025
 sort_priority: 10

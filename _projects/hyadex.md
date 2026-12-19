@@ -8,6 +8,7 @@ short_title: Hyadex
 design_choice: A native macOS client connects to a user-controlled server where Claude Code and Codex retain their own approval and execution paths.
 evidence: The repository and snapshot-mode screens show group discussions, changed files, and approval requests using sample data.
 category: Software
+media_label: Interface
 code_url: https://github.com/ezoiHY/Hyadex
 year: "2026"
 permalink: /projects/hyadex/
