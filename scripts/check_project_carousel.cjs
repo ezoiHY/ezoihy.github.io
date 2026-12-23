@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 
-// Historical carousel lifecycle checks. The last check guards the current static homepage.
+// Historical carousel lifecycle checks. The last check guards the current homepage and archive.
 // Run the retained carousel script with a small DOM and a deterministic clock.
 // These checks cover interaction and accessibility state, not rendered pixels.
 const assert = require('node:assert/strict');
@@ -304,11 +304,13 @@ test('absent, single-slide, and incomplete carousels remain static and readable'
   }
 });
 
-test('the published homepage keeps every selected project visible without carousel enhancement', () => {
-  const template = fs.readFileSync(path.join(root, '_includes/selected-project.liquid'), 'utf8');
+test('the homepage shows the research vision and leaves project cards in the archive', () => {
   const home = fs.readFileSync(path.join(root, '_pages/home.html'), 'utf8');
-  assert.match(template, /<article class="selected-project"(?:\s[^>]*)?>/);
-  assert.doesNotMatch(template, /\b(?:hidden|inert|aria-hidden)\b[^>]*>\s*<div class="selected-project-copy"/);
-  assert.match(template, /<h4 class="selected-project-title">\s*<a\b[^>]*href=/);
-  assert.doesNotMatch(home, /data-project-carousel|data-carousel-controls|project-carousel\.js/);
+  const archive = fs.readFileSync(path.join(root, '_pages/projects.html'), 'utf8');
+  const card = fs.readFileSync(path.join(root, '_includes/project-card.liquid'), 'utf8');
+  assert.match(home, /profile\.research_vision\.statement/);
+  assert.doesNotMatch(home, /site\.projects|data-project-carousel|data-quick-trigger|selected-project|project-card\.liquid/);
+  assert.match(archive, /include project-card\.liquid/);
+  assert.match(card, /<article class="project-card"/);
+  assert.match(card, /<h3 class="project-card-title">\s*<a\b[^>]*href=/);
 });

@@ -5,6 +5,8 @@ description: Connecting natural-language instructions to locomotion and interact
 contribution: I deployed Qwen locally with Ollama and connected its outputs to the Go1 motion-control interface through an API.
 related_projects: [/projects/monocular-hand-control/, /projects/robotic-fish/]
 short_title: Voice-controlled Go1
+listing_title: Voice control for a quadruped
+listing_summary: I connected a local Qwen model to a Unitree Go1 so it could move in response to spoken commands.
 design_choice: Ollama runs Qwen locally. An API passes the model output to the Go1 motion-control interface.
 evidence: The hardware demonstration shows the Go1 walking toward the camera and rising onto its hind legs.
 category: Embodied Intelligence

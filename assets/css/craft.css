@@ -24,7 +24,7 @@
 }
 @keyframes arrival { from { opacity:.22; transform:translateY(9px); } }
 @media (hover:hover) and (pointer:fine) {
-  :is(.profile-primary-link,.folio-action):hover { background-color:color-mix(in srgb,var(--solid-control) 91%,var(--control-ink)); text-decoration:none; }
+  :is(.profile-primary-link,.folio-action):hover { background-color:color-mix(in srgb,var(--ink) 85%,var(--surface)); text-decoration:none; }
 }
 
 /* Live local time, shown only once the script can keep it current. */
@@ -119,10 +119,10 @@ button.search-result:focus-visible { outline:2px solid var(--accent); outline-of
 /* The source frame remains intact. A stationary mouse must never trigger
    a specification overlay just because the page moved underneath it. */
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
-  :is(.project-details-link,.work-section-heading > a,.quick-project-link,.writing-heading a) .icon { transition:translate var(--motion-standard) var(--motion-ease); }
-  :is(.project-details-link,.work-section-heading > a,.quick-project-link,.writing-heading a):hover .icon { translate:3px 0; }
+  :is(.vision-link,.work-section-heading > a,.quick-project-link,.writing-heading a) .icon { transition:translate var(--motion-standard) var(--motion-ease); }
+  :is(.vision-link,.work-section-heading > a,.quick-project-link,.writing-heading a):hover .icon { translate:3px 0; }
   .profile-primary-link .icon { transition:translate var(--motion-standard) var(--motion-ease); }
-  .profile-primary-link:hover .icon { translate:0 2px; }
+  .profile-primary-link:hover .icon { translate:3px 0; }
 }
 /* Spec readout over project imagery: the measured facts already in each project's notes. */
 .project-hud {
@@ -148,10 +148,8 @@ button.search-result:focus-visible { outline:2px solid var(--accent); outline-of
   transition: opacity 140ms ease, translate var(--motion-standard) var(--motion-ease);
 }
 .project-hud b { color: #fff; font-weight: 650; }
-.work-grid .selected-project-image > .project-motion { position: relative; }
-.project-visual { position: relative; }
 @media (hover: hover) and (pointer: fine) {
-  :is(.selected-project-image,.project-visual).is-inspecting .project-hud, :is(.selected-project,.project-card):has(.project-details-link:focus-visible) .project-hud { opacity: 1; translate: 0 0; }
+  .project-visual.is-inspecting .project-hud, .project-card:has(.project-case-link:focus-visible) .project-hud { opacity: 1; translate: 0 0; }
 }
 .project-explorer[data-view="list"] .project-hud { display: none; }
 @media (hover: none), (pointer: coarse) { .project-hud { display: none; } }

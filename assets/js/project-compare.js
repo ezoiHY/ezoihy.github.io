@@ -11,7 +11,6 @@
   const headers = [...board.querySelectorAll('thead a')];
   const thumbs = [...board.querySelectorAll('thead .compare-thumb img')];
   const metas = [...board.querySelectorAll('thead .compare-meta')];
-  const pairLabel = board.querySelector('[data-compare-pair]');
   const table = board.querySelector('.compare-table');
   const rows = [...board.querySelectorAll('[data-compare-field]')];
   const status = board.querySelector('.compare-status');
@@ -41,11 +40,6 @@
       if (metas[index] && record.meta) metas[index].textContent = record.meta;
       for (const row of rows) row.cells[index + 1].textContent = record[row.dataset.compareField];
     });
-    if (pairLabel) {
-      const versus = document.createElement('i');
-      versus.textContent = 'vs';
-      pairLabel.replaceChildren(headers[0].textContent, ' ', versus, ' ', headers[1].textContent);
-    }
     // A brief fade marks the columns that changed, without moving them.
     if (announce && changed && board.open && !reducedMotion.matches && table.animate) {
       table.animate([{ opacity: .35 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' });

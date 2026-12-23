@@ -4,36 +4,44 @@ title: Yu Han (Harry)
 permalink: /
 page_class: home
 searchable: true
-description: Yu Han (Harry), Robotics Engineering undergraduate at SCUT and research assistant at PAIRS Lab, HKUST(GZ). Robotics projects, research tools, and CV.
+description: Yu Han (Harry), Robotics Engineering undergraduate at SCUT and research assistant at PAIRS Lab, HKUST(GZ). Research vision, experience and writing.
 ---
 {% assign profile = site.data.profile %}
-{% assign selected = site.projects | where: 'featured', true %}
-{% assign selected_years = selected | map: 'sort_year' | sort %}
 {% capture location_line %}<span class="profile-location">{% include icon.liquid name='pin' %}<span>{{ profile.location | escape }}</span><span class="local-clock" data-local-clock data-timezone="{{ site.timezone }}" data-place="{{ profile.location | split: ',' | first | escape }}" hidden><span class="local-clock-sep" aria-hidden="true">·</span><time>--:--</time><span class="local-clock-label">local time</span></span></span>{% endcapture %}
 <article class="home-page shell">
   {% include coastal-field.liquid %}
   <section class="profile-section" aria-labelledby="profile-name">
+    {% include profile-lines.liquid %}
     <div class="profile-intro">
       <header class="profile-heading">
         {{ location_line }}
         <h1 id="profile-name">Yu Han <span>(Harry)</span></h1>
       </header>
       <div class="biography">
-        <p>I design adaptive robotic hands and work on how robots see and move, from retargeting hand gestures to tracking divers underwater.</p>
+        <p>{{ profile.home_intro | escape }}</p>
       </div>
       <ul class="hero-affiliations">
-        <li><img src="{{ '/assets/img/optimized/scut-104.webp' | relative_url }}" width="22" height="22" alt="">Robotics Engineering undergraduate, <a href="https://www.scut.edu.cn/" title="South China University of Technology">SCUT</a></li>
-        <li><img src="{{ '/assets/img/optimized/hkust-gz-104.webp' | relative_url }}" width="22" height="22" alt="">Research Assistant, <a href="https://pairslab.github.io/">PAIRS Lab</a>, <a href="https://www.hkust-gz.edu.cn/" title="The Hong Kong University of Science and Technology (Guangzhou)">HKUST(GZ)</a></li>
+        <li>
+          <img src="{{ '/assets/img/optimized/scut-104.webp' | relative_url }}" width="32" height="32" alt="">
+          <span><a href="https://www.scut.edu.cn/" title="South China University of Technology">SCUT</a></span>
+          <span>Robotics Engineering undergraduate</span>
+        </li>
+        <li>
+          <img src="{{ '/assets/img/optimized/hkust-gz-104.webp' | relative_url }}" width="32" height="32" alt="">
+          <span><a href="https://pairslab.github.io/">PAIRS Lab</a>, <a href="https://www.hkust-gz.edu.cn/" title="The Hong Kong University of Science and Technology (Guangzhou)">HKUST(GZ)</a></span>
+          <span>Research Assistant</span>
+        </li>
       </ul>
       <nav class="profile-links" aria-label="Explore my work">
-        <a class="profile-primary-link" href="#projects-title">View projects {% include icon.liquid name='arrow' %}</a>
-        <a href="{{ '/assets/pdf/yu-han-cv.pdf' | relative_url }}" download>{% include icon.liquid name='download' %} Download CV</a>
+        <a class="profile-primary-link" href="{{ '/publications/' | relative_url }}#research-interests">Research {% include icon.liquid name='arrow' %}</a>
+        <a href="{{ '/assets/pdf/yu-han-cv.pdf' | relative_url }}" download>Download CV {% include icon.liquid name='download' %}</a>
+        <a href="mailto:{{ profile.email | escape }}">Email {% include icon.liquid name='mail' %}</a>
       </nav>
     </div>
     <a class="profile-portrait" href="{{ '/about/' | relative_url }}" aria-label="About {{ profile.name | escape }}">
       <img src="{{ profile.avatar_small | default: profile.avatar | relative_url }}"
            srcset="{{ profile.avatar_small | relative_url }} 480w, {{ profile.avatar_large | relative_url }} 800w"
-           sizes="(max-width: 680px) 22vw, (max-width: 1000px) 21vw, 202px"
+           sizes="(max-width: 680px) clamp(70px, 22vw, 112px), clamp(164px, 22vw, 224px)"
            width="1206" height="1641" fetchpriority="high" alt="Portrait of {{ profile.name | escape }}">
       <span class="portrait-tracker" aria-hidden="true">
         <span class="tracker-reticle"></span>
@@ -42,50 +50,26 @@ description: Yu Han (Harry), Robotics Engineering undergraduate at SCUT and rese
     </a>
   </section>
 
-  <nav class="home-jumps" aria-label="On this page"><a href="#projects-title">Projects</a><a href="#software-title">Software</a><a href="#experience-title">Experience</a><a href="#posts-title">Writing</a>{{ location_line }}</nav>
+  <nav class="home-jumps" aria-label="On this page"><a href="#vision">Vision</a><a href="#experience-title">Experience</a><a href="#posts-title">Writing</a>{{ location_line }}</nav>
 
-  <section class="home-section work-block" aria-labelledby="projects-title">
-    <div class="work-section-heading">
-      <div class="section-title">
-        <h2 id="projects-title">Selected projects</h2>
-        <p class="section-facts">{{ selected_years.first }}–{{ selected_years.last }} · {{ selected.size }} projects</p>
-      </div>
-      <a href="{{ '/projects/' | relative_url }}">All projects {% include icon.liquid name='chevron' %}</a>
+  <section class="home-section work-block research-vision" aria-labelledby="vision">
+    <div class="vision-copy">
+      <h2 id="vision">Research vision</h2>
+      <p class="vision-statement">{{ profile.research_vision.statement | escape }}</p>
+      <p class="vision-example">{{ profile.research_vision.example | escape }}</p>
+      <a class="vision-link" href="{{ '/projects/' | relative_url }}?area=robotics">Robotics projects {% include icon.liquid name='arrow' %}</a>
     </div>
-    {% assign robotics = selected | where_exp: 'project', "project.category != 'Software'" %}
-    {% assign software = selected | where: 'category', 'Software' %}
-
-    <div class="work-robotics">
-      <h3 class="sr-only">Robotics</h3>
-      <div class="selected-projects work-grid">
-        {% assign project_years = robotics | group_by: 'sort_year' | sort: 'name' | reverse %}
-        {% for project_year in project_years %}
-          {% assign year_projects = project_year.items | sort: 'sort_priority' | reverse %}
-          {% for project in year_projects %}{% include selected-project.liquid project=project %}{% endfor %}
-        {% endfor %}
-      </div>
-    </div>
-
-    <div class="work-software">
-      <div class="work-section-heading">
-        <h3 id="software-title">Research software</h3>
-        <a href="{{ '/projects/?area=software' | relative_url }}">Browse software {% include icon.liquid name='chevron' %}</a>
-      </div>
-      <div class="selected-projects work-grid">
-        {% assign project_years = software | group_by: 'sort_year' | sort: 'name' | reverse %}
-        {% for project_year in project_years %}
-          {% assign year_projects = project_year.items | sort: 'sort_priority' | reverse %}
-          {% for project in year_projects %}{% include selected-project.liquid project=project %}{% endfor %}
-        {% endfor %}
-      </div>
-    </div>
+    <img class="vision-art" src="{{ '/assets/img/hand-retargeting-concept.webp' | relative_url }}"
+         srcset="{{ '/assets/img/optimized/hand-retargeting-concept-800.webp' | relative_url }} 800w, {{ '/assets/img/hand-retargeting-concept.webp' | relative_url }} 1672w"
+         sizes="(max-width: 760px) 88vw, 447px" width="1672" height="941"
+         alt="Concept illustration of a human hand made of blue points reaching toward a robotic hand.">
   </section>
 
   <section class="home-section work-block work-index work-path" aria-labelledby="experience-title">
     <div class="work-section-heading">
       <div class="section-title"><h2 id="experience-title">Experience</h2>
-      <p class="section-facts">{{ profile.background.first.start_date | default: '2023' }} – now</p></div>
-      <a href="{{ '/cv/#experience' | relative_url }}">Full CV {% include icon.liquid name='chevron' %}</a>
+      <p class="section-facts">{{ profile.background.first.start_date | default: '2023' }}–present</p></div>
+      <a href="{{ '/cv/#experience' | relative_url }}">Full CV {% include icon.liquid name='arrow' %}</a>
     </div>
     <div class="work-path-body">
       {% include trajectory.liquid %}
@@ -99,7 +83,7 @@ description: Yu Han (Harry), Robotics Engineering undergraduate at SCUT and rese
         <h2 id="posts-title">Writing</h2>
         <p class="section-facts">{{ site.posts | size }} {% if site.posts.size == 1 %}post{% else %}posts{% endif %}</p>
       </div>
-      <a href="{{ '/posts/' | relative_url }}">All posts {% include icon.liquid name='chevron' %}</a>
+      <a href="{{ '/posts/' | relative_url }}">All posts {% include icon.liquid name='arrow' %}</a>
     </div>
     <div class="news-list">
       {% for post in site.posts limit: 3 %}
@@ -120,15 +104,3 @@ description: Yu Han (Harry), Robotics Engineering undergraduate at SCUT and rese
     </nav>
   </section>
 </article>
-<dialog id="quick-look" class="quick-dialog" aria-label="Project quick look">
-  <div class="quick-toolbar">
-    <div class="quick-pager" role="group" aria-label="Browse selected projects">
-      <button class="icon-button quick-prev" type="button" aria-label="Previous project">{% include icon.liquid name='arrow' %}</button>
-      <span data-quick-count aria-hidden="true"></span>
-      <button class="icon-button" data-quick-next type="button" aria-label="Next project">{% include icon.liquid name='arrow' %}</button>
-    </div>
-    <button class="icon-button" data-quick-close type="button" aria-label="Close quick look" autofocus>{% include icon.liquid name='close' %}</button>
-  </div>
-  <div class="quick-body" data-quick-body></div>
-  <span class="sr-only" data-quick-status role="status"></span>
-</dialog>

@@ -564,7 +564,7 @@
     const compare = url.searchParams.get('compare');
     if (compare && explorer.querySelector('#compare-projects[open]')) params.set('compare', compare);
     const query = params.toString();
-    document.querySelectorAll('[data-project-explorer] [data-project-link], [data-project-index] [data-project-link]').forEach(link => {
+    explorer.querySelectorAll('[data-project-link]').forEach(link => {
       link.href = link.closest('[data-project-url]').dataset.projectUrl + (query ? `?${query}` : '');
     });
   }
@@ -636,7 +636,8 @@
     if (!button.classList.contains('active')) filterCards(button, { motion: !!event.detail, historyMode: 'push' });
   }));
   if (explorer) {
-    explorer.querySelector('.project-browser-controls').hidden = false;
+    const toolbar = explorer.querySelector('.project-browser-controls');
+    toolbar.hidden = false;
     const moveView = movingIndicator(explorer.querySelector('.project-view-switch'), 'motion-filter-pill',
       () => explorer.querySelector('[data-project-view][aria-pressed="true"]'));
     function setProjectView(view, motion = false) {
@@ -689,8 +690,8 @@
       event.preventDefault();
       projectQuery.value = tag.textContent.trim().slice(0, 200);
       filterCards(document.querySelector('[data-filter="all"]'), { historyMode: 'push' });
-      const controls = explorer.querySelector('.project-browser-controls').getBoundingClientRect();
-      if (controls.top < 0 || controls.bottom > innerHeight) explorer.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'start' });
+      const controls = toolbar.getBoundingClientRect();
+      if (controls.top < 0 || controls.bottom > innerHeight) toolbar.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'start' });
     });
   } else if (writingArchive) {
     function restoreWritingLocation() {

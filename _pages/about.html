@@ -19,7 +19,7 @@ description: Yu Han (Harry). Education at SCUT, research at PAIRS Lab and the In
       </div>
     </div>
     <figure class="dossier-portrait">
-      <img src="{{ profile.avatar_small | default: profile.avatar | relative_url }}" srcset="{{ profile.avatar_small | relative_url }} 480w, {{ profile.avatar_large | relative_url }} 800w" sizes="(max-width: 650px) 155px, 260px" alt="Portrait of {{ profile.name | escape }}" width="1206" height="1641" fetchpriority="high">
+      <img src="{{ profile.avatar_small | default: profile.avatar | relative_url }}" srcset="{{ profile.avatar_small | relative_url }} 480w, {{ profile.avatar_large | relative_url }} 800w" sizes="(max-width: 680px) clamp(70px, 22vw, 112px), clamp(164px, 22vw, 224px)" alt="Portrait of {{ profile.name | escape }}" width="1206" height="1641" fetchpriority="high">
       <figcaption>{% include icon.liquid name='pin' %} {{ profile.location | escape }}</figcaption>
     </figure>
   </header>

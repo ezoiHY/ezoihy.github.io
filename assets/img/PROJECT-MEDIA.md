@@ -55,6 +55,12 @@
 - Preparation: crop the original 3898 × 4041 montage at x=0, y=796, width=1949, height=795; resize to 1200 × 489 and encode as WebP at quality 90. The two corresponding views stay together. No image generation, retouching, or synthesized motion is used.
 - The full original montage remains available at the source link. Its rights remain with the original rights holders, separate from the repository's code license.
 
+### Homepage illustration
+
+The homepage uses `hand-retargeting-concept.webp` (1672 × 941) and `optimized/hand-retargeting-concept-800.webp` (800 × 450). The [generation prompt](project-cover-prompts.md#hand-retargeting) describes a point cloud and a robotic hand. The built-in image generator produced this artwork from text on December 19, 2026. The illustration accompanies the homepage research vision. Its alternative text identifies it as conceptual. Projects, Quick look, Research and the detail page retain the SAPIEN screenshot described above.
+
+## Other project media
+
 The quadruped video and poster sources are recorded in [`../video/README.md`](../video/README.md). The monocular screenshot and quadruped footage retain their source framing and fit inside the shared 16:9 thumbnail frame without cropping or AI processing. The earlier `hand.svg` and `fish.svg` remain stored as conceptual illustrations; hand and fish thumbnails use the AI-assisted covers above, while detail pages use the unchanged source photographs.
 
 

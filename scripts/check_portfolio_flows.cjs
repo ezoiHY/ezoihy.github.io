@@ -11,6 +11,29 @@ const origin = (process.env.SITE_URL || 'http://127.0.0.1:4000').replace(/\/$/, 
 const engine = process.env.AUDIT_BROWSER || 'chromium';
 assert.ok(['chromium', 'webkit', 'firefox'].includes(engine), 'Unknown AUDIT_BROWSER');
 
+async function projectIndex(page) {
+  await page.goto(origin + '/projects/');
+  const index = page.locator('[data-project-index]');
+  const links = index.locator('[data-project-link]');
+  const cards = page.locator('.project-card');
+  assert.equal(await links.count(), await cards.count());
+  assert.equal(await links.first().isVisible(), false);
+  const title = await cards.first().locator('h3').boundingBox();
+  assert.ok(title.y + title.height <= page.viewportSize().height, 'The first title should fit in the initial viewport');
+  await page.locator('[data-filter="robotics"]').click();
+  await index.locator('summary').click();
+  await links.first().waitFor();
+  assert.equal(await index.locator('.is-filtered-out').count(), await page.locator('.project-card[hidden]').count());
+  assert.ok(await links.evaluateAll(items => items.every(a => new URL(a.href).searchParams.get('area') === 'robotics')));
+  await page.locator('#compare-projects summary').click();
+  await page.locator('.compare-controls').waitFor();
+  assert.equal(await links.first().isVisible(), false);
+  await index.locator('summary').press('Enter');
+  await links.first().waitFor();
+  await page.waitForFunction(() => !location.search.includes('compare='));
+  assert.equal(await page.locator('[data-filter="robotics"]').getAttribute('aria-pressed'), 'true');
+}
+
 async function compareProjects(page) {
   await page.goto(origin + '/projects/?view=list');
   const board = page.locator('#compare-projects');
@@ -19,6 +42,17 @@ async function compareProjects(page) {
   assert.ok(choices.length >= 2);
   await board.locator('summary').press('Enter');
   await selectors.first().waitFor();
+  const previews = await board.locator('.compare-thumb').evaluateAll(frames => frames.map(frame => {
+    const {width, height} = frame.getBoundingClientRect();
+    const image = frame.querySelector('img').getBoundingClientRect();
+    return { width, height, imageWidth: image.width, imageHeight: image.height };
+  }));
+  assert.equal(previews.length, 2);
+  for (const {width, height, imageWidth, imageHeight} of previews) {
+    assert.ok(width > 0 && Math.abs(height - width * 9 / 16) < 1);
+    assert.ok(Math.abs(width - imageWidth) < 1 && Math.abs(height - imageHeight) < 1,
+      'Comparison images must fit their frames');
+  }
   const pair = [await selectors.first().inputValue(), await selectors.last().inputValue()];
   assert.notEqual(pair[0], pair[1]);
   // Choosing the other column's project swaps the pair without duplicating it.
@@ -140,6 +174,15 @@ async function researchTopics(page) {
   } else {
     assert.equal(await list.locator('.topic-figure:visible').count(), count);
   }
+  // The question and its title form a single target, including on wide screens.
+  const question = list.locator('[data-map-node="' + related + '"] .topic-summary');
+  await question.scrollIntoViewIfNeeded();
+  const box = await question.boundingBox();
+  await page.mouse.click(box.x + 24, box.y + box.height / 2);
+  await selected(related).waitFor();
+  assert.equal(new URL(page.url()).hash, '#interest-' + related);
+  await list.getByRole('button', { name: 'Multimodal sensing', exact: true }).press('Enter');
+  await question.waitFor();
   await page.emulateMedia({ media: 'print' });
   assert.equal(await list.locator('.research-map-context:visible').count(), count);
   await page.emulateMedia({ media: 'screen' });
@@ -174,6 +217,8 @@ async function curriculumVitae(page) {
 
 async function noScript(page) {
   await page.goto(origin + '/projects/');
+  await page.locator('.project-index summary').click();
+  assert.equal(await page.locator('.project-index a:visible').count(), await page.locator('.project-card').count());
   await page.locator('.project-compare summary').click();
   const expectedCount = await page.locator('[data-compare-select]').first().locator('option').count();
   assert.ok(expectedCount >= 2);
@@ -209,7 +254,7 @@ async function noScript(page) {
         Object.defineProperty(navigator, 'clipboard', {value: {writeText: () => Promise.reject(new Error('Clipboard unavailable'))}});
         window.print = () => { window.__portfolioPrintRequested = true; };
       });
-      const checks = settings.javaScriptEnabled === false ? [noScript] : [compareProjects, researchTopics, curriculumVitae];
+      const checks = settings.javaScriptEnabled === false ? [noScript] : [projectIndex, compareProjects, researchTopics, curriculumVitae];
       for (const check of checks) {
         await check(page);
         assert.deepEqual(errors, [], check.name + ': uncaught page error');

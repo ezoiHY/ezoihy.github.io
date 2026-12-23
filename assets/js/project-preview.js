@@ -2,7 +2,8 @@
   'use strict';
   const dialog = document.querySelector('#quick-look');
   if (!dialog || typeof dialog.showModal !== 'function') return;
-  const projects = [...document.querySelectorAll('.selected-project')].map(row => ({
+  const cards = [...document.querySelectorAll('.project-card')].map(row => ({
+    row,
     trigger: row.querySelector('[data-quick-trigger]'),
     template: row.querySelector('template[data-quick-content]'),
   })).filter(project => project.trigger && project.template);
@@ -11,6 +12,7 @@
   const counter = dialog.querySelector('[data-quick-count]');
   const previous = dialog.querySelector('.quick-prev');
   const next = dialog.querySelector('[data-quick-next]');
+  let projects = [];
   let selected = 0;
   let opener;
 
@@ -61,6 +63,9 @@
     body.toggleAttribute('data-step', !!distance);
     selected = wrap(index);
     body.replaceChildren(projects[selected].template.content.cloneNode(true));
+    // The live case link includes the current filters, layout and comparison.
+    const caseLink = projects[selected].row.querySelector('.project-case-link');
+    body.querySelector('.quick-project-link').setAttribute('href', caseLink.getAttribute('href'));
     track = body.querySelector('.quick-track');
     const position = (selected + 1) + ' of ' + projects.length;
     counter.textContent = position;
@@ -68,21 +73,23 @@
     dialog.scrollTop = 0;
     if (distance) settle(distance, velocity);
   }
-  projects.forEach(({ trigger }, index) => {
+  cards.forEach(card => {
+    const { trigger } = card;
     trigger.hidden = false;
     trigger.addEventListener('click', () => {
       opener = trigger;
-      showProject(index);
+      projects = cards.filter(item => !item.row.hidden);
+      previous.hidden = next.hidden = projects.length < 2;
+      showProject(projects.indexOf(card));
       dialog.showModal();
       document.body.classList.add('quick-open');
     });
   });
-  previous.hidden = next.hidden = projects.length < 2;
   previous.addEventListener('click', event => showProject(selected - 1, event.detail ? -track.offsetWidth : 0));
   next.addEventListener('click', event => showProject(selected + 1, event.detail ? +track.offsetWidth : 0));
   dialog.querySelector('[data-quick-close]').addEventListener('click', () => dialog.close());
   dialog.addEventListener('keydown', event => {
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (projects.length < 2 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault();
       showProject(selected + (event.key === 'ArrowLeft' ? -1 : 1));

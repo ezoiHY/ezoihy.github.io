@@ -5,6 +5,8 @@ description: Scene recognition and diver tracking for underwater human–robot c
 contribution: I developed the YOLOv8 scene-recognition module, worked on diver tracking, and helped improve the mechanical structure.
 related_projects: [/projects/underactuated-hand/, /projects/language-quadruped/]
 short_title: Robotic fish
+listing_title: Diver tracking with a robotic fish
+listing_summary: I developed a YOLOv8 scene recognition module and worked on tracking divers underwater.
 design_choice: A camera on the robotic fish supplies images for YOLOv8 scene recognition and diver tracking.
 evidence: The tank photograph shows the camera-equipped hardware. This national-level student innovation project is ongoing.
 category: Underwater Robotics

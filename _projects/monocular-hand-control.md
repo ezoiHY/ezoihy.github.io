@@ -5,6 +5,8 @@ description: Retargeting human hand motion from RGB images to an articulated rob
 contribution: I developed a pipeline that reconstructs a human hand from monocular RGB input and retargets its motion to a simulated robotic hand.
 related_projects: [/projects/underactuated-hand/, /projects/language-quadruped/]
 short_title: RGB hand control
+listing_title: Robotic hand control from a single camera
+listing_summary: HaMeR estimates a hand pose from an RGB image. Inverse kinematics maps that pose to a simulated robotic hand.
 design_choice: HaMeR reconstructs the hand from a single camera. Optimization-based inverse kinematics transfers its pose to a simulated hand.
 evidence: A SAPIEN screenshot pairs the tracked human gesture with the resulting robot pose. The code is available on GitHub.
 category: Vision & Control

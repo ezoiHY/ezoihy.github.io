@@ -15,6 +15,12 @@ avatar_small: /assets/img/optimized/portrait-480.webp
 avatar_large: /assets/img/optimized/portrait-800.webp
 headline: Research in dexterous manipulation, sensing, and embodied intelligence.
 intro: I am pursuing a bachelor's degree in Robotics Engineering at South China University of Technology and work as a research assistant at PAIRS Lab, HKUST(GZ), supervised by Prof. Fangqiang Ding.
+home_intro: I study how robots interpret hand movements and learn to adjust their grip.
+research_vision:
+  statement: When should a robot let go?
+  example: >-
+    When I hand you a cup, I feel you take its weight.
+    I want robots to sense that shift through sight and touch.
 bio:
   - >-
     I study Robotics Engineering at [South China University of Technology](https://www.scut.edu.cn/), with graduation expected in 2027. I also work as a research assistant in [Prof. Fangqiang Ding](https://fangqiangding.com/)'s [PAIRS Lab](https://pairslab.github.io/) at [The Hong Kong University of Science and Technology (Guangzhou)](https://www.hkust-gz.edu.cn/).
@@ -25,7 +31,7 @@ bio:
 research_interests:
   - title: Dexterous manipulation
     label: Dexterous Manipulation
-    description: Robotic hand control, human hand-motion retargeting, and adaptive grasping.
+    description: How can a robotic hand copy a gesture and adapt its grip to an object?
     context: >-
       My prosthetic hand uses one actuator and a pulley-free tendon transmission for adaptive grasping. In a separate simulation project, I used monocular RGB hand poses and inverse kinematics to control an articulated robotic hand.
     links:
@@ -35,7 +41,7 @@ research_interests:
         url: /projects/underactuated-hand/
   - title: Multimodal sensing
     label: Multimodal Sensing
-    description: Combining sensing modalities to inform robot perception and interaction.
+    description: What do muscle signals and wrist motion reveal about a gesture when measured together?
     context: >-
       The PAIRS Lab wrist demonstration records muscle activity and inertial signals alongside hand gestures. It is a lab prototype that illustrates how different sensors can describe the same movement.
     links:
@@ -43,12 +49,12 @@ research_interests:
         url: /publications/#wrist-sensing
   - title: Force-aware robot learning
     label: Force-aware Robot Learning
-    description: Learning to account for forces and physical interaction in robot behavior.
+    description: How can a robot learn to adjust its grasp from the forces it feels on contact?
     context: >-
       My pulley-free hand distributes grasp forces through a mechanical transmission. That design motivates my interest in how a robot might learn from physical interaction. The hand project documents the mechanism and its grasp tests.
   - title: Human sensing
     label: Human Sensing
-    description: Sensing human motion and behavior for human–robot interaction.
+    description: How can a robot recognize hand movements from a camera or a wearable sensor?
     context: >-
       I used RGB images to reconstruct human hand poses and retarget them to a robotic hand in simulation. The PAIRS Lab wrist prototype offers another view of hand gestures through muscle activity and inertial signals.
     context_link:
@@ -59,7 +65,7 @@ research_interests:
         url: /publications/#wrist-sensing
   - title: Embodied intelligence
     label: Embodied Intelligence
-    description: Connecting perception, learning, and action in physical robot systems.
+    description: How does a robot turn spoken instructions into physical movements?
     context: >-
       For the Unitree Go1, I connected a local Qwen model to the robot's motion-control interface. The project includes a demonstration of the physical robot responding to language-guided control.
     links:

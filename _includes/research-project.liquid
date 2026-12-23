@@ -1,6 +1,6 @@
 {% assign project = include.project %}
 <article class="research-project">
-  <div class="research-project-media">
+  <div class="research-project-media" data-media-kind="{{ project.media_label | escape }}">
     {% if project.video %}
       {% include project-media.liquid project=project thumbnail=true %}
     {% else %}
@@ -9,8 +9,8 @@
   </div>
   <div class="research-project-copy">
     <p class="project-meta"><span>{{ include.media_label | escape }}</span><span>{{ project.year | escape }}</span></p>
-    <h3><a href="{{ project.url | relative_url }}">{{ project.title }}</a></h3>
-    <p>{{ project.description }}</p>
+    <h3><a href="{{ project.url | relative_url }}">{{ project.listing_title | default: project.title | escape }}</a></h3>
+    <p>{{ project.listing_summary | default: project.description | escape }}</p>
     {% if project.highlights %}
       <details class="method-specs">
         <summary>System details</summary>
@@ -18,9 +18,9 @@
       </details>
     {% endif %}
     <div class="research-project-links">
-      <a href="{{ project.url | relative_url }}">View project</a>
-      {% if project.code_url %}<a href="{{ project.code_url | escape }}" target="_blank" rel="noopener noreferrer">View code</a>{% endif %}
-      {% if project.video_source %}<a href="{{ project.video_source | escape }}" target="_blank" rel="noopener noreferrer">Watch full demo</a>{% endif %}
+      <a href="{{ project.url | relative_url }}">View project {% include icon.liquid name='chevron' %}</a>
+      {% if project.code_url %}<a href="{{ project.code_url | escape }}" target="_blank" rel="noopener noreferrer">Code {% include icon.liquid name='external' %}</a>{% endif %}
+      {% if project.video_source %}<a href="{{ project.video_source | escape }}" target="_blank" rel="noopener noreferrer">Full demo {% include icon.liquid name='external' %}</a>{% endif %}
     </div>
   </div>
 </article>

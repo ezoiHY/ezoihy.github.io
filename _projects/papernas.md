@@ -5,6 +5,7 @@ description: A self-hosted research workspace connecting paper reading, source e
 contribution: I built a research workspace that connects paper reading and source evidence to persistent research records across Mac and web clients.
 related_projects: [/projects/hyadex/]
 short_title: PaperNAS
+listing_summary: A self-hosted research library that keeps papers, source evidence and reading notes together on Mac and the web.
 design_choice: Mac and web clients share a FastAPI backend. PostgreSQL stores research records while content-addressed files retain source documents.
 evidence: The repository and demonstration screens show the paper library, document reading, and linked research records.
 category: Software
@@ -15,7 +16,6 @@ sort_year: 2026
 sort_priority: 20
 permalink: /projects/papernas/
 featured: true
-wide_media: true
 image: /assets/img/software/papernas-library.jpg
 cover: /assets/img/optimized/papernas-cover-800.webp
 cover_width: 800

@@ -260,7 +260,7 @@
       inspected?.classList.remove('is-inspecting');
       inspected = null;
     };
-    document.querySelectorAll('.selected-project-image, .project-visual').forEach(image => {
+    document.querySelectorAll('.project-visual').forEach(image => {
       if (!image.querySelector('.project-hud')) return;
       image.addEventListener('pointermove', event => {
         if (event.pointerType === 'touch' || inspected === image || !finePointer.matches) return;

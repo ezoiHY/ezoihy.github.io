@@ -9,7 +9,7 @@
     return {
       node, button, slug:node.dataset.mapNode,
       anchor:node.querySelector('h3'),
-      label:button.textContent.trim(),
+      label:button.querySelector('.topic-title').textContent.trim(),
       context:document.getElementById(button.getAttribute('aria-controls')),
       evidence:[...node.querySelectorAll('.topic-projects a')],
     };
@@ -108,9 +108,13 @@
       const dy = offsets[i] || 0;
       const from = { transform:'translateY(' + dy + 'px)' };
       if (Math.abs(dy) > 1) animations.push(topic.anchor.animate([from, { transform:'none' }], motion));
-      if (selected && topic !== selected) return;
-      const detail = selected ? topic.context : topic.node.querySelector('.topic-summary');
-      animations.push(detail.animate([{ ...from, opacity:0 }, { transform:'none', opacity:1 }], motion));
+      if (selected === topic) {
+        animations.push(topic.context.animate([{ ...from, opacity:0 }, { transform:'none', opacity:1 }], motion));
+      } else if (!selected) {
+        // The question travels with its heading, so only its opacity changes here.
+        const question = topic.button.querySelector('.topic-summary');
+        animations.push(question.animate([{ opacity:0 }, { opacity:1 }], motion));
+      }
     });
   }
   function select(topic, event) {

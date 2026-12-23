@@ -10,13 +10,15 @@
   <div class="topic-list">
     {% for interest in site.data.profile.research_interests %}
       {% assign slug = interest.title | slugify %}
-      <article class="research-map-node" data-map-node="{{ slug }}" aria-labelledby="interest-{{ slug }}">
+      <article class="research-map-node" data-map-node="{{ slug }}" aria-labelledby="title-{{ slug }}">
         <h3 id="interest-{{ slug }}">
-          <button type="button" class="research-map-select" data-map-select="{{ slug }}" aria-expanded="true" aria-controls="context-{{ slug }}" disabled>
-            {{ interest.title | escape }}<span class="topic-toggle" aria-hidden="true"></span>
+          <button type="button" class="research-map-select" data-map-select="{{ slug }}" aria-expanded="true"
+                  aria-labelledby="title-{{ slug }}" aria-describedby="question-{{ slug }}" aria-controls="context-{{ slug }}" disabled>
+            <span class="topic-title" id="title-{{ slug }}">{{ interest.title | escape }}</span>
+            <span class="topic-toggle" aria-hidden="true"></span>
+            <span class="topic-summary" id="question-{{ slug }}">{{ interest.description | escape }}</span>
           </button>
         </h3>
-        <p class="topic-summary">{{ interest.description | escape }}</p>
         {% include research-figure.liquid topic=slug %}
         <div class="research-map-context" id="context-{{ slug }}">
           <p>{{ interest.context | escape }}</p>

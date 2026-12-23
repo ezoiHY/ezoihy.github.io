@@ -9,6 +9,9 @@
     const video = host.querySelector('video');
     const button = host.querySelector('button');
     const status = host.querySelector('.project-motion-status');
+    // Archive thumbnails can be as small as 96px. Let errors wrap beside the case links.
+    const links = host.closest('.project-card')?.querySelector('.project-card-links');
+    if (status && links) links.append(status);
     const state = { host, video, button, visible: !canObserve, intent: null, pending: false, failed: false, request: 0, timeout: null };
     video.muted = true;
     button.hidden = false;
@@ -85,6 +88,10 @@
     video.tabIndex = -1;
     media.classList.add('is-enhanced');
     poster.hidden = false;
+    // A remote poster may move independently of its video. Keep Play available.
+    const hidePoster = () => { poster.hidden = true; };
+    poster.addEventListener('error', hidePoster, { once: true });
+    if (poster.complete && !poster.naturalWidth) hidePoster();
     button.hidden = false;
     video.inert = true;
     const label = () => {

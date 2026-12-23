@@ -43,11 +43,11 @@ A second pass adds personality without decoration for its own sake. The language
 
 | Interaction | Response |
 | --- | --- |
-| First page of a visit | The introduction and portrait arrive together over 420ms. Work follows 70ms later. `harry-intro` in session storage limits this to the first page. The scenery settles separately, and the intro attribute clears after 900ms. |
+| First page of a visit | The introduction and portrait arrive together over 420ms. The research vision follows 70ms later. `harry-intro` in session storage limits this to the first page. The scenery settles separately, and the intro attribute clears after 900ms. |
 | Theme toggle | The new palette expands from the button over 240ms when View Transitions are available. A keyboard shortcut or reduced motion applies the new theme immediately. |
 | Portrait (pointer only) | Two marks move along the image edges. A small label gives the normalized pointer coordinates. |
-| Project imagery | The full preview stays in frame while scrolling. Moving a fine pointer over a picture reveals project facts. |
-| Quick look | Buttons advance the images and arrow keys change the selection immediately. Horizontal drags follow the finger. A 100ms velocity projection determines whether to advance or return. The critically damped spring starts from the release velocity and can be interrupted. Vertical scrolling and pinch zoom stay native. Reduced motion preserves swipes with an immediate change on release. |
+| Project imagery | On Projects, hovering over a picture reveals measured project facts. Hovering over Quick look enlarges its background over 140 ms. The 44px target stays fixed. Reduced motion disables the transform. |
+| Quick look | The dialog follows the current project filters. Buttons advance the images and arrow keys change the selection immediately. Horizontal drags follow the finger. A 100ms velocity projection determines whether to advance or return. The critically damped spring starts from the release velocity and can be interrupted. Vertical scrolling and pinch zoom stay native. Reduced motion preserves swipes with an immediate change on release. |
 | Section headings | Supporting dates and counts share the heading baseline on wide screens. No separate entry effect runs on the heading. |
 | Timeline | Lines draw from left to right once in view, then labels fade in. Hovering an appointment (or focusing a link inside it) highlights its bar and dims the rest; the pointer shows a date scrubber over the axis, which scrolling clears. |
 | Homepage section navigator | A single pill follows the section in view. The material appears when the links pin above other content. |
@@ -89,7 +89,7 @@ Two further details follow Apple's habits rather than a specific rule. The inlin
 
 ## Research interests and typography
 
-The desktop layout pairs a list of interests with one illustration at a fixed position in the right column. The overview previews images on pointer entry or keyboard focus without changing the address. Selecting a heading opens its details and changes the URL fragment. A second activation or All topics restores the overview. Related links move focus to the destination heading. The figure stays aligned as the length of the text changes.
+The desktop layout pairs a list of interests with one illustration at a fixed position in the right column. The overview previews images on pointer entry or keyboard focus without changing the address. Selecting the title or its question opens the details and changes the URL fragment. A second activation or All topics restores the overview. Related links move focus to the destination heading. The figure stays aligned as the length of the text changes.
 
 Only deliberate changes of illustration crossfade, over 220 ms. Heading positions and descriptions settle over 240 ms. New input interrupts those movements. On phones each summary has a thumbnail and the selected topic displays its larger figure above the text. Reduced motion makes changes immediate. The initial render, browser history and links still work without animation.
 
@@ -105,11 +105,11 @@ The Projects page and case studies were reorganised around the archive's own str
 
 | Element | Behavior |
 | --- | --- |
-| Index | Beside the introduction, every project by year with a cover thumbnail and its evidence type (Hardware, Simulation, Interface) or Ongoing. A filter dims the rows it hides, and a year whose rows are all hidden dims its label. Hidden on phones. |
+| Index | Index expands beside the breadcrumb on desktop and mobile. It lists each project by year with a cover thumbnail and media type or Ongoing. A filter dims the rows it hides, and a year whose rows are all hidden dims its label. |
 | Toolbar | A translucent bar holds filters, search, result count and layout. Separate indicators follow the area and view choices. Visible pictures move to their new positions when the view changes. The toolbar stays 10px below the top of the window on wide screens and scrolls with the page on phones. |
 | Year sections | Each year has a heading and a live count. A year with no match is hidden in the same pass that moves the cards, so the reflow animates once. |
 | Cards | A kicker with year, category and Ongoing; an evidence label on the image; topic chips that search in place and bring the toolbar into view when it is off screen; the case-study arrow nudges 3px on hover. |
-| Comparison | The summary names the current pair. Covers and years head the columns, and a swap control exchanges them. Changing the pair fades the table from 35% over 260 ms without moving it. |
+| Comparison | Compare opens in the same place as Index. Covers and years head the columns, and a swap control exchanges them. Changing the pair fades the table from 35% over 260 ms without moving it. |
 | Case-study outline | At 1100px and wider the outline sits in the left column of the engineering-notes grid, stays in view while the text scrolls, and marks the section whose heading has passed the upper third of the window, or the last section at the end of the page (the same rule as the homepage navigator, using one passive scroll listener that reads layout once per frame). |
 | Continuation | Related projects appear as thumbnail cards with descriptions; previous and next follow the archive order and skip a neighbour already shown as related. Thumbnails lean in on hover and the pager arrows nudge toward their direction. |
 | Page transitions | The image morph now also starts from an index thumbnail or a related-project thumbnail, and a case study reached from another case study names its own hero. The picture that was pressed or focused wins; otherwise index thumbnails yield to the larger card images. |

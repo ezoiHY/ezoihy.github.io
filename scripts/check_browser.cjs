@@ -112,26 +112,53 @@ async function homePortrait(page) {
   await page.goBack();
   await page.waitForURL(origin + '/');
 }
-async function homePreview(page) {
-  const rows = page.locator('.selected-project:has([data-quick-trigger])');
-  const titles = await rows.locator('.selected-project-title').allTextContents();
+async function homeVision(page) {
+  assert.equal(await page.locator('.research-vision .vision-statement').isVisible(), true);
+  assert.equal(await page.locator('.home-page [data-project-url], .home-page [data-quick-trigger], .home-page video').count(), 0);
+  assert.deepEqual(await page.locator('.home-page a[href^="/projects/"]').evaluateAll(links => links.map(a => a.getAttribute('href'))), ['/projects/?area=robotics']);
+  assert.equal(await page.locator('.profile-links a[href^="mailto:"]').getAttribute('href'),
+    await page.locator('.home-contact a[href^="mailto:"]').getAttribute('href'));
+  assert.ok(await page.locator('.profile-links a[download]').isVisible());
+  await page.locator('.profile-primary-link').click();
+  await page.waitForURL(origin + '/publications/#research-interests');
+  await page.locator('[data-research-map].is-ready').waitFor();
+  await page.goBack();
+  await page.waitForURL(origin + '/');
+  await page.locator('.home-jumps a[href="#vision"]').click();
+  await page.waitForFunction(() => document.querySelector('.home-jumps [aria-current]')?.hash === '#vision');
+  await page.locator('.vision-link').click();
+  await page.waitForURL(origin + '/projects/?area=robotics');
+  await page.locator('[data-filter="robotics"][aria-pressed="true"]').waitFor();
+  assert.ok(await page.locator('.project-card[data-project-area="robotics"]:visible').count());
+  assert.equal(await page.locator('.project-card[data-project-area="software"]:visible').count(), 0);
+  await page.locator('[data-filter="all"]').click();
+  await page.waitForURL(origin + '/projects/');
+}
+
+async function projectPreview(page) {
+  const rows = page.locator('.project-card:visible:has([data-quick-trigger])');
+  const titles = await rows.locator('.project-card-title').allTextContents();
   const trigger = rows.first().locator('[data-quick-trigger]');
   await trigger.click();
   const dialog = page.locator('#quick-look[open]');
   const title = dialog.locator('h2');
   assert.equal(await title.textContent(), titles[0]);
+  assert.ok(await dialog.locator('.quick-track img').first().getAttribute('alt'));
   await page.keyboard.press('ArrowLeft');
   assert.equal(await title.textContent(), titles.at(-1));
   await dialog.locator('[data-quick-next]').click();
   assert.equal(await title.textContent(), titles[0]);
   assert.equal(await dialog.locator('.quick-project-link').getAttribute('href'),
-    await rows.first().locator('.selected-project-title a').getAttribute('href'));
+    await rows.first().locator('.project-card-title a').getAttribute('href'));
   await page.keyboard.press('Escape');
   await page.waitForFunction(() => document.activeElement.matches('[data-quick-trigger]'));
-  const software = page.locator('.home-jumps a[href="#software-title"]');
-  await software.click();
-  await page.waitForFunction(() => document.querySelector('.home-jumps [aria-current]')?.hash === '#software-title');
-  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.locator('[data-filter="software"]').click();
+  await trigger.click();
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await title.textContent(), await rows.nth(1).locator('.project-card-title').textContent());
+  assert.equal(await dialog.locator('.quick-project-link').getAttribute('href'),
+    await rows.nth(1).locator('.project-case-link').getAttribute('href'));
+  await page.keyboard.press('Escape');
 }
 // Chromium touch events exercise implicit capture on the image and its transfer
 // to the preview, which manually dispatched PointerEvents cannot reproduce.
@@ -139,11 +166,11 @@ async function swipePreview(browser) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   try {
     const page = await context.newPage();
-    await page.goto(origin);
+    await page.goto(origin + '/projects/');
     const client = await context.newCDPSession(page);
     const preview = page.locator('#quick-look');
     const track = preview.locator('.quick-track');
-    const titles = await page.locator('.selected-project:has([data-quick-trigger]) .selected-project-title').allTextContents();
+    const titles = await page.locator('.project-card:has([data-quick-trigger]) .project-card-title').allTextContents();
     await page.locator('[data-quick-trigger]').first().tap();
     await preview.evaluate(panel => Promise.all(panel.getAnimations().map(animation => animation.finished)));
     const bounds = await track.boundingBox();
@@ -349,6 +376,80 @@ async function wallpaper(page, name) {
     .filter(r => r.name.includes('/big-sur/')).length), 0);
   return { scenes, photos };
 }
+async function mediaFrames(browser) {
+  const context = await browser.newContext({ reducedMotion: 'reduce' });
+  try {
+    const page = await context.newPage();
+    const widths = [1340, 820, 720, 390, 320];
+    const reference = new Map();
+    const portraits = new Map();
+    async function measure(selector, fullSize = true) {
+      const width = page.viewportSize().width;
+      const boxes = await page.locator(selector).evaluateAll(nodes => nodes.map(node => {
+        const { width, height } = node.getBoundingClientRect();
+        return { width, height };
+      }));
+      const label = width + 'px ' + selector;
+      assert.ok(boxes.length, 'Missing ' + label);
+      for (const box of boxes) {
+        assert.ok(box.width > 0 && Math.abs(box.height - box.width * 9 / 16) < 1, label + ' must be 16:9');
+        const expected = fullSize ? reference.get(width) : boxes[0].width;
+        assert.ok(Math.abs(box.width - expected) < 1, label + ' has inconsistent widths');
+      }
+    }
+    const visit = route => page.goto(origin + route, { waitUntil: 'domcontentloaded' });
+    await visit('/');
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 900 });
+      reference.set(width, (await page.locator('.vision-art').boundingBox()).width);
+      portraits.set(width, await page.locator('.profile-portrait img').boundingBox());
+      await measure('.vision-art');
+    }
+    await visit('/about/');
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 900 });
+      const portrait = await page.locator('.dossier-portrait img').boundingBox();
+      for (const axis of ['width', 'height']) {
+        assert.ok(Math.abs(portrait[axis] - portraits.get(width)[axis]) < 1, 'Inconsistent portrait ' + axis);
+      }
+    }
+    await visit('/projects/');
+    const projects = await page.locator('.project-card').evaluateAll(cards => cards.map(card => card.dataset.projectUrl));
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 900 });
+      await measure('.project-visual');
+      await page.locator('[data-project-view="list"]').click();
+      await measure('.project-visual', false);
+      await page.locator('[data-project-view="cards"]').click();
+    }
+    await visit('/publications/');
+    const topics = await page.locator('[data-map-select]').all();
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 900 });
+      await measure('.research-project-media, .lab-demo-media');
+      let initialTop;
+      for (const button of topics) {
+        await button.click();
+        await measure('.is-expanded .topic-visual');
+        if (width > 760) {
+          const top = await page.locator('.is-expanded .topic-visual').evaluate(frame =>
+            frame.getBoundingClientRect().top - frame.closest('.topic-list').getBoundingClientRect().top);
+          initialTop ??= top;
+          assert.ok(Math.abs(initialTop - top) < 1, 'Switching topics must keep the desktop illustration in place');
+        }
+      }
+      await page.locator('[data-map-hub]').click();
+    }
+    for (const route of projects) {
+      await visit(route);
+      for (const width of [1340, 390]) {
+        await page.setViewportSize({ width, height: 900 });
+        await measure('.case-front .project-media-link, .case-front .project-motion');
+      }
+    }
+    return Object.fromEntries(reference);
+  } finally { await context.close(); }
+}
 async function projects(page) {
   const requests = [];
   page.on('request', req => { if (req.url().includes('.mp4')) requests.push(req.url()); });
@@ -432,7 +533,14 @@ async function projects(page) {
       await page.evaluate(() => scrollTo(0, 0));
       if (enabled('search')) await check(`${name}: search keyboard and empty state`, () => search(page));
       if (enabled('portrait')) await check(`${name}: right-hand portrait and About link`, () => homePortrait(page));
-      if (enabled('quicklook')) await check(`${name}: project quick look and section navigation`, () => homePreview(page));
+      if (enabled('quicklook')) {
+        await check(`${name}: research vision and archive link`, () => homeVision(page));
+        try {
+          await check(`${name}: Quick look follows project filters`, () => projectPreview(page));
+        } finally {
+          await page.goto(origin, { waitUntil: 'networkidle' });
+        }
+      }
       if (enabled('theme')) await check(`${name}: theme toggle and persistence`, async () => {
         await page.locator('.theme-toggle').click();
         const next = scheme === 'light' ? 'dark' : 'light';
@@ -517,7 +625,8 @@ async function projects(page) {
       const page = await context.newPage();
       try {
         await page.goto(origin, { waitUntil: 'networkidle' });
-        assert.equal(await page.locator('.selected-project:visible').count(), 6);
+        assert.equal(await page.locator('.research-vision .vision-statement').isVisible(), true);
+        assert.equal(await page.locator('.home-page [data-project-url]').count(), 0);
         const projectsLink = page.locator('.desktop-nav a[href="/projects/"]');
         assert.equal(await projectsLink.isVisible(), true);
         await projectsLink.click();
@@ -557,6 +666,7 @@ async function projects(page) {
       } finally { await context.close(); }
       return result;
     });
+    if (enabled('layout')) await check('Media frames align across pages and viewports', () => mediaFrames(browser));
     if (browserName === 'chromium' && enabled('quicklook')) {
       await check('Quick look follows a swipe, handles cancellation and honors reduced motion', () => swipePreview(browser));
     }

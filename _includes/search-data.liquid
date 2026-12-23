@@ -21,7 +21,10 @@
   {%- endfor -%}
   {%- capture search_text -%}
     {{ search_content | strip_html }}
-    {%- if item.url == '/about/' or item.url == '/cv/' -%}
+    {% if item.collection == 'projects' %}{{ item.listing_title }} {{ item.listing_summary }}{% endif %}
+    {%- if item.url == '/' -%}
+      {{ site.data.profile.home_intro }} {{ site.data.profile.research_vision | jsonify }}
+    {%- elsif item.url == '/about/' or item.url == '/cv/' -%}
       {{ site.data.profile.bio | join: ' ' }}
       {{ site.data.profile.education | jsonify }}
       {{ site.data.profile.research_experience | jsonify }}

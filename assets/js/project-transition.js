@@ -2,7 +2,7 @@
 // involved in this navigation, reusing the same history entry on Back.
 (() => {
   if (!window.navigation || !('onpagereveal' in window)) return;
-  const { home, projects } = document.currentScript.dataset;
+  const { projects } = document.currentScript.dataset;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let pressed = null;
   addEventListener('pointerdown', event => { pressed = event.target.closest?.('[data-project-url]') || null; }, { capture: true, passive: true });
@@ -18,7 +18,7 @@
   function matchingImage(other, arriving) {
     if (document.querySelector('dialog[open]')) return null;
     const hero = document.querySelector('.project-detail .project-figure img');
-    if (other.pathname === home || other.pathname === projects) {
+    if (other.pathname === projects) {
       if (other.searchParams.get('view') === 'list') return null;
       return hero;
     }
@@ -32,7 +32,7 @@
     const chosen = frames.find(item => item === pressed) || frames.find(item => item.contains(document.activeElement));
     if (chosen) frames.unshift(chosen);
     for (const frame of frames) {
-      const image = frame.querySelector('.project-visual img, .selected-project-image img, .project-index-thumb img, .related-thumb img');
+      const image = frame.querySelector('.project-visual img, .project-index-thumb img, .related-thumb img');
       if (visible(image)) return image;
     }
     return null;

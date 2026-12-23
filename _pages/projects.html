@@ -7,46 +7,47 @@ description: Yu Han (Harry)'s robotics projects and open-source software for cod
 ---
 {%- assign project_years = site.projects | group_by: 'sort_year' | sort: 'name' | reverse -%}
 {%- assign software_count = site.projects | where: 'category', 'Software' | size -%}
-<header class="page-heading shell project-archive-heading">
-  <div class="archive-intro">
-    <h1>Projects</h1>
-    <p>Robotic hands, underwater perception, and language-driven control, alongside the software I build for research.</p>
+<section class="shell page-content project-explorer" data-project-explorer aria-labelledby="projects-title">
+  <div class="project-tools">
+    <details class="project-index" name="archive-tools" data-project-index>
+      <summary>Index</summary>
+      <nav aria-label="Project index by year">
+        <ol>
+          {%- for project_year in project_years -%}
+            {%- assign year_projects = project_year.items | sort: 'sort_priority' | reverse -%}
+            <li class="project-index-year"><span class="project-index-label">{{ project_year.name }}</span>
+              <ul>
+                {%- for project in year_projects -%}
+                  <li data-project-url="{{ project.url | relative_url }}" data-index-key="{{ project.url | split: '/' | last | escape }}">
+                    <a href="{{ project.url | relative_url }}" data-project-link>
+                      <span class="project-index-thumb"><img src="{{ project.cover | default: project.image | relative_url }}" alt="" width="{{ project.cover_width | default: 800 }}" height="{{ project.cover_height | default: 450 }}" loading="lazy"></span>
+                      <span class="project-index-name">{{ project.short_title | default: project.title | escape }}</span>
+                      <span class="project-index-kind">{% if project.year contains 'present' %}<span class="project-status">Ongoing</span>{% else %}{{ project.media_label | escape }}{% endif %}</span>
+                    </a>
+                  </li>
+                {%- endfor -%}
+              </ul>
+            </li>
+          {%- endfor -%}
+        </ol>
+      </nav>
+    </details>
+    {% include project-compare.liquid %}
   </div>
-  {%- comment -%}A register of every project by year. Each row names what its picture shows.{%- endcomment -%}
-  <nav class="project-index" aria-labelledby="project-index-title" data-project-index>
-    <h2 class="project-index-title" id="project-index-title">Index <span>{{ project_years.last.name }}–{{ project_years.first.name }}</span></h2>
-    <ol>
-      {%- for project_year in project_years -%}
-        {%- assign year_projects = project_year.items | sort: 'sort_priority' | reverse -%}
-        <li class="project-index-year"><span class="project-index-label">{{ project_year.name }}</span>
-          <ul>
-            {%- for project in year_projects -%}
-              <li data-project-url="{{ project.url | relative_url }}" data-index-key="{{ project.url | split: '/' | last | escape }}">
-                <a href="{{ project.url | relative_url }}" data-project-link>
-                  <span class="project-index-thumb"><img src="{{ project.cover | default: project.image | relative_url }}" alt="" width="{{ project.cover_width | default: 800 }}" height="{{ project.cover_height | default: 450 }}" loading="lazy"></span>
-                  <span class="project-index-name">{{ project.short_title | default: project.title | escape }}</span>
-                  <span class="project-index-kind">{% if project.year contains 'present' %}<span class="project-status">Ongoing</span>{% else %}{{ project.media_label | escape }}{% endif %}</span>
-                </a>
-              </li>
-            {%- endfor -%}
-          </ul>
-        </li>
-      {%- endfor -%}
-    </ol>
-  </nav>
-</header>
-<section class="shell page-content project-explorer" data-project-explorer>
+  <header class="page-heading project-archive-heading">
+    <h1 id="projects-title">Projects</h1>
+    <p>Robotic hands, underwater perception and tools I build for research.</p>
+  </header>
   <div class="project-browser-controls" hidden>
     <div class="filter-bar" role="group" aria-label="Filter projects">
       <button class="filter-button active" data-filter="all" aria-pressed="true">All <span>{{ site.projects | size }}</span></button>
       <button class="filter-button" data-filter="robotics" aria-pressed="false">Robotics <span>{{ site.projects.size | minus: software_count }}</span></button>
       <button class="filter-button" data-filter="software" aria-pressed="false">Software <span>{{ software_count }}</span></button>
     </div>
-    <label class="project-search" for="project-search">{% include icon.liquid name='search' %}<span class="sr-only">Search projects</span><input id="project-search" type="search" placeholder="Search by title, topic, or tool…" autocomplete="off" maxlength="200"></label>
+    <label class="project-search" for="project-search">{% include icon.liquid name='search' %}<span class="sr-only">Search projects by title, topic, or tool</span><input id="project-search" type="search" placeholder="Search projects" autocomplete="off" maxlength="200"></label>
     <div class="project-result-row"><p id="filter-status" role="status">{{ site.projects.size }} projects</p><button type="button" data-project-reset hidden>Clear filters</button></div>
     <div class="project-view-switch" role="group" aria-label="Project layout"><button type="button" data-project-view="cards" aria-pressed="true">{% include icon.liquid name='grid' %}<span>Cards</span></button><button type="button" data-project-view="list" aria-pressed="false">{% include icon.liquid name='list' %}<span>List</span></button></div>
   </div>
-  {% include project-compare.liquid %}
   <div class="project-empty" hidden><h2>No projects found</h2><p>Try another keyword or clear the filters to see all projects.</p></div>
   <div class="project-years">
     {%- for project_year in project_years -%}
@@ -61,3 +62,15 @@ description: Yu Han (Harry)'s robotics projects and open-source software for cod
   </div>
   <p class="figure-note">The prosthetic hand and robotic fish thumbnails use AI-assisted background expansion from owner-supplied photographs; their detail pages show the unchanged source photographs. The monocular hand screenshot and quadruped footage retain their source framing. Hyadex and PaperNAS interface images come from their repositories and use demonstration data.</p>
 </section>
+<dialog id="quick-look" class="quick-dialog" aria-label="Project quick look">
+  <div class="quick-toolbar">
+    <div class="quick-pager" role="group" aria-label="Browse matching projects">
+      <button class="icon-button quick-prev" type="button" aria-label="Previous project">{% include icon.liquid name='arrow' %}</button>
+      <span data-quick-count aria-hidden="true"></span>
+      <button class="icon-button" data-quick-next type="button" aria-label="Next project">{% include icon.liquid name='arrow' %}</button>
+    </div>
+    <button class="icon-button" data-quick-close type="button" aria-label="Close quick look" autofocus>{% include icon.liquid name='close' %}</button>
+  </div>
+  <div class="quick-body" data-quick-body></div>
+  <span class="sr-only" data-quick-status role="status"></span>
+</dialog>

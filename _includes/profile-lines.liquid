@@ -1,0 +1,21 @@
+{%- comment -%}A decorative contour study. It follows the wallpaper preference.{%- endcomment -%}
+<svg class="profile-lines" viewBox="0 0 1280 440" preserveAspectRatio="none" aria-hidden="true" focusable="false" fill="none">
+  <defs>
+    <linearGradient id="profile-ink" x2="1" y2="0">
+      <stop stop-color="currentColor" stop-opacity="0"/>
+      <stop offset=".38" stop-color="currentColor" stop-opacity=".04"/>
+      <stop offset=".56" stop-color="currentColor" stop-opacity=".28"/>
+      <stop offset=".8" stop-color="currentColor"/>
+      <stop offset="1" stop-color="currentColor" stop-opacity=".7"/>
+    </linearGradient>
+  </defs>
+  <g stroke="url(#profile-ink)" stroke-width=".8">
+    {%- for step in (0..43) -%}
+      {%- assign start = step | times: 1.5 | plus: 246 -%}
+      {%- assign fold = step | times: -3.6 | plus: 414 -%}
+      {%- assign peak = step | times: 4.2 | plus: 96 -%}
+      {%- assign edge = step | times: -4.5 | plus: 348 -%}
+      <path d="M0 {{ start }}C285 {{ start }} 460 {{ fold }} 664 {{ fold }}S806 {{ peak }} 979 {{ peak }}S1150 {{ edge }} 1280 {{ edge }}"/>
+    {%- endfor -%}
+  </g>
+</svg>

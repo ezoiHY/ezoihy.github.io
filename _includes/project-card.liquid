@@ -9,16 +9,36 @@
   data-compare-key="{{ card_key | escape }}" data-short-title="{{ project.short_title | default: project.title | escape }}"
   data-design-choice="{{ project.design_choice | escape }}" data-contribution="{{ project.contribution | escape }}" data-evidence="{{ project.evidence | escape }}"
   data-cover="{{ project_cover | relative_url }}" data-meta="{{ card_year | escape }} · {{ project.category | escape }}">
-  {% if project.video %}
-    <div class="project-visual">{% include project-media.liquid project=project thumbnail=true %}{% include project-hud.liquid project=project highlights_only=true %}{{ card_kind }}</div>
-  {% else %}
-    <a class="project-visual" href="{{ project.url | relative_url }}" data-project-link tabindex="-1" aria-hidden="true"><img src="{{ project_cover | relative_url }}" alt="" width="{{ project_cover_width }}" height="{{ project_cover_height }}" loading="lazy">{% include project-hud.liquid project=project highlights_only=true %}{{ card_kind }}</a>
-  {% endif %}
+  <div class="project-visual" data-media-kind="{{ project.media_label | escape }}">
+    {% if project.video %}
+      {% include project-media.liquid project=project thumbnail=true %}
+    {% else %}
+      <a class="project-cover-link" href="{{ project.url | relative_url }}" data-project-link tabindex="-1" aria-hidden="true"><img src="{{ project_cover | relative_url }}" alt="" width="{{ project_cover_width }}" height="{{ project_cover_height }}" loading="lazy"></a>
+    {% endif %}
+    {% include project-hud.liquid project=project highlights_only=true %}{{ card_kind }}
+    {% if project.image %}<button type="button" class="quick-trigger" data-quick-trigger aria-label="Quick look at {{ project.short_title | default: project.title | escape }}" title="Quick look" aria-haspopup="dialog" aria-controls="quick-look" hidden>{% include icon.liquid name='quick-look' %}<span>Quick look</span></button>{% endif %}
+  </div>
   <div class="project-copy">
-    <p class="project-meta"><span>{{ card_year }}</span><span>{{ project.category }}</span>{% if project.year contains 'present' %}<span class="project-status">Ongoing</span>{% endif %}</p>
-    <h3 class="project-card-title"><a href="{{ project.url | relative_url }}" data-project-link>{{ project.title }}</a></h3>
-    <p>{{ project.description }}</p>
+    <p class="project-meta"><span>{{ project.category }}</span><span{% if project.year contains 'present' %} class="project-status"{% endif %}>{{ card_year }}</span></p>
+    <h3 class="project-card-title"><a href="{{ project.url | relative_url }}" data-project-link>{{ project.listing_title | default: project.title | escape }}</a></h3>
+    <p>{{ project.listing_summary | default: project.description | escape }}</p>
     {% if project.tags.size > 0 %}<ul class="tag-list" aria-label="Topics">{% for tag in project.tags limit: 3 %}<li><a href="{{ '/projects/' | relative_url }}?q={{ tag | url_encode }}" data-project-tag>{{ tag | escape }}</a></li>{% endfor %}</ul>{% endif %}
     <div class="project-card-links"><a class="project-case-link" href="{{ project.url | relative_url }}" data-project-link>Case study {% include icon.liquid name='arrow' %}</a>{% if project.code_url %}<a href="{{ project.code_url | escape }}" target="_blank" rel="noopener noreferrer">{% include icon.liquid name='github' %}Code</a>{% endif %}{% if project.video_source %}<a href="{{ project.video_source | escape }}" target="_blank" rel="noopener noreferrer">{% include icon.liquid name='play' %}Full demo</a>{% endif %}</div>
   </div>
+  {% if project.image %}
+    <template data-quick-content>
+      <figure class="quick-figure" data-media-kind="{{ project.media_label | escape }}">
+        <div class="quick-media"><div class="quick-track">
+          <img draggable="false" src="{{ project.image | relative_url }}" width="{{ project.image_width }}" height="{{ project.image_height }}" alt="{{ project.image_alt | escape }}">
+        </div></div>
+        {% if project.image_caption %}<figcaption>{{ project.image_caption | escape }}</figcaption>{% endif %}
+      </figure>
+      <div class="quick-copy">
+        <p class="project-meta">{{ project.category | escape }} · {{ project.year | replace: '—', '–' | escape }}</p>
+        <h2>{{ project.listing_title | default: project.title | escape }}</h2>
+        <p>{{ project.contribution | default: project.description | escape }}</p>
+        <a class="quick-project-link" href="{{ project.url | relative_url }}">View full project {% include icon.liquid name='chevron' %}</a>
+      </div>
+    </template>
+  {% endif %}
 </article>

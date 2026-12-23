@@ -7,15 +7,15 @@ description: Yu Han (Harry)'s research interests and robotics projects, with sep
 ---
 <header class="page-heading shell research-heading">
   <div class="research-heading-text"><h1>Research</h1>
-  <p>I work on how robots perceive hand motion, translate instructions into action, and adapt their grasp.</p></div>
-  <nav class="research-jumps folio-jumps" aria-label="On this page"><a href="#research-interests">Research interests</a><a href="#research-projects">Project demonstrations</a><a href="#lab-demos">PAIRS Lab</a><a href="#publications">Publications</a></nav>
+  <p>I study how robots interpret hand movements, follow spoken instructions and adapt their grasp.</p></div>
+  <nav class="research-jumps folio-jumps" aria-label="On this page"><a href="#research-interests">Research interests</a><a href="#research-projects">Project demos</a><a href="#lab-demos">PAIRS Lab</a><a href="#publications">Publications</a></nav>
 </header>
 <section class="shell page-content research-page">
   <section class="research-section" aria-labelledby="research-interests">
     {% include research-map.liquid %}
   </section>
   <section aria-labelledby="research-projects">
-    <div class="section-heading"><h2 id="research-projects">Project demonstrations</h2><a href="{{ '/projects/' | relative_url }}">All projects {% include icon.liquid name='chevron' %}</a></div>
+    <div class="section-heading"><h2 id="research-projects">Project demos</h2><a href="{{ '/projects/' | relative_url }}">All projects {% include icon.liquid name='arrow' %}</a></div>
     <div class="research-projects">
       {% assign hand = site.projects | where: 'url', '/projects/monocular-hand-control/' | first %}
       {% assign quadruped = site.projects | where: 'url', '/projects/language-quadruped/' | first %}
@@ -24,8 +24,8 @@ description: Yu Han (Harry)'s research interests and robotics projects, with sep
     </div>
   </section>
   <section aria-labelledby="lab-demos">
-    <h2 id="lab-demos">PAIRS Lab demonstrations</h2>
-    <div class="lab-demo-intro"><p>At HKUST(GZ), I work as a research assistant at <a href="https://pairslab.github.io/research/" target="_blank" rel="noopener noreferrer">PAIRS Lab</a>. The lab shares these two ongoing prototypes from its work on human sensing and manipulation.</p></div>
+    <h2 id="lab-demos">PAIRS Lab demos</h2>
+    <div class="lab-demo-intro"><p>These prototypes come from <a href="https://pairslab.github.io/research/" target="_blank" rel="noopener noreferrer">PAIRS Lab</a> at HKUST(GZ), where I work as a research assistant.</p></div>
     <div class="lab-demo-grid">{% for demo in site.data.lab_demos %}{% include lab-demo.liquid demo=demo %}{% endfor %}</div>
   </section>
   <section class="publications-section" aria-labelledby="publications">

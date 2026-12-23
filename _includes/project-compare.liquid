@@ -4,8 +4,8 @@
   {% assign others = comparable | where_exp: 'item', 'item.url != left.url' %}
   {% assign right = others | where: 'url', '/projects/monocular-hand-control/' | first | default: others.first %}
   {% assign pair = "" | split: "" | push: left | push: right %}
-  <details class="project-compare" id="compare-projects">
-    <summary><span class="compare-summary-title">Compare projects</span><span class="compare-pair" data-compare-pair>{{ left.short_title | default: left.title | escape }} <i>vs</i> {{ right.short_title | default: right.title | escape }}</span></summary>
+  <details class="project-compare" name="archive-tools" id="compare-projects">
+    <summary>Compare<span class="sr-only"> projects</span></summary>
     <div class="compare-controls" hidden>
       {% for side in (1..2) %}
         <label>{% if side == 1 %}First project{% else %}Second project{% endif %}
@@ -38,7 +38,7 @@
     </div>
     <p class="compare-status sr-only" role="status"></p>
     <noscript>
-      <style>.project-compare .compare-table,.project-compare .compare-pair{display:none}</style>
+      <style>.project-compare .compare-table{display:none}</style>
       {% for item in comparable %}
         <article class="comparison-record">
           <h3><a href="{{ item.url | relative_url }}">{{ item.short_title | default: item.title | escape }}</a></h3>

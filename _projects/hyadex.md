@@ -5,6 +5,7 @@ description: A self-hosted workspace for coordinating Claude Code and Codex thro
 contribution: I built a self-hosted workspace that brings Claude Code and Codex into a shared conversation, with native approvals and inspectable code changes.
 related_projects: [/projects/papernas/]
 short_title: Hyadex
+listing_summary: A native Mac app where Claude Code and Codex share a conversation, with approvals and code changes in view.
 design_choice: A native macOS client connects to a user-controlled server where Claude Code and Codex retain their own approval and execution paths.
 evidence: The repository and snapshot-mode screens show group discussions, changed files, and approval requests using sample data.
 category: Software
@@ -15,7 +16,6 @@ permalink: /projects/hyadex/
 featured: true
 sort_year: 2026
 sort_priority: 30
-wide_media: true
 image: /assets/img/software/hyadex-discussion.png
 cover: /assets/img/optimized/hyadex-cover-800.webp
 cover_width: 800

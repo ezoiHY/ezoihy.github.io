@@ -5,6 +5,8 @@ description: A 304 g prosthetic hand using one actuator and a pulley-free tendon
 contribution: I designed the pulley-free tendon mechanism and verified stable grasping and operation in wet and underwater conditions.
 related_projects: [/projects/monocular-hand-control/, /projects/robotic-fish/]
 short_title: Prosthetic hand
+listing_title: A single-actuator prosthetic hand
+listing_summary: I designed a pulley-free tendon mechanism that lets a 304 g hand adapt its grasp to different objects.
 design_choice: A pulley-free tendon transmission couples the fingers so one actuator can drive an adaptive grasp.
 evidence: The 304 g prototype grasped objects and operated in wet and underwater conditions.
 category: Mechanism Design

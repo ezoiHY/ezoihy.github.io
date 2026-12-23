@@ -47,7 +47,7 @@
   .reading-index, .post-detail .article-end { display: none; }
 }
 
-.writing-heading { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.04fr); align-items:center; gap:clamp(20px,5vw,64px); }
+.writing-heading { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,48%); align-items:center; gap:7%; }
 .writing-heading > div p { font:var(--intro-font); color:var(--muted); }
 .writing-heading > div a { display:inline-flex; align-items:center; gap:6px; min-height:44px; font-size:.875rem; font-weight:500; }
 .writing-heading .icon { width:14px; height:14px; }
@@ -59,7 +59,7 @@
   padding-block:clamp(24px,4.3vw,43px);
 }
 .writing-archive .journal-date { color:var(--muted); }
-.writing-archive .journal-row h2 { margin:0 0 9px; font:var(--section-font); letter-spacing:var(--section-spacing); }
+.writing-archive .journal-row h2 { margin:0 0 9px; font:550 clamp(1.625rem,3vw,2.125rem)/1.12 var(--display); letter-spacing:var(--section-spacing); }
 .writing-archive .journal-row h2 a { color:var(--ink); }
 .writing-archive .journal-copy > p { max-width:61ch; font-size:1rem; line-height:1.55; }
 @media (hover:hover) and (pointer:fine) {
