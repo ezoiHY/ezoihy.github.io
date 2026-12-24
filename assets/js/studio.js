@@ -258,7 +258,7 @@
     root.dataset.theme = dark ? 'dark' : 'light';
     themeButton?.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
     themeButton?.setAttribute('title', dark ? 'Switch to light mode' : 'Switch to dark mode');
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#1b1c20' : '#f2f3f6');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#000000' : '#ffffff');
   }
   updateThemeUI();
   function applyTheme(theme) {
@@ -731,5 +731,4 @@
       }
     });
   });
-  document.querySelector('.print-cv')?.addEventListener('click', () => window.print());
 })();

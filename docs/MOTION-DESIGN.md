@@ -1,11 +1,11 @@
 # Interaction motion
 
-The site uses the system font and shared motion settings in `assets/css/studio.css`. The first implementation was reviewed on November 16, 2026. Navigation and interaction details below reflect the December 19 revision.
+Shared motion settings live in `assets/css/studio.css`. The first implementation was reviewed on November 16, 2026. Navigation and interaction details below reflect the December 24 revision, whose look is described under [Visual design](#visual-design--december-24-2026).
 
 ## References and decisions
 
 - [DesignBookmark Motion](https://designbookmark.com/motion): the Navigation examples, including Tab pill and Smooth tab, informed the continuous selection surface. The existing text navigation remains visible and keeps its original labels.
-- The [Bencho Tab bar](https://bencho.dev/blocks/tab-bar) inspired the shared selection indicator. Desktop navigation uses a sliding underline. Project filters use a filled segment.
+- The [Bencho Tab bar](https://bencho.dev/blocks/tab-bar) inspired the shared selection indicator. Desktop navigation and project filters use a filled segment; the blog filter uses an underline.
 - [Motion animation guide](https://motion.dev/docs/react-animation): entrance, exit, and interrupted transitions informed the panel lifecycle. Implementation uses native browser animations rather than adding React or an animation dependency to Jekyll.
 
 These are design references. The implementation is original site code; no component source, fonts, or external runtime was copied or loaded.
@@ -14,7 +14,7 @@ These are design references. The implementation is original site code; no compon
 
 | Interaction | Response |
 | --- | --- |
-| Desktop navigation | A thin underline follows the pointer or keyboard focus, then returns to the current page. |
+| Desktop navigation | A soft pill follows the pointer or keyboard focus, then returns to the current page. |
 | Project filters | On Projects a pill slides to the selected segment of the filter control; the blog's category filter keeps its underline, including wrapped rows. Visible cards move from their previous positions; newly visible cards fade in over a 6px displacement. |
 | Search and wallpaper dialogs | A 240ms entrance and 140ms exit, with small translation and scale. Native dialog focus containment and Escape remain supported. |
 | Mobile navigation | The menu opens below its button with a small scale and vertical offset. It leaves the document in place. Escape closes it immediately and restores focus. |
@@ -43,14 +43,15 @@ A second pass adds personality without decoration for its own sake. The language
 
 | Interaction | Response |
 | --- | --- |
-| First page of a visit | The introduction and portrait arrive together over 420ms. The research vision follows 70ms later. `harry-intro` in session storage limits this to the first page. The scenery settles separately, and the intro attribute clears after 900ms. |
+| First page of a visit | The introduction and portrait arrive together over 640ms. The research vision follows 90ms later. `harry-intro` in session storage limits this to the first page. The scenery settles separately, and the intro attribute clears after 900ms. |
 | Theme toggle | The new palette expands from the button over 240ms when View Transitions are available. A keyboard shortcut or reduced motion applies the new theme immediately. |
 | Portrait (pointer only) | Two marks move along the image edges. A small label gives the normalized pointer coordinates. |
 | Project imagery | On Projects, hovering over a picture reveals measured project facts. Hovering over Quick look enlarges its background over 140 ms. The 44px target stays fixed. Reduced motion disables the transform. |
 | Quick look | The dialog follows the current project filters. Buttons advance the images and arrow keys change the selection immediately. Horizontal drags follow the finger. A 100ms velocity projection determines whether to advance or return. The critically damped spring starts from the release velocity and can be interrupted. Vertical scrolling and pinch zoom stay native. Reduced motion preserves swipes with an immediate change on release. |
-| Section headings | Supporting dates and counts share the heading baseline on wide screens. No separate entry effect runs on the heading. |
+| Section headings | A link to the full record shares the heading baseline. No separate entry effect runs on the heading. |
+| Research vision | The example sentence takes on ink as the reader scrolls, and the stage of the handover settles from 93% to full size as it enters. Both are CSS view timelines, so they follow the reader's own scroll and stop with it. |
 | Timeline | Lines draw from left to right once in view, then labels fade in. Hovering an appointment (or focusing a link inside it) highlights its bar and dims the rest; the pointer shows a date scrubber over the axis, which scrolling clears. |
-| Homepage section navigator | A single pill follows the section in view. The material appears when the links pin above other content. |
+| Homepage section navigator | A single pill follows the section in view. The links rest at the foot of the sky and become a glass capsule once they pin above other content. |
 | Long pages | A 2px reading-progress line follows the scroll position (CSS `scroll()` timeline, or a passive listener where unsupported or with reduced motion). |
 | Feedback | Copy actions show a toast in the top layer (manual popover) and announce the message through a separate polite live region. |
 | 404 page | A planar three-link arm solves inverse kinematics (FABRIK) toward the pointer and reports its joint angles. After 2.6s without input its target drifts along a slow figure eight; out-of-reach targets turn amber. The loop stops while the stage is off screen or the tab is hidden. |
@@ -89,11 +90,9 @@ Two further details follow Apple's habits rather than a specific rule. The inlin
 
 ## Research interests and typography
 
-The desktop layout pairs a list of interests with one illustration at a fixed position in the right column. The overview previews images on pointer entry or keyboard focus without changing the address. Selecting the title or its question opens the details and changes the URL fragment. A second activation or All topics restores the overview. Related links move focus to the destination heading. The figure stays aligned as the length of the text changes.
+The interests are a list again since December 24, 2026: a name, a question and links for each.
 
-Only deliberate changes of illustration crossfade, over 220 ms. Heading positions and descriptions settle over 240 ms. New input interrupts those movements. On phones each summary has a thumbnail and the selected topic displays its larger figure above the text. Reduced motion makes changes immediate. The initial render, browser history and links still work without animation.
-
-The typography takes cues from the [Mac overview](https://www.apple.com/mac/) and [Apple Machine Learning Research](https://machinelearning.apple.com/). The site uses locally available system faces with optical sizing. The display scale, body text and labels are defined in `assets/css/studio.css`. The homepage name has its own size in `assets/css/home-work.css`. Body text uses 17 px type with approximately 25 px line spacing at the default browser font size.
+The first typography took cues from the [Mac overview](https://www.apple.com/mac/) and [Apple Machine Learning Research](https://machinelearning.apple.com/) and used the system faces; since December 24 the site is set in Geist. The display scale, body text and labels are defined in `assets/css/studio.css`. The homepage name has its own size in `assets/css/home-work.css`. Body text uses 17 px type with 26 px line spacing at the default browser font size.
 
 ## Review pass — November 19, 2026
 
@@ -126,3 +125,102 @@ A section-link mark (`#`) that wrapped some case-study headings onto an empty se
 - Scripted Chromium checks: the Software filter hides 2025 and 2024 and dims four index rows; a YOLOv8 chip searches in place and scrolls the toolbar into view; the toolbar sticks at 10px; swapping the comparison updates the URL, headings and covers and keeps the table inside its panel; the Hyadex outline marks no section at the top, the third section mid-page and the last at the end; without JavaScript all six cards and three years show and the controls stay hidden.
 - Captures at 1440px and 390px in both themes, in cards and list layouts, with the comparison open, and on long and short case studies.
 
+## Visual design — December 24, 2026
+
+The owner asked for a more refined, premium look with Apple's and OpenAI's sites as references. From both come large medium-weight headings, one typeface, pills with a single dark primary action, gray plates in place of outlined boxes, and very little color. Content, routes and the 930px text column are unchanged. The implementation is original site code; the typeface is the only addition.
+
+| Element | Treatment |
+| --- | --- |
+| Type | Geist sets headings, text and controls. It is one 28 KB variable file served from `assets/fonts/` with its license. Tracking follows size, from about −.04em on display text to −.006em on labels, and no pair of letters touches. Two resized Arial faces hold the layout while the font loads. |
+| Color | One ink, one gray and one link blue. The timeline is the only other interface color. |
+| Sky | Every page opens under the Big Sur photograph, which dissolves into plain paper through an eased gradient before the reading starts. On the light theme the darker hours are exposed like a high-key print; on the dark theme the paper is black. |
+| Text on the sky | Secondary text uses `--on-sky` and `--on-sky-large`, which keep 4.5:1 (3:1 from 24px up) against the photograph at every hour. |
+| Plates | The timeline, writing cards, engineering notes, related projects and footer sit on `--plate`. A picture inside a plate uses a smaller, concentric corner. |
+| Width | Text keeps to 930px. On wide screens the research vision, the timeline and the writing cards reach up to 96px past it (`--bleed`). |
+| Research vision | The question and its example read as one paragraph in two tones. The lighter tone already meets 3:1 for large text, so nothing waits to be revealed. Without view timelines, or with reduced motion, both stay as they are. |
+| Page load | Safari styles a page once before its stylesheets apply, so links, buttons and timeline bars used to fade in from the browser's defaults. The inline head script marks the page `data-loading`, which holds transitions until two frames after the document is ready. |
+| Controls | Buttons, filters and tags are pills. One dark button leads a group; the others are light. The pinned navigator, Projects toolbar and mobile menu are the only glass. |
+
+### Validation
+
+- `scripts/check_browser.cjs` 54/54. It gained a check of the text over the sky (`AUDIT_CHECKS=contrast`): with the glyphs hidden, it reads the pixels behind every line near the top of eight page types, at eight times of day, in both themes and at 1440px and 390px. The lowest readings are 4.52:1 for small text and 3.16:1 for large text and breadcrumb separators.
+- `scripts/check_portfolio_flows.cjs` 9/9. Unit suites: wallpaper 13/13, light 8/8, glass 13/13 (its last test now measures the text colors on paper and on plates), carousel 11/11. `scripts/check_site.py`: 16 HTML pages, 14 required routes, 1830 local links and fragments, 16 search indexes. The three layout overrides are acknowledged.
+- Letter spacing: for all text from 20px up at 1440px, the smallest gap between two neighbouring letters is .008em.
+- Safari's engine: fifteen views of the homepage, Projects, About, Research, CV, a post and a case study, rendered with the system WebKit in both themes, with no script errors or horizontal overflow. Backdrop blur does not appear in those captures, so it was judged in Chromium. Firefox was not tested.
+- Load, as the median of five local runs on an emulated 10 Mbit/s link with 60ms latency: largest contentful paint 372ms on a 2x desktop (636ms before) and 276ms on a 3x phone (272ms before), without layout shift. Transfer grew from 649 to 709 KB and from 454 to 480 KB: the font, and on the desktop a larger portrait.
+- Captures at 1440px, 820px and 390px in both themes, every dialog and panel, print from the dark theme, and a build dated May 2027 for the timeline.
+
+## Handover — December 24, 2026
+
+The owner found the generated picture under the research vision less refined than the rest of the page and asked for something visitors can use. The scene now acts out the text above it: take a cup from a robot's hand. Original code draws it live with WebGL2, without a library. [`scripts/handover/README.md`](../scripts/handover/README.md) explains how the hands, the grasps and the rule for letting go were made.
+
+A second round on the same day made it more realistic. The owner had noticed that the water could not leave the cup: its surface was a flat disc that tilted by 11° at most and never reached the rim.
+
+A third round took the glow out. The person's hand had been a cloud of blue points, with rings of light under every fingertip, which looked more like a toy than like a real scene. The hand is now a plain unglazed cast in the same studio light as the cup and the robot, and it fades into the dark towards the elbow. Nothing in the picture gives off light any more.
+
+| Situation | Response |
+| --- | --- |
+| Lift the cup | The load on the robot's fingertips falls, and its grip with it. Once almost none of the weight is left, the hand opens. |
+| Pull it sideways | The load rises, so the grip tightens. The robot never lets go. |
+| Hand it back | The fingers close and take over as the weight returns. Until then the cup stays wherever it was left. |
+| Drag | The pointer pulls the cup by its rim through a spring, so it gives a little before it comes free. Every drag starts from where things are. A tap or a quick flick is over before the hand can follow, so it is carried out as it was meant. |
+| Buttons | They take the cup, hand it back and tug at it, for keyboards and screen readers too. The words are announced from the visitor's first action on. |
+| Water | The surface is made of the 16 standing waves that fit a round cup, driven by how the cup moves. Where a crest rises above the rim, water runs over in threads and drops. That much less is left, so the level sinks and both hands feel a lighter cup. Carried at a person's pace the cup stays full. A few quick shakes spill about a quarter of it. |
+| Refill | Once the robot has the cup to itself again, a thread of water fills it up and the grip tightens with the load. The person's hand makes room first, so the thread passes it. |
+| Drops on the robot | Water that hits the robot's hand sits on it as beads. Heavy ones run down and drip from the lowest point; the others are dry within 15 s. |
+| Pointer nearby | The person's hand comes closer and the view leans a few degrees. A drag beside the cup looks around; on a touch screen a vertical swipe there scrolls the page. |
+| Opening | Once, when most of the scene is in view, the person takes the cup and hands it back. Any action stops that. |
+| Wrist | The person's elbow follows the cup later and less far than the hand does, so the wrist bends. |
+| Color | The picture itself is neutral. Blue and orange mark only the words: what the robot sees and what it feels, and in the chart who carries the cup. |
+| At rest | The scene draws about 30 frames a second while nobody touches it, and none out of view or in a hidden tab. After 25 s without any action its time slows to a stop, until a pointer or a finger comes back. |
+| Reduced motion | No opening, drift or lean, and the water stays level and in the cup. Only the visitor's own actions move anything. |
+| Slow devices | Sharpness drops in steps when frames take too long. If they still take over 70 ms, the picture and its two sentences come back. |
+| Without the scene | The picture and the two sentences stand alone, without buttons. With Save-Data on, the first press of a button loads the scene. |
+
+### Validation
+
+- `scripts/check_handover.mjs` 14/14: the packed hands, a lift and a pull compared with the same two runs in MuJoCo, the buttons, drags, taps and flicks, 260 random gestures, and the way of the person's hand to the rim, clear of the cup and the robot. Five tests cover the water. The opening and the buttons spill nothing at 30, 60 and 120 frames a second. Swayed slowly the cup stays full, shaken it spills, and its weight and level follow. The refill keeps clear of the person's hand. With reduced motion the surface stays level. Beads on the robot run down, let go and dry. CI runs all of it before deploying.
+- `scripts/check_browser.cjs` 55/55. The new check (`AUDIT_CHECKS=handover`) plays with the scene where the browser has a graphics card and looks at the picture where it has none. It also shakes the cup with the mouse until it spills, hands it back and waits until it is full. It was run both ways. `scripts/check_portfolio_flows.cjs` 9/9. `scripts/check_site.py`: 16 HTML pages, 14 required routes, 1847 local links and fragments, 16 search indexes. The three layout overrides are acknowledged.
+- Water, in the same model as the page: 8 cm in half a second spills nothing, in a quarter of a second about 3 ml, and shaking by ±4 cm three times a second for 2.5 s about 120 of the 424 ml.
+- Frame pace in Chromium on the development Mac: 60 frames a second, with a 99th percentile of 16.8 ms, at 2244 × 1262 pixels on a 2x desktop and at phone size, at rest and while the cup is shaken and spills.
+- Frame cost there, on the graphics card and the processor together: 2.8 ms at rest and 3.2 ms with 690 drops in the air on the desktop, 1.2 and 1.4 ms at phone size. The processor's share is at most .16 ms. Before the second round it was about 7 and 5 ms: dots of the hand that are out of sight were drawn at the edge of the picture, on top of each other.
+- Load: the scene's scripts (46 KB compressed) and hands (254 KB; 267 KB since open edges are held in place while the model is reduced) start after the page's own load event. On a processor slowed six times the scene is live after .9 to 1.5 s, and none of its tasks reaches 60 ms. Measured as in the section above, the largest contentful paint is 504 ms on a 2x desktop and 304 ms on a 3x phone, against 592 and 296 ms for the site before both revisions, without layout shift. Without the scene the page transfers 742 KB on the desktop and 459 KB on the phone, with uncompressed text (709 and 480 KB with the generated picture).
+- Slow devices, imitated by delaying frames: at a steady 10, 3 and half a frame a second the picture returned after 7, 4 and 21 seconds. A display held at 30 frames a second keeps the full sharpness, and one pause of four seconds changes nothing.
+- Fallbacks: no JavaScript, no WebGL2, no graphics card, Save-Data, print, and a window that has no size for a moment.
+- Safari's engine: the scene runs at 60 frames a second at desktop and phone size, the buttons work, and the water spills and fills up again. Firefox and real phones were not tested.
+- Captures from 320px to 1920px in both themes and on a phone held sideways: held, taken, spilling and filling up.
+- After the third round: the same checks, with and without a graphics card. A frame costs 2.8 ms on the desktop and 1.1 ms at phone size, as before. The scene's scripts are 42 KB instead of 46, and its still pictures weigh 57, 20 and 23 KB instead of 162, 45 and 54.
+
+## Robot arm — December 24, 2026
+
+The Research page opens with the photograph of the prosthetic hand and three more projects. Its live part is a Franka arm doing fine manipulation. It replaces a draft from the same day, a dark stage with glowing hands that showed dexterous hands only and looked more like a toy than like research. The arm stands on the page's own gray plate in both themes, like a product in a studio: no glow, no lines for decoration, one accent color.
+
+What it does is real in the sense that matters here. A small policy was trained with PPO in a simulator written for this page, and that policy moves the arm in the browser. [`scripts/insertion/README.md`](../scripts/insertion/README.md) describes the task, the training and its results.
+
+| Situation | Response |
+| --- | --- |
+| By itself | A planner carries the peg above a hole, as far as a camera can tell where that is. The policy takes over 9 mm above it, touches down, slides and lets the peg drop in. Then the next hole follows. |
+| Choose a gap | With the buttons, or by clicking a hole. The arm stays with that hole from then on. |
+| Drag the block | It follows the pointer and resists at the edges of the table. If the arm loses the hole it looks again; a peg that is already in is carried along. |
+| Pull on the arm | A line shows the pull. The arm gives way like the spring it is controlled as, and comes back. |
+| Two buttons | They move the block and push the arm, for everyone who does not drag. |
+| Close-up | A cut through the hole that turns with the camera's error, so the wrong place and the right one both lie in it. A dot and a line show where the peg is pressed and how hard. Three numbers are read ten times a second. |
+| Learning curve | Its marker chooses how much practice the arm has had, and the arm runs that policy at once. It starts at 33 hours, where touch already works every time and the camera alone in one of four attempts. |
+| Pause | One button stops the simulation. |
+| At rest | After 45 s without any action the arm stays where the peg is in a hole, and nothing is drawn. The same out of view and in a hidden tab. |
+| Reduced motion, Save-Data | Pictures. Any of the buttons starts the scene. |
+| Slow devices | Less sharpness first, then the pictures. |
+| Without the scene | The pictures, the curve and its table. Without JavaScript too. |
+
+Papers under review are a short list in the size of any other entry, below the interests and on About.
+
+### Validation
+
+- `scripts/check_insertion.mjs` 6/6: the packed arm and policies, the browser's simulator against the C one it learned in (ten nanometres apart at most over 480 steps), the joints of the arm over the whole table, and twelve simulated minutes of the flow visitors see. The trained policies do there what the curve says: 129 of 129 attempts with touch and 123 of 123 without. The untrained one never gets the peg in. While the block is moved and the arm pushed at random for five minutes, 29 of 31 attempts still succeed. CI runs it before deploying.
+- `scripts/check_browser.cjs` with the new check (`AUDIT_CHECKS=insertion`): choosing gaps, dragging the block, pulling the arm, a click on a hole, the marker by pointer, finger and keyboard, switching touch off, both buttons, pausing, reduced motion, Save-Data and no graphics card. It was run with a graphics card and without. It also checks from 320px to 1340px that no words reach the edge of a plate. `scripts/check_portfolio_flows.cjs` 9/9. `scripts/check_site.py`: 16 HTML pages, 14 required routes, 1751 local links and fragments, 16 search indexes. The three layout overrides are acknowledged.
+- Frame cost on the development Mac, on the graphics card and the processor together: 1.2 ms for both pictures at 2x on a 1440px desktop, .3 to .6 ms at phone size. The processor's share is at most .2 ms. Frame pace: 60 frames a second, 99% of them within 16.8 ms, with the main thread busy 5 to 9% of the time. Scrolled past, the scene stands still.
+- Transfer on a first visit: 715 KB on the desktop, against 833 KB with the draft before. The arm is 168 KB of it, the policies 45 KB and the scripts 36 KB. A phone transfers 355 KB, against 672 KB, and another 280 KB once it is scrolled to the arm.
+- Load, as the median of five local runs on an emulated 10 Mbit/s link: largest contentful paint 520 ms on a 2x desktop and 448 ms on a 3x phone with its processor slowed four times, without layout shift. The largest paint is the photograph of the prosthetic hand, which now loads first. While the arm starts, no task on that slowed phone reaches 50 ms.
+- Unusual situations, one by one: a graphics card that goes away while the scene runs, a steady eight and thirty frames a second, 47 seconds without a visitor, a change of theme, forced colors, text at 140% and 200%, and a phone held sideways.
+- Safari's engine: 61 frames a second at desktop and phone size, without errors. Firefox and real phones were not tested.
+- Captures from 320px to 1440px in both themes.

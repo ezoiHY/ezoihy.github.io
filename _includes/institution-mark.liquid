@@ -1,0 +1,13 @@
+{%- comment -%}
+  The mark of an institution, from institution_marks in _data/profile.yml. The name always stands
+  beside it, so it has no text of its own. An institution without a mark gets nothing.
+  name: the institution_short of the entry. tile: set it on a small plate. scale and class: for other places.
+{%- endcomment -%}
+{%- assign mark = site.data.profile.institution_marks[include.name] -%}
+{%- if mark -%}
+  {%- assign scale = include.scale | default: 1 -%}
+  {%- assign size = mark.size | times: scale | round -%}
+  {%- if include.tile -%}<span class="institution-tile">{%- endif -%}
+  <img{% if include.class %} class="{{ include.class }}"{% endif %} src="{{ mark.src | relative_url }}" width="{{ size }}" height="{{ size }}" alt="" loading="lazy" decoding="async">
+  {%- if include.tile -%}</span>{%- endif -%}
+{%- endif -%}

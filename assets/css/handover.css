@@ -1,0 +1,70 @@
+/* Research vision on the homepage: take a cup from a robot's hand.
+   The stage stays dark in both themes, because the light in the picture is part of it.
+   assets/js/handover.js adds .is-live once the scene runs and .is-still when it cannot. */
+.handover {
+  --stage:#08090b; --stage-ink:#f5f5f7; --stage-muted:#a6a6ad; --sight:#69b1ff; --touch:#ffb066;
+  position:relative; isolation:isolate; overflow:hidden; border-radius:clamp(20px,2.4vw,32px);
+  background:var(--stage); color:var(--stage-ink); text-align:left;
+}
+.handover-view { position:relative; aspect-ratio:var(--media-ratio); -webkit-user-select:none; user-select:none; }
+.handover-view > canvas,.handover-poster { position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:cover; }
+.handover-view > canvas { opacity:0; touch-action:pan-y; }
+.handover-grab { position:absolute; top:0; left:0; cursor:grab; touch-action:none; -webkit-touch-callout:none; }
+.is-grabbing :is(.handover-grab,canvas) { cursor:grabbing; }
+
+/* A callout: a dot on the thing itself, a thin line, then the words. The script moves it and sets --reach. */
+.handover-note { --tone:var(--sight); position:absolute; top:0; left:0; width:max-content; pointer-events:none; }
+.handover-note[data-note="touch"] { --tone:var(--touch); }
+.handover-note::before { content:""; position:absolute; top:-3px; left:-3px; width:6px; height:6px; border-radius:50%; background:var(--tone); }
+.handover-note::after { content:""; position:absolute; top:-.5px; left:8px; width:calc(var(--reach) - 18px); height:1px; background:linear-gradient(90deg,var(--tone),color-mix(in srgb,var(--tone) 30%,transparent)); }
+.handover-note p { position:relative; top:-.72em; left:var(--reach); margin:0; font:400 .875rem/1.4 var(--system); letter-spacing:-.008em; font-variant-numeric:tabular-nums; }
+.handover-note b { display:block; color:var(--tone); font-weight:500; }
+
+.handover-panel { position:absolute; bottom:clamp(20px,2.7vw,32px); left:clamp(20px,2.9vw,34px); width:min(338px,35%); pointer-events:none; }
+.handover-panel p { margin:0; }
+.handover-line { font:500 clamp(1.125rem,1.95vw,1.4375rem)/1.24 var(--display); letter-spacing:-.026em; text-wrap:balance; }
+.handover-panel .handover-why { min-height:1.45em; margin-top:5px; color:var(--stage-muted); font:400 .9375rem/1.45 var(--system); letter-spacing:-.01em; }
+.handover-trace { display:block; width:100%; height:98px; margin-top:20px; font-family:var(--system); }
+.handover-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:18px; }
+.handover-actions button {
+  min-height:44px; padding:0 20px; border-radius:22px; background:#2b2c31; color:var(--stage-ink);
+  font:500 .9375rem/1.2 var(--system); letter-spacing:-.012em; white-space:nowrap; pointer-events:auto;
+}
+.handover-actions button:first-child { min-width:8.9em; background:var(--stage-ink); color:#1d1d1f; }
+.handover-actions button:focus-visible { outline-color:var(--sight); }
+@media (hover:hover) and (pointer:fine) {
+  .handover-actions button:hover { background:#3a3b41; }
+  .handover-actions button:first-child:hover { background:#fff; }
+}
+
+/* Controls keep their place while the scene loads, so nothing jumps when it arrives. */
+.handover:not(.is-live) :is(.handover-grab,.handover-note,.handover-trace) { visibility:hidden; }
+.handover:not(.is-live,.is-waiting) .handover-actions { visibility:hidden; }
+.is-still :is(.handover-trace,.handover-actions) { display:none; }
+.is-live .handover-view > canvas { opacity:1; }
+@media (prefers-reduced-motion:no-preference) { .is-live .handover-view > canvas { transition:opacity .6s ease; } }
+
+/* On a tablet the words, the chart and the buttons move below the picture. */
+@media (max-width:940px) {
+  .handover-note { display:none; }
+  .handover-view::after { content:""; position:absolute; inset:auto 0 0; height:16%; background:linear-gradient(transparent,var(--stage)); pointer-events:none; }
+  .handover-panel { position:static; display:grid; grid-template-columns:1fr 1fr; gap:0 28px; width:auto; padding:4px 26px 26px; }
+  .handover-trace { grid-row:1 / 3; grid-column:2; margin-top:0; }
+  .handover-actions { align-self:end; }
+}
+@media (max-width:560px) {
+  .handover-view { aspect-ratio:1 / 1.04; }
+  .handover-panel { display:block; padding:4px 20px 20px; }
+  .handover-trace { margin-top:16px; }
+  .handover-actions { margin-top:16px; }
+  .handover-actions button { flex:1 1 auto; padding:0 14px; }
+}
+@media (max-width:350px) { .handover-line { font-size:1rem; } .handover-panel .handover-why { min-height:2.9em; } }
+
+@media print {
+  .handover { background:none; color:inherit; border-radius:0; }
+  .handover-view { print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+  .handover-view > :not(picture),.handover-trace,.handover-actions { display:none !important; }
+  .handover-panel { position:static; display:block; width:auto; padding:8px 0 0; }
+  .handover-panel .handover-why { color:inherit; }
+}

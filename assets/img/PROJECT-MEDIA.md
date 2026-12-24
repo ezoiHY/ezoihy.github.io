@@ -55,13 +55,21 @@
 - Preparation: crop the original 3898 × 4041 montage at x=0, y=796, width=1949, height=795; resize to 1200 × 489 and encode as WebP at quality 90. The two corresponding views stay together. No image generation, retouching, or synthesized motion is used.
 - The full original montage remains available at the source link. Its rights remain with the original rights holders, separate from the repository's code license.
 
-### Homepage illustration
+### Homepage handover
 
-The homepage uses `hand-retargeting-concept.webp` (1672 × 941) and `optimized/hand-retargeting-concept-800.webp` (800 × 450). The [generation prompt](project-cover-prompts.md#hand-retargeting) describes a point cloud and a robotic hand. The built-in image generator produced this artwork from text on December 19, 2026. The illustration accompanies the homepage research vision. Its alternative text identifies it as conceptual. Projects, Quick look, Research and the detail page retain the SAPIEN screenshot described above.
+`handover/wide.webp` (2240 × 1260), `handover/wide-1120.webp` (1120 × 630) and `handover/phone.webp` (700 × 728) show the first frame of the live scene under the research vision. Visitors see them until the scene has loaded, and instead of it where it cannot run. `scripts/handover/render_posters.cjs` took them from the running page on December 24, 2026; no image generation is involved. The scene is a conceptual illustration, not a recording of a robot. [The models' notes](../models/handover/README.md) give the source and license of the robot hand.
+
+### Robot arm
+
+The eight files in `insertion/` are still pictures of the robot arm and of the hole on the Research page, one of each for either theme and for wide screens and phones. They are transparent, like the scene, so the plate behind them stays the page's own. They serve the same purpose as those of the handover. `scripts/insertion/render_posters.cjs` took them from the running page on December 24, 2026; no image generation is involved. The scene is a simulation, not a recording of a robot. [The models' notes](../models/insertion/README.md) give the source and license of the arm.
+
+### Retired illustration
+
+An AI-generated illustration stood under the research vision before: `hand-retargeting-concept.webp` (1672 × 941) and `optimized/hand-retargeting-concept-800.webp` (800 × 450), made from text with the built-in image generator on December 19, 2026 ([prompt](project-cover-prompts.md#hand-retargeting)). Both files remain stored and no page uses them. Projects, Quick look, Research and the detail page retain the SAPIEN screenshot described above.
 
 ## Other project media
 
-The quadruped video and poster sources are recorded in [`../video/README.md`](../video/README.md). The monocular screenshot and quadruped footage retain their source framing and fit inside the shared 16:9 thumbnail frame without cropping or AI processing. The earlier `hand.svg` and `fish.svg` remain stored as conceptual illustrations; hand and fish thumbnails use the AI-assisted covers above, while detail pages use the unchanged source photographs.
+The quadruped video and poster sources are recorded in [`../video/README.md`](../video/README.md). The monocular screenshot and quadruped footage are shown without AI processing and fit inside the shared 16:9 thumbnail frame without cropping. The Research page shows the two halves of the screenshot next to each other, enlarged by the browser from the complete file. The earlier `hand.svg` and `fish.svg` remain stored as conceptual illustrations; hand and fish thumbnails use the AI-assisted covers above, while detail pages use the unchanged source photographs.
 
 
 ## Expanded software galleries

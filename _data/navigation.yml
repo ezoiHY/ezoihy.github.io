@@ -9,13 +9,10 @@
   url: /projects/
   icon: grid
 - title: About
+  aliases: About biography CV curriculum vitae resume résumé
   url: /about/
   icon: person
 - title: Blog
   aliases: Blog writing journal posts
   url: /posts/
   icon: pen
-- title: CV
-  aliases: CV curriculum vitae resume résumé
-  url: /cv/
-  icon: cv

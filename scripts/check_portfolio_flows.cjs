@@ -121,98 +121,53 @@ async function compareProjects(page) {
   assert.equal(await board.evaluate(el => el.open), false);
 }
 
-async function researchTopics(page) {
-  const slug = 'dexterous-manipulation';
-  const linked = 'human-sensing';
-  await page.goto(origin + '/publications/#interest-' + slug, { waitUntil: 'domcontentloaded' });
-  const selected = topic => page.locator('[data-map-select="' + topic + '"][aria-expanded="true"]');
-  await selected(slug).waitFor();
-  const list = page.locator('[data-research-map]');
-  const buttons = list.locator('[data-map-select]');
-  const count = await buttons.count();
-  assert.equal(await list.locator('.topic-figure').count(), count);
-  assert.equal(await list.locator('.topic-figure:visible').count(), 1);
-  assert.ok(await list.locator('.is-expanded .topic-figure img[alt]').isVisible());
-  assert.ok(await page.locator('#context-' + slug).isVisible());
-  assert.ok((await page.locator('#context-' + slug + ' p').textContent()).trim());
-  const next = page.locator('[data-map-select="' + linked + '"]');
-  await next.press('Space');
-  await selected(linked).waitFor();
-  assert.equal(new URL(page.url()).hash, '#interest-' + linked);
-  assert.equal(await page.locator('.research-map-context:visible').count(), 1);
-  assert.ok(await page.locator('#context-' + linked + ' a[href="/projects/monocular-hand-control/"]').isVisible());
-  await page.goBack();
-  await selected(slug).waitFor();
-  await page.goForward();
-  await selected(linked).waitFor();
-  const related = 'multimodal-sensing';
-  await list.locator('.is-expanded .topic-relations a[href="#interest-' + related + '"]').press('Enter');
-  await selected(related).waitFor();
-  assert.ok(await selected(related).evaluate(button => button === document.activeElement));
-  assert.ok(await list.locator('.is-expanded .topic-visual svg').isVisible());
-  assert.match(await list.locator('.is-expanded figcaption').innerText(), /concept illustration/i);
-  assert.equal(new URL(page.url()).hash, '#interest-' + related);
-  // Capture the request without writing to the desktop clipboard.
-  const copy = await list.locator('.is-expanded .topic-permalink').evaluate(link => {
-    let address;
-    document.addEventListener('site:copy', event => {
-      event.stopImmediatePropagation();
-      address = event.detail.text;
-    }, { capture: true, once: true });
-    link.click();
-    return address;
-  });
-  assert.equal(copy, page.url());
-  await page.locator('[data-map-hub]').press('Enter');
-  assert.equal(await page.locator('.research-map-context:visible').count(), 0);
-  assert.equal(new URL(page.url()).hash, '#research-interests');
-  assert.equal(await list.locator('.topic-summary:visible').count(), count);
-  if (page.viewportSize().width > 760) {
-    await buttons.last().focus();
-    await list.locator('.research-map-node:last-child.is-previewed').waitFor();
-    assert.equal(new URL(page.url()).hash, '#research-interests');
-  } else {
-    assert.equal(await list.locator('.topic-figure:visible').count(), count);
-  }
-  // The question and its title form a single target, including on wide screens.
-  const question = list.locator('[data-map-node="' + related + '"] .topic-summary');
-  await question.scrollIntoViewIfNeeded();
-  const box = await question.boundingBox();
-  await page.mouse.click(box.x + 24, box.y + box.height / 2);
-  await selected(related).waitFor();
-  assert.equal(new URL(page.url()).hash, '#interest-' + related);
-  await list.getByRole('button', { name: 'Multimodal sensing', exact: true }).press('Enter');
-  await question.waitFor();
-  await page.emulateMedia({ media: 'print' });
-  assert.equal(await list.locator('.research-map-context:visible').count(), count);
-  await page.emulateMedia({ media: 'screen' });
+async function researchPage(page) {
+  // A shared address of an interest brings it into view.
+  await page.goto(origin + '/publications/#interest-human-sensing', { waitUntil: 'load' });
+  const interests = page.locator('.interests article'), linked = page.locator('#interest-human-sensing');
+  await page.waitForFunction(() => { const { top, bottom } = document.querySelector('#interest-human-sensing').getBoundingClientRect(); return top >= 0 && bottom <= innerHeight; });
+  assert.ok(await linked.locator('a[href="/projects/monocular-hand-control/"]').isVisible());
+  for (const interest of await interests.all()) assert.ok((await interest.locator('p').first().innerText()).trim());
 
-  // A late topic used to open with the top of its illustration above the viewport.
-  const last = await buttons.last().getAttribute('data-map-select');
-  await page.goto(origin + '/publications/#interest-' + last, { waitUntil: 'domcontentloaded' });
-  await selected(last).waitFor();
-  await page.waitForFunction(() => {
-    const top = document.querySelector('.is-expanded .topic-visual').getBoundingClientRect().top;
-    return top >= 0 && top < innerHeight / 2;
-  });
+  // The sections of the page have addresses of their own.
+  await page.goto(origin + '/publications/');
+  for (const link of await page.locator('.research-jumps a').all()) {
+    const { hash } = new URL(await link.evaluate(a => a.href));
+    await link.click();
+    await page.waitForFunction(hash => { const { top } = document.querySelector(hash).getBoundingClientRect(); return top >= 0 && top < innerHeight; }, hash);
+  }
+  // Real work leads, papers under review stay a quiet list further down.
+  const order = await page.locator('#research-projects, #fine-manipulation, #research-interests, #publications, #lab-demos').evaluateAll(marks => marks.map(mark => mark.id));
+  assert.deepEqual(order, ['research-projects', 'fine-manipulation', 'research-interests', 'publications', 'lab-demos']);
+  assert.equal(await page.locator('.work h3 a').count(), 4);
+  assert.ok(await page.locator('#wrist-sensing, #block-stacking').count() === 2, 'Links to the lab videos keep working');
+
+  // On paper the words, the curve and every question are there, and nothing to press.
+  await page.emulateMedia({ media: 'print' });
+  assert.equal(await interests.locator('p:first-of-type:visible').count(), await interests.count());
+  assert.ok(await page.locator('.insertion-plot svg').isVisible());
+  assert.equal(await page.locator('.insertion :is(button,.insertion-view,.insertion-cut):visible').count(), 0);
+  await page.emulateMedia({ media: 'screen' });
 }
 
-async function curriculumVitae(page) {
-  await page.goto(origin + '/cv/');
-  const targets = await page.locator('.cv-outline a').evaluateAll(links => links.map(a => a.hash));
-  assert.ok(targets.includes('#experience') && targets.includes('#projects'));
-  for (const target of targets) assert.equal(await page.locator(target).count(), 1);
-  await page.locator('.cv-outline a[href="#projects"]').press('Enter');
+// The CV and the About page are one page. The old address leads to the same section.
+async function aboutAndCv(page) {
+  await page.goto(origin + '/cv/#experience');
+  await page.waitForURL(origin + '/about/#experience');
+  const jumps = await page.locator('.folio-jumps a').evaluateAll(links => links.map(a => a.hash));
+  for (const target of ['#background', '#education', '#publications', '#experience', '#projects', '#awards']) assert.ok(jumps.includes(target), target);
+  for (const target of jumps) assert.equal(await page.locator(target).count(), 1, target);
+  await page.locator('.folio-jumps a[href="#projects"]').press('Enter');
   assert.equal(new URL(page.url()).hash, '#projects');
-  const download = page.locator('.cv-downloads a[download]');
-  const pdf = await page.request.get(await download.evaluate(a => a.href));
+  // The same papers are listed here and on the Research page.
+  const papers = () => page.locator('.submissions li').evaluateAll(rows => rows.map(row => row.textContent.replace(/\s+/g, ' ').trim())), here = await papers();
+  assert.ok(here.length && here.every(row => /under review/i.test(row)));
+  const pdf = await page.request.get(await page.locator('.dossier-actions a[download]').evaluate(a => a.href));
   assert.equal(pdf.status(), 200);
   assert.equal((await pdf.body()).subarray(0, 5).toString(), '%PDF-');
-  await page.locator('.print-cv').press('Enter');
-  assert.equal(await page.evaluate(() => window.__portfolioPrintRequested), true);
-  await page.emulateMedia({ media: 'print' });
-  assert.equal(await page.locator('.cv-sidebar').isVisible(), false);
-  assert.ok(await page.locator('.cv-content h1').isVisible());
+  await page.goto(origin + '/publications/');
+  assert.deepEqual(await papers(), here);
+  assert.equal(await page.locator('.desktop-nav a[href="/cv/"], .mobile-nav a[href="/cv/"]').count(), 0);
 }
 
 async function noScript(page) {
@@ -227,13 +182,18 @@ async function noScript(page) {
   await page.goto(origin + '/papers/');
   await page.locator('.papers-forward a').click();
   await page.waitForURL(origin + '/publications/#publications');
-  const contexts = page.locator('.research-map-context');
-  assert.ok(await contexts.count() > 0);
-  assert.equal(await page.locator('.research-map-context:visible').count(), await contexts.count());
+  // Without scripts the arm is a picture, and the curve and its numbers are part of the page.
+  const still = page.locator('.insertion-view .insertion-still[data-still="light"] img');
+  await still.scrollIntoViewIfNeeded();
+  assert.ok(await still.isVisible());
+  assert.ok(await page.locator('.insertion-plot svg').isVisible());
+  assert.ok(await page.locator('.insertion table tbody tr').count() > 12);
+  assert.equal(await page.locator('.insertion :is(button,.insertion-controls label,.insertion-marker):visible').count(), 0);
   await page.goto(origin + '/cv/');
-  assert.equal(await page.locator('.print-cv').isVisible(), false);
-  await page.locator('.cv-outline a[href="#experience"]').press('Enter');
-  assert.equal(new URL(page.url()).hash, '#experience');
+  assert.ok(await page.locator('.papers-forward a[download]').isVisible());
+  await page.locator('.papers-forward a[href="/about/"]').press('Enter');
+  await page.waitForURL(origin + '/about/');
+  assert.ok(await page.locator('.submissions li').first().isVisible());
 }
 
 (async () => {
@@ -254,7 +214,7 @@ async function noScript(page) {
         Object.defineProperty(navigator, 'clipboard', {value: {writeText: () => Promise.reject(new Error('Clipboard unavailable'))}});
         window.print = () => { window.__portfolioPrintRequested = true; };
       });
-      const checks = settings.javaScriptEnabled === false ? [noScript] : [projectIndex, compareProjects, researchTopics, curriculumVitae];
+      const checks = settings.javaScriptEnabled === false ? [noScript] : [projectIndex, compareProjects, researchPage, aboutAndCv];
       for (const check of checks) {
         await check(page);
         assert.deepEqual(errors, [], check.name + ': uncaught page error');

@@ -21,7 +21,8 @@
   <div class="project-copy">
     <p class="project-meta"><span>{{ project.category }}</span><span{% if project.year contains 'present' %} class="project-status"{% endif %}>{{ card_year }}</span></p>
     <h3 class="project-card-title"><a href="{{ project.url | relative_url }}" data-project-link>{{ project.listing_title | default: project.title | escape }}</a></h3>
-    <p>{{ project.listing_summary | default: project.description | escape }}</p>
+    {%- comment -%}Keep a mass and its unit on one line.{%- endcomment -%}
+    <p>{{ project.listing_summary | default: project.description | escape | replace: ' g ', '&nbsp;g ' }}</p>
     {% if project.tags.size > 0 %}<ul class="tag-list" aria-label="Topics">{% for tag in project.tags limit: 3 %}<li><a href="{{ '/projects/' | relative_url }}?q={{ tag | url_encode }}" data-project-tag>{{ tag | escape }}</a></li>{% endfor %}</ul>{% endif %}
     <div class="project-card-links"><a class="project-case-link" href="{{ project.url | relative_url }}" data-project-link>Case study {% include icon.liquid name='arrow' %}</a>{% if project.code_url %}<a href="{{ project.code_url | escape }}" target="_blank" rel="noopener noreferrer">{% include icon.liquid name='github' %}Code</a>{% endif %}{% if project.video_source %}<a href="{{ project.video_source | escape }}" target="_blank" rel="noopener noreferrer">{% include icon.liquid name='play' %}Full demo</a>{% endif %}</div>
   </div>

@@ -17,7 +17,7 @@ See `UPSTREAM.md` and `docs/AL-FOLIO-ARCHITECTURE.md` before upgrading gems.
 
 - Preserve the user's real identity, projects, dates and achievements. Never invent publications or life details to fill space.
 - Keep all public-facing content and UI text in English. Use a 930px document layout, conventional headings and restrained styling.
-- Personal data: `_data/profile.yml`; CV: `_data/cv.yml`; projects/posts: Markdown; publications: BibTeX.
+- Personal data, the web CV on `/about/` and papers under review: `_data/profile.yml`; projects/posts: Markdown; publications: BibTeX.
 - Diagrams are conceptual illustrations, not physical project photos or validated engineering drawings.
 - Honor reduced motion and keep glass surfaces readable. No external font/CDN is needed for the custom UI.
 - Keep `/posts/*`, `/projects/`, `/about/` and `/papers/` links working.

@@ -5,6 +5,7 @@
   first year of study to the latest end date or the build year, whichever is later.
   Year-only dates snap to whole years and draw soft edges; month dates are exact.
   Each honor is one diamond, grouped in the middle of its year.
+  Where there is room a bar also carries its institution's mark, tinted like its label.
   "Now" is the build date. Positions are percentages of each zone (0–100).
 {%- endcomment -%}
 {%- assign profile = site.data.profile -%}
@@ -39,9 +40,9 @@
     {%- assign last_offset = axis_years | minus: 1 -%}
     {%- for offset in (0..last_offset) -%}
       {%- assign tick = offset | times: 12 | times: 100.0 | divided_by: axis_months | round: 2 -%}
-      <span class="trajectory-year" style="--at:{{ tick }}">{{ axis_start | plus: offset }}</span>
+      {%- assign gap = tick | minus: now_x | abs -%}
+      <span class="trajectory-year{% if gap < 2.5 %} is-near-now{% endif %}" style="--at:{{ tick }}">{{ axis_start | plus: offset }}</span>
     {%- endfor -%}
-    <span class="trajectory-now-label">Now</span>
   </div>
   <div class="trajectory-rows">
     <div class="trajectory-row">
@@ -59,12 +60,14 @@
         {%- assign end_m = end_y | minus: axis_start | plus: 1 | times: 12 -%}
         {%- assign label = degree.major | append: ', ' | append: degree.institution_short | default: degree.institution -%}
         {%- if end_m > now_m -%}
-          <span class="trajectory-span is-study is-soft-start" style="--from:{{ from }};--to:{{ now_x }}"><span class="trajectory-label">{{ label | escape }}</span></span>
+          <span class="trajectory-span is-study is-soft-start" style="--from:{{ from }};--to:{{ now_x }}">{% include institution-mark.liquid name=degree.institution_short class='trajectory-logo' scale=0.6 %}<span class="trajectory-label">{{ label | escape }}</span></span>
           {%- assign to = end_m | times: 100.0 | divided_by: axis_months | round: 2 -%}
-          <span class="trajectory-span is-study is-planned is-soft-end is-end-anchored" style="--from:{{ now_x }};--to:{{ to }}"><span class="trajectory-label trajectory-note">Expected {{ end_y }}</span></span>
+          {%- comment -%}As the date nears, the note no longer fits in what is left of the bar and moves below it.{%- endcomment -%}
+          {%- assign remaining = to | minus: now_x -%}
+          <span class="trajectory-span is-study is-planned is-soft-end is-end-anchored{% if remaining < 20.5 %} is-tight{% endif %}" style="--from:{{ now_x }};--to:{{ to }}"><span class="trajectory-label trajectory-note">Expected {{ end_y }}</span></span>
         {%- else -%}
           {%- assign to = end_m | times: 100.0 | divided_by: axis_months | round: 2 -%}
-          <span class="trajectory-span is-study is-soft-start is-soft-end" style="--from:{{ from }};--to:{{ to }}"><span class="trajectory-label">{{ label | escape }}</span></span>
+          <span class="trajectory-span is-study is-soft-start is-soft-end" style="--from:{{ from }};--to:{{ to }}">{% include institution-mark.liquid name=degree.institution_short class='trajectory-logo' scale=0.6 %}<span class="trajectory-label">{{ label | escape }}</span></span>
         {%- endif -%}
       {%- endfor -%}
     </div>
@@ -97,14 +100,16 @@
       {%- endif -%}
       {%- assign from = start_m | times: 100.0 | divided_by: axis_months | round: 2 -%}
       {%- assign to = end_m | times: 100.0 | divided_by: axis_months | round: 2 -%}
-      {%- if from > 62 -%}{%- assign classes = classes | append: ' is-end-anchored' -%}{%- endif -%}
+      {%- if from >= 60 -%}{%- assign classes = classes | append: ' is-end-anchored' -%}{%- endif -%}
+      {%- assign length = to | minus: from -%}
+      {%- if length < 13 -%}{%- assign classes = classes | append: ' is-narrow' -%}{%- endif -%}
       {%- if experience.type == 'industry' -%}
         {%- assign label = experience.institution_short | default: experience.institution -%}
       {%- else -%}
         {%- assign label = experience.group | default: experience.institution_short | replace: 'Laboratory', 'Lab' -%}
       {%- endif -%}
       <div class="trajectory-row">
-        <span class="{{ classes }}" data-trajectory-key="exp-{{ experience.institution_short | default: experience.institution | slugify }}" style="--from:{{ from }};--to:{{ to }}"><span class="trajectory-label">{{ label | escape }}</span></span>
+        <span class="{{ classes }}" data-trajectory-key="exp-{{ experience.institution_short | default: experience.institution | slugify }}" style="--from:{{ from }};--to:{{ to }}">{% include institution-mark.liquid name=experience.institution_short class='trajectory-logo' scale=0.6 %}<span class="trajectory-label">{{ label | escape }}</span></span>
       </div>
     {%- endfor -%}
     <div class="trajectory-row trajectory-honors">
@@ -116,4 +121,5 @@
       {%- endfor -%}
     </div>
   </div>
+  <span class="trajectory-now-label">Now</span>
 </div>

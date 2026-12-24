@@ -6,14 +6,14 @@ An English research CV based on [CleanCV](https://github.com/giladturok/CleanCV)
 
 Open this directory in the Codex LaTeX editor, or upload the source files to Overleaf. Select `main.tex` as the main document. The upstream example recommends LuaLaTeX. No publication records are included.
 
-After compiling and inspecting the PDF, place the approved output at `../assets/pdf/yu-han-cv.pdf`. The site serves that download at `/assets/pdf/yu-han-cv.pdf` and renders its web CV at `/cv/` from `../_data/cv.yml`. Keep both representations aligned with `main.tex` when personal information changes.
+After compiling and inspecting the PDF, place the approved output at `../assets/pdf/yu-han-cv.pdf`. The site serves that download at `/assets/pdf/yu-han-cv.pdf`. Its web CV is part of `/about/`, from `../_data/profile.yml`. Keep both aligned with `main.tex` when personal information changes.
 
 The template is based on upstream `cleancv.sty` (Git blob SHA: cafc788b1176fb017ae28e6ce79e61f09af48617). Two small local changes normalize the package name and add a `nobibliography` option, so this CV can compile without Biber. Its license is retained in `LICENSE-CleanCV`. This CV uses A4, ET Book, CleanCV-style award lists, and dot leaders connecting entries to right-aligned dates. Project links are embedded in their titles.
 
 ## Content sources
 
 - `../_data/profile.yml`: the About biography in `bio`, appointments in `research_experience`, contact details, education, awards, research interests, and the verified 2016-2022 informatics background.
-- `../_data/cv.yml`: structured data for the web CV, synchronized with this approved LaTeX source.
+- `../_data/cv.yml`: the same in the format of al-folio's CV plugin. No page renders it since December 24, 2026.
 - `../_projects/*.md`: project contributions, dates, and results.
 
 - Owner-provided updates on October 27, 2026: education in 2023-2027; HKUST(GZ) research assistantship from 2026; SCUT undergraduate research in the Intelligent Structures Laboratory in 2024-2026; Huawei internship in July-September 2026; human sensing as an additional research interest; and the expanded awards below.

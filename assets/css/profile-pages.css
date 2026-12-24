@@ -1,165 +1,88 @@
-/* Personal documents use the same reading surfaces and controls as the live site. */
-.folio-jumps {
-  display:flex;
-  flex-wrap:wrap;
-  align-items:center;
-  gap:0 22px;
-  padding:3px 0;
-  margin:clamp(20px,3.6vw,36px) 0 0;
-  border-block:1px solid var(--line);
-}
-.folio-jumps a, .dossier-actions a, .dossier-actions button, .folio-action,
-.cv-downloads button, .cv-context a, .cv-outline a {
-  display:inline-flex;
-  align-items:center;
-  gap:6px;
-  min-height:44px;
-  font:inherit;
-  font-size:.875rem;
-  font-weight:500;
-  color:var(--accent);
-}
-.folio-action, .dossier-actions .folio-action {
-  padding:0 18px;
-  border-radius:999px;
-  background:var(--ink);
-  color:var(--surface);
-}
-.folio-jumps a,.cv-outline a,.cv-context a { color:var(--muted); }
-@media (hover:hover) and (pointer:fine) {
-  .folio-jumps a:hover,.cv-outline a:hover,.cv-context a:hover { color:var(--accent); text-decoration:none; }
-  .folio-action:hover { filter:brightness(1.06); text-decoration:none; }
-}
-.folio-action .icon, .dossier-actions .icon { width:15px; height:15px; }
-.dossier-intro {
-  display:grid;
-  grid-template-columns:minmax(0,1fr) var(--portrait-width);
-  gap:clamp(24px,5vw,64px);
-  align-items:center;
-}
+/* About, which is also the CV, and what it shares with Research. */
+.folio-jumps { display:flex; flex-wrap:wrap; align-items:center; gap:0 26px; margin:clamp(26px,4.4vw,52px) 0 0; padding-bottom:10px; border-bottom:1px solid var(--line); }
+.folio-jumps a { display:inline-flex; align-items:center; min-height:44px; color:var(--on-sky); font:500 .9375rem/1.3 var(--system); letter-spacing:-.012em; }
+
+/* ---- About ---- */
+.dossier-intro { display:grid; grid-template-columns:minmax(0,1fr) var(--portrait-width); gap:clamp(28px,5.5vw,64px); align-items:center; }
+/* A capital Y has almost no side bearing, so it needs no optical correction. */
+.dossier-identity h1 { margin-left:0; font-size:clamp(2.625rem,5.4vw,4.125rem); letter-spacing:-.032em; }
+.dossier-role { margin:14px 0 22px; color:var(--on-sky); font:var(--intro-font); letter-spacing:var(--intro-spacing); }
+.dossier-intro .dossier-bio p { font-size:1.125rem; line-height:1.5; letter-spacing:-.014em; text-wrap:pretty; }
 .dossier-portrait { margin:0; }
-.dossier-portrait img {
-  width:100%;
-  height:auto;
-  object-fit:cover;
-  object-position:center 32%;
-  border-radius:var(--portrait-radius);
-  box-shadow:var(--photo-shadow);
-}
-.dossier-portrait figcaption {
-  display:flex;
-  align-items:center;
-  justify-content:flex-start;
-  gap:4px;
-  margin:9px 0 0;
-  color:var(--muted);
-  font:var(--label-font);
-}
-.dossier-portrait .icon { width:13px; height:13px; }
-.dossier-identity h1, .research-heading h1, .papers-forward h1, .cv-document .cv-content .post-title {
-  font:var(--title-font);
-  letter-spacing:var(--title-spacing);
-  color:var(--ink);
-}
-.dossier-role { margin:10px 0 16px; color:var(--muted); font-size:1rem; font-weight:500; }
-.dossier-intro .dossier-bio p { font-size:clamp(1rem,1.6vw,1.125rem); line-height:1.55; text-wrap:pretty; }
-.dossier-actions { display:flex; align-items:center; gap:6px 20px; flex-wrap:wrap; margin-top:14px; }
-.dossier-actions button { padding:0; }
+.dossier-portrait img { width:100%; border-radius:var(--portrait-radius); object-fit:cover; object-position:center 32%; }
+.dossier-portrait figcaption { display:flex; align-items:center; gap:5px; margin-top:12px; color:var(--muted); font:var(--label-font); letter-spacing:var(--label-spacing); }
+.dossier-portrait .icon { width:14px; height:14px; }
+.dossier-actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:26px; }
 .dossier-row {
-  display:grid;
-  grid-template-columns:minmax(162px,24%) minmax(0,1fr);
-  gap:clamp(18px,4vw,42px);
-  padding:clamp(28px,4vw,42px) 0;
-  border-bottom:1px solid var(--line);
-  scroll-margin-top:92px;
+  display:grid; grid-template-columns:minmax(162px,24%) minmax(0,1fr); gap:clamp(18px,4vw,42px);
+  padding:clamp(36px,5vw,60px) 0; border-bottom:1px solid var(--line); scroll-margin-top:24px;
 }
-.dossier-row:last-child { border-bottom:0; }
-.dossier-row h2, .cv-document .card-title {
-  font:550 clamp(1.625rem,3.2vw,2rem)/1.125 var(--display);
-  letter-spacing:var(--section-spacing);
-  text-wrap:balance;
-}
-.dossier-row h3 { font-size:1.125rem; font-weight:540; letter-spacing:-.012em; }
-.dossier .prose p { margin:0 0 12px; }
+.dossier-row:last-child { padding-bottom:0; border-bottom:0; }
+.dossier-row h2 { font:500 clamp(1.625rem,3.1vw,2rem)/1.14 var(--display); letter-spacing:-.036em; text-wrap:balance; }
+.dossier-row h3 { font-size:1.125rem; }
+.dossier-row h3 a { color:var(--ink); }
+.dossier .prose p { margin:0 0 .9em; text-wrap:pretty; }
 .dossier .prose p:last-child { margin-bottom:0; }
-.dossier .prose a, .dossier .entry-meta a, .dossier .experience-role a {
-  text-decoration:underline;
-  text-decoration-color:color-mix(in srgb,currentColor 40%,transparent);
-  text-underline-offset:3px;
-}
-.dossier .folio-date, .dossier .entry-date { font:var(--label-font); font-variant-numeric:tabular-nums; color:var(--muted); }
+.dossier :is(.prose,.entry-meta,.experience-role) a { text-decoration:underline; text-decoration-color:color-mix(in srgb,currentColor 34%,transparent); }
+.dossier :is(.entry-meta,.experience-role) a { color:inherit; }
+.dossier :is(.folio-date,.entry-date) { color:var(--muted); font:var(--label-font); letter-spacing:var(--label-spacing); font-variant-numeric:tabular-nums; }
 .dossier-degree .folio-date { margin-bottom:6px; }
-.dossier .dated-heading { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:4px 18px; }
+.dossier .dated-heading { flex-flow:row wrap; justify-content:space-between; gap:4px 18px; }
 .dossier .date-leader { display:none; }
-.dossier .entry-date { white-space:nowrap; }
-.dossier .experience-entry + .experience-entry { border-top:1px solid var(--line); padding-top:15px; margin-top:15px; }
-.dossier-awards { list-style:none; padding:0; margin:0; }
-.dossier-awards li + li { margin-top:13px; padding-top:13px; border-top:1px solid var(--line); }
-.dossier-award-line { display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
-.dossier-award-line .folio-date { flex-shrink:0; }
-.dossier-awards p, .dossier-degree p { margin-top:3px; font-size:14px; }
-.dossier-email { font-size:clamp(20px,3vw,26px); font-weight:500; letter-spacing:-.025em; overflow-wrap:anywhere; }
-.papers-forward p { margin:14px 0 18px; max-width:56ch; }
-.cv-document {
-  display:grid;
-  grid-template-columns:minmax(0,1fr) 184px;
-  align-items:start;
-  gap:clamp(20px,3.5vw,40px);
+.dossier :is(.experience-entry,.dossier-degree):has(.institution-tile) { display:grid; grid-template-columns:auto minmax(0,1fr); column-gap:20px; }
+.dossier :is(.experience-entry,.dossier-degree) > * { grid-column:2; }
+.dossier .institution-tile { grid-area:1/1/span 5; }
+.dossier :is(.experience-entry,.dossier-list li) { margin:0; padding:20px 0; }
+.dossier :is(.experience-entry,.dossier-list li):first-child { padding-top:0; }
+.dossier :is(.experience-entry,.dossier-list li):last-child { padding-bottom:0; }
+.dossier :is(.experience-entry + .experience-entry,.dossier-list li + li) { border-top:1px solid var(--line); }
+.dossier-list { list-style:none; padding:0; margin:0; }
+.dossier-list-line { display:flex; align-items:baseline; justify-content:space-between; gap:18px; }
+.dossier-list-line .folio-date { flex-shrink:0; }
+.dossier-list p,.dossier-degree p { margin-top:4px; font-size:.9375rem; }
+.dossier-email { display:inline-block; margin-left:-.03em; color:var(--ink); font:500 clamp(1.875rem,4.4vw,3rem)/1.1 var(--display); letter-spacing:-.046em; overflow-wrap:anywhere; }
+@media (hover:hover) and (pointer:fine) {
+  .folio-jumps a:hover { color:var(--ink); }
+  .dossier-row h3 a:hover,.dossier :is(.entry-meta,.experience-role) a:hover,.dossier-email:hover { color:var(--accent); text-decoration-color:currentColor; }
+  .dossier-email:hover { text-decoration:none; }
 }
-.cv-document .cv-content { grid-area:1/1; min-width:0; }
-.cv-sidebar { grid-area:1/2; position:sticky; top:24px; padding-left:18px; border-left:1px solid var(--line); }
-.cv-downloads, .cv-outline, .cv-context { display:flex; flex-direction:column; align-items:flex-start; }
-.cv-outline, .cv-context { border-top:1px solid var(--line); margin-top:12px; padding-top:10px; }
-.cv-outline h2 { font-size:15px; font-weight:600; margin-bottom:5px; }
-.cv-outline a, .cv-context a { min-height:33px; }
-.cv-downloads button { padding-inline:0; }
-.cv-document .cv-content .post-header { margin-bottom:2px; padding-bottom:20px; }
-.cv-document .cv-content .post-description { max-width:52ch; font-size:1.0625rem; line-height:1.55; }
-.cv-document .card-title { margin-bottom:12px; }
-.cv-document .cv-content .anchor { display:block; scroll-margin-top:88px; }
-.cv-document .card { margin:0; padding:23px 0; }
-.cv-document .col-sm-2 { flex-basis:103px; }
-.cv-document .cv-content .list-group-item + .list-group-item { border-top:1px solid var(--line); }
-.cv-document .cv-content .list-group-item { padding-block:13px; }
-.cv-document .cv-content h6.title { font-size:16px !important; }
-.cv-document .cv-content h6:not(.title) { font-weight:400; }
-.cv-document .cv-content table { max-width:100%; }
-.cv-document .cv-content .card > table td:first-child { width:118px; min-width:95px; }
-.cv-document .cv-content .card > table td:first-child b { color:var(--muted); font:var(--label-font); }
-@media(max-width:700px) {
-  .dossier-intro { gap:10px 20px; }
-  .dossier-row { grid-template-columns:minmax(0,1fr); gap:14px; padding-block:24px; }
-  .cv-document { display:flex; flex-direction:column; align-items:stretch; gap:18px; }
-  .cv-sidebar { position:static; padding:0; border:0; }
-  .cv-document .cv-content, .cv-document .cv-content > .post { display:contents; }
-  .cv-document .cv-content .post-header { order:-1; margin:0; padding:0; }
-  .cv-document .cv-content > .post > article { order:1; }
-  .cv-downloads, .cv-context, .cv-outline { flex-direction:row; flex-wrap:wrap; align-items:center; gap:0 15px; }
-  .cv-outline { margin:10px 0 0; padding:3px 0; border-block:1px solid var(--line); }
-  .cv-outline a, .cv-context a { min-height:44px; }
-  .cv-outline h2 { margin:0; }
-  .cv-context { border:0; margin:0; padding:0; }
-  .cv-document .cv-content .col-sm-2 { flex-basis:auto; }
+
+/* ---- Papers under review, on About and Research. They read like any other entry. ---- */
+.submissions { margin:0; padding:0; list-style:none; }
+.submissions li { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:baseline; gap:4px clamp(18px,3vw,32px); padding:20px 0; }
+.submissions li:first-child { padding-top:0; }
+.submissions li:last-child { padding-bottom:0; }
+.submissions li + li { border-top:1px solid var(--line); }
+.submissions h3 { font-size:1.125rem; }
+.submissions p { color:var(--muted); font:var(--label-font); letter-spacing:var(--label-spacing); text-wrap:pretty; }
+.submissions :is(.submission-count,.submission-status) { text-align:right; }
+
+/* Dates keep their column. A long name wraps beside its date. */
+@media (min-width:701px) {
+  .dossier .dated-heading { flex-wrap:nowrap; }
 }
-@media(max-width:550px) {
-  .dossier-intro { gap:6px 16px; }
+@media (max-width:700px) {
+  .dossier-row { grid-template-columns:minmax(0,1fr); gap:18px; padding-block:36px; }
+}
+@media (max-width:480px) {
+  .submissions :is(.submission-name,.submission-status) { grid-column:1/-1; text-align:left; }
+}
+@media (max-width:550px) {
+  .folio-jumps { gap:0 20px; }
+  .dossier-intro { gap:0 14px; }
   .dossier-identity { display:contents; }
-  .dossier-identity h1 { align-self:end; font-size:clamp(29px,6.8vw,37px); }
+  .dossier-identity h1 { align-self:end; font-size:clamp(2.25rem,11.6vw,3rem); }
   .dossier-intro .dossier-portrait { grid-column:2; grid-row:1/3; }
-  .dossier-portrait figcaption { font-size:11px; }
-  .dossier-portrait .icon { display:none; }
-  .dossier-intro .dossier-role { align-self:start; font-size:14px; margin:0; }
-  .dossier-intro .dossier-bio, .dossier-intro .dossier-actions { grid-column:1/-1; }
-  .dossier-intro .dossier-bio { margin-top:12px; }
-  .dossier-actions { margin-top:4px; }
-  .cv-document .cv-content .card > table td:first-child { width:89px; min-width:89px; white-space:normal; overflow-wrap:normal; }
+  .dossier-portrait figcaption { display:none; }
+  .dossier-intro .dossier-role { align-self:start; margin:10px 0 0; font-size:1rem; }
+  .dossier-intro :is(.dossier-bio,.dossier-actions) { grid-column:1/-1; }
+  .dossier-intro .dossier-bio { margin-top:24px; }
+  .dossier-actions { margin-top:20px; }
 }
 @media print {
   .dossier-intro { display:flex; }
   .dossier-identity { display:block; }
   .dossier-portrait { width:110px; flex-shrink:0; }
-  .folio-jumps, .cv-sidebar, .dossier-actions { display:none !important; }
-  .cv-document, .cv-document .cv-content, .cv-document .cv-content > .post { display:block; }
-  .dossier-row { break-inside:avoid; }
-  .cv-document .cv-content .post-title { font-size:26pt; }
+  .folio-jumps,.dossier-actions { display:none !important; }
+  .dossier-row { break-inside:avoid; padding-block:16px; }
 }

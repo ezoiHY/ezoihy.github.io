@@ -9,7 +9,7 @@ This is Harry Han’s personalized **al-folio v1** academic website, adapted fro
 - Version/override auditing: `al_folio_upgrade 1.0.3`
 - Publications: Jekyll Scholar with al-folio’s BibTeX content model
 
-The original MIT license is retained in `LICENSE`. Site-specific text and the supplied portrait remain the author’s content. Four SVG illustrations were created for this site and depict concepts, not physical project photographs.
+The original MIT license is retained in `LICENSE`. Site-specific text and the supplied portrait remain the author’s content. Four SVG illustrations were created for this site and depict concepts, not physical project photographs. The Geist typeface in `assets/fonts/` is licensed separately under the SIL Open Font License 1.1. The robot hand in `assets/models/handover/` is derived from the Sharpa Wave model in MuJoCo Menagerie and stays under the Apache License 2.0; its folder holds the license, the source and the changes.
 
 ## Current presentation (November 4, 2026)
 
@@ -19,7 +19,7 @@ The implementation descriptions below record the **previous optical design**, re
 
 ## Intentional customization
 
-`_layouts/default.liquid`, `post.liquid`, and `bib.liquid` replace matching core layouts. `project.liquid` is a site-specific layout. `_includes/icon.liquid`, `symbols.liquid`, and `project-card.liquid` are site-specific components. `assets/css/studio.css`, `assets/js/studio.js`, and `assets/js/liquid-glass.js` implement the custom visual and interaction layer. The CV continues to render through upstream `al_folio_cv_render`.
+`_layouts/default.liquid`, `post.liquid`, and `bib.liquid` replace matching core layouts. `project.liquid` is a site-specific layout. `_includes/icon.liquid`, `symbols.liquid`, and `project-card.liquid` are site-specific components. `assets/css/studio.css`, `assets/js/studio.js`, and `assets/js/liquid-glass.js` implement the custom visual and interaction layer. Since December 24, 2026 the CV is part of About and comes from `_data/profile.yml`, so upstream `al_folio_cv_render` is installed but no page uses it.
 
 This follows al-folio’s support for local overrides in user sites. The upstream starter’s rule against local layouts does not apply here. `.al-folio-overrides.yml` tracks acknowledged overrides; audit it after upgrades. Unused demo integrations and sample publications are not published. The optional `al_icons` integration is omitted because the site uses accessible inline SVG symbols instead of a third-party icon font.
 

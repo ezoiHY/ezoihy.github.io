@@ -1,26 +1,30 @@
-{% assign project = include.project %}
-<article class="research-project">
-  <div class="research-project-media" data-media-kind="{{ project.media_label | escape }}">
+{%- comment -%}
+  One project on the Research page. size='feature' is the large one at the top of the page: words on the left, the photo on the right.
+  A project with `views` shows parts of its picture next to each other. The project's own page has all of it.
+{%- endcomment -%}
+{%- assign project = include.project -%}
+{%- assign url = project.url | relative_url -%}
+<article class="work{% if include.size == 'feature' %} work-feature{% endif %}">
+  <div class="work-media">
     {% if project.video %}
-      {% include project-media.liquid project=project thumbnail=true %}
+      {% include project-media.liquid project=project %}
+    {% elsif project.views %}
+      <a class="work-views" href="{{ url }}" tabindex="-1">
+        {% for view in project.views %}<span style="--x:{{ view.x }};--y:{{ view.y }};--h:{{ view.height }};--full:{{ project.image_height }}"><img src="{{ project.image | relative_url }}" alt="{{ view.alt | escape }}" width="{{ project.image_width }}" height="{{ project.image_height }}" loading="lazy"><b>{{ view.label | escape }}</b></span>{% endfor %}
+      </a>
     {% else %}
-      <a href="{{ project.url | relative_url }}" tabindex="-1"><img src="{{ project.cover | default: project.image | relative_url }}" alt="{{ project.image_alt | escape }}" width="{{ project.cover_width | default: project.image_width }}" height="{{ project.cover_height | default: project.image_height }}" loading="lazy"></a>
+      <a href="{{ url }}" tabindex="-1"><img src="{{ project.image | relative_url }}" alt="{{ project.image_alt | escape }}" width="{{ project.image_width }}" height="{{ project.image_height }}" {% if include.size == 'feature' %}fetchpriority="high"{% else %}loading="lazy"{% endif %}></a>
     {% endif %}
   </div>
-  <div class="research-project-copy">
-    <p class="project-meta"><span>{{ include.media_label | escape }}</span><span>{{ project.year | escape }}</span></p>
-    <h3><a href="{{ project.url | relative_url }}">{{ project.listing_title | default: project.title | escape }}</a></h3>
-    <p>{{ project.listing_summary | default: project.description | escape }}</p>
-    {% if project.highlights %}
-      <details class="method-specs">
-        <summary>System details</summary>
-        <dl>{% for detail in project.highlights %}<div><dt>{{ detail.label | escape }}</dt><dd>{{ detail.value | escape }}</dd></div>{% endfor %}</dl>
-      </details>
-    {% endif %}
-    <div class="research-project-links">
-      <a href="{{ project.url | relative_url }}">View project {% include icon.liquid name='chevron' %}</a>
-      {% if project.code_url %}<a href="{{ project.code_url | escape }}" target="_blank" rel="noopener noreferrer">Code {% include icon.liquid name='external' %}</a>{% endif %}
-      {% if project.video_source %}<a href="{{ project.video_source | escape }}" target="_blank" rel="noopener noreferrer">Full demo {% include icon.liquid name='external' %}</a>{% endif %}
-    </div>
+  <div class="work-copy">
+    <p class="project-meta"><span>{{ project.media_label | escape }}</span><span>{{ project.year | replace: '—', '–' | escape }}</span></p>
+    <h3><a href="{{ url }}">{{ project.listing_title | default: project.title | escape }}</a></h3>
+    <p class="work-summary">{{ project.listing_summary | default: project.description | escape }}</p>
+    {% if project.highlights %}<dl class="work-facts">{% for fact in project.highlights %}<div><dt>{{ fact.label | escape }}</dt><dd>{{ fact.value | escape }}</dd></div>{% endfor %}</dl>{% endif %}
+    <p class="work-links">
+      <a href="{{ url }}">View project{% include icon.liquid name='chevron' %}</a>
+      {% if project.code_url %}<a href="{{ project.code_url | escape }}" target="_blank" rel="noopener noreferrer">Code{% include icon.liquid name='external' %}</a>{% endif %}
+      {% if project.video_source %}<a href="{{ project.video_source | escape }}" target="_blank" rel="noopener noreferrer">Full demo{% include icon.liquid name='external' %}</a>{% endif %}
+    </p>
   </div>
 </article>

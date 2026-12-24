@@ -7,14 +7,12 @@ searchable: true
 description: Yu Han (Harry), Robotics Engineering undergraduate at SCUT and research assistant at PAIRS Lab, HKUST(GZ). Research vision, experience and writing.
 ---
 {% assign profile = site.data.profile %}
-{% capture location_line %}<span class="profile-location">{% include icon.liquid name='pin' %}<span>{{ profile.location | escape }}</span><span class="local-clock" data-local-clock data-timezone="{{ site.timezone }}" data-place="{{ profile.location | split: ',' | first | escape }}" hidden><span class="local-clock-sep" aria-hidden="true">·</span><time>--:--</time><span class="local-clock-label">local time</span></span></span>{% endcapture %}
 <article class="home-page shell">
   {% include coastal-field.liquid %}
   <section class="profile-section" aria-labelledby="profile-name">
-    {% include profile-lines.liquid %}
     <div class="profile-intro">
       <header class="profile-heading">
-        {{ location_line }}
+        <p class="profile-location"><span>{{ profile.location | escape }}</span><span class="local-clock" data-local-clock data-timezone="{{ site.timezone }}" data-place="{{ profile.location | split: ',' | first | escape }}" hidden><time>--:--</time> <span class="local-clock-label">local time</span></span></p>
         <h1 id="profile-name">Yu Han <span>(Harry)</span></h1>
       </header>
       <div class="biography">
@@ -33,15 +31,15 @@ description: Yu Han (Harry), Robotics Engineering undergraduate at SCUT and rese
         </li>
       </ul>
       <nav class="profile-links" aria-label="Explore my work">
-        <a class="profile-primary-link" href="{{ '/publications/' | relative_url }}#research-interests">Research {% include icon.liquid name='arrow' %}</a>
-        <a href="{{ '/assets/pdf/yu-han-cv.pdf' | relative_url }}" download>Download CV {% include icon.liquid name='download' %}</a>
-        <a href="mailto:{{ profile.email | escape }}">Email {% include icon.liquid name='mail' %}</a>
+        <a class="profile-primary-link" href="{{ '/publications/' | relative_url }}">Research {% include icon.liquid name='arrow' %}</a>
+        <a href="{{ '/assets/pdf/yu-han-cv.pdf' | relative_url }}" download><span><span class="narrow-hidden">Download </span>CV</span> {% include icon.liquid name='download' %}</a>
+        <a href="mailto:{{ profile.email | escape }}">Email</a>
       </nav>
     </div>
     <a class="profile-portrait" href="{{ '/about/' | relative_url }}" aria-label="About {{ profile.name | escape }}">
       <img src="{{ profile.avatar_small | default: profile.avatar | relative_url }}"
            srcset="{{ profile.avatar_small | relative_url }} 480w, {{ profile.avatar_large | relative_url }} 800w"
-           sizes="(max-width: 680px) clamp(70px, 22vw, 112px), clamp(164px, 22vw, 224px)"
+           sizes="(max-width: 680px) clamp(88px, 29vw, 124px), clamp(168px, 26vw, 300px)"
            width="1206" height="1641" fetchpriority="high" alt="Portrait of {{ profile.name | escape }}">
       <span class="portrait-tracker" aria-hidden="true">
         <span class="tracker-reticle"></span>
@@ -50,57 +48,76 @@ description: Yu Han (Harry), Robotics Engineering undergraduate at SCUT and rese
     </a>
   </section>
 
-  <nav class="home-jumps" aria-label="On this page"><a href="#vision">Vision</a><a href="#experience-title">Experience</a><a href="#posts-title">Writing</a>{{ location_line }}</nav>
+  <nav class="home-jumps" aria-label="On this page"><a href="#vision">Vision</a><a href="#experience-title">Experience</a><a href="#posts-title">Writing</a></nav>
 
   <section class="home-section work-block research-vision" aria-labelledby="vision">
     <div class="vision-copy">
       <h2 id="vision">Research vision</h2>
-      <p class="vision-statement">{{ profile.research_vision.statement | escape }}</p>
-      <p class="vision-example">{{ profile.research_vision.example | escape }}</p>
-      <a class="vision-link" href="{{ '/projects/' | relative_url }}?area=robotics">Robotics projects {% include icon.liquid name='arrow' %}</a>
-    </div>
-    <img class="vision-art" src="{{ '/assets/img/hand-retargeting-concept.webp' | relative_url }}"
-         srcset="{{ '/assets/img/optimized/hand-retargeting-concept-800.webp' | relative_url }} 800w, {{ '/assets/img/hand-retargeting-concept.webp' | relative_url }} 1672w"
-         sizes="(max-width: 760px) 88vw, 447px" width="1672" height="941"
-         alt="Concept illustration of a human hand made of blue points reaching toward a robotic hand.">
-  </section>
-
-  <section class="home-section work-block work-index work-path" aria-labelledby="experience-title">
-    <div class="work-section-heading">
-      <div class="section-title"><h2 id="experience-title">Experience</h2>
-      <p class="section-facts">{{ profile.background.first.start_date | default: '2023' }}–present</p></div>
-      <a href="{{ '/cv/#experience' | relative_url }}">Full CV {% include icon.liquid name='arrow' %}</a>
-    </div>
-    <div class="work-path-body">
-      {% include trajectory.liquid %}
-      {% include experience-list.liquid compact=true %}
-    </div>
-  </section>
-
-  <section class="home-section work-block work-index" aria-labelledby="posts-title">
-    <div class="work-section-heading">
-      <div class="section-title">
-        <h2 id="posts-title">Writing</h2>
-        <p class="section-facts">{{ site.posts | size }} {% if site.posts.size == 1 %}post{% else %}posts{% endif %}</p>
+      <div class="vision-lead">
+        <p class="vision-statement">{{ profile.research_vision.statement | escape }}</p>
+        <p class="vision-example">{{ profile.research_vision.example | escape }}</p>
       </div>
+    </div>
+    <figure class="vision-figure">
+      <div class="handover" data-handover data-model="{{ '/assets/models/handover/hands.bin.gz' | relative_url }}" role="group" aria-label="Take a cup from a robot's hand">
+        <div class="handover-view">
+          <picture>
+            <source media="(max-width: 560px)" srcset="{{ '/assets/img/handover/phone.webp' | relative_url }}" width="700" height="728">
+            <img class="handover-poster" src="{{ '/assets/img/handover/wide.webp' | relative_url }}"
+                 srcset="{{ '/assets/img/handover/wide-1120.webp' | relative_url }} 1120w, {{ '/assets/img/handover/wide.webp' | relative_url }} 2240w"
+                 sizes="(max-width: 1240px) 90vw, 1122px" width="2240" height="1260" loading="lazy"
+                 alt="A robot's hand holds a cup by its sides. A person's hand reaches for the rim.">
+          </picture>
+          <canvas aria-hidden="true"></canvas>
+          <div class="handover-grab" aria-hidden="true"></div>
+          <div class="handover-note" data-note="sight" aria-hidden="true"><p><b>Sight</b><span></span></p></div>
+          <div class="handover-note" data-note="touch" aria-hidden="true"><p><b>Touch</b><span></span></p></div>
+        </div>
+        <div class="handover-panel">
+          <div class="handover-words" aria-live="off">
+            <p class="handover-line">It lets go when you take the weight.</p>
+            <p class="handover-why">Pull the cup sideways and it holds tighter.</p>
+          </div>
+          <canvas class="handover-trace" aria-hidden="true"></canvas>
+          <div class="handover-actions"><button type="button">Take the cup</button><button type="button">Tug it sideways</button></div>
+        </div>
+      </div>
+      <figcaption><span>Interactive concept. Forces and water are computed live; the grasp was solved in MuJoCo with the <a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/sharpa_wave">Sharpa Wave hand model</a>.</span><a class="vision-link" href="{{ '/projects/' | relative_url }}?area=robotics">Robotics projects {% include icon.liquid name='arrow' %}</a></figcaption>
+    </figure>
+  </section>
+
+  <section class="home-section work-block work-path" aria-labelledby="experience-title">
+    <div class="work-section-heading">
+      <h2 id="experience-title">Experience</h2>
+      <a href="{{ '/about/#experience' | relative_url }}">Full CV {% include icon.liquid name='arrow' %}</a>
+    </div>
+    <div class="home-plate">{% include trajectory.liquid %}</div>
+    {% include experience-list.liquid compact=true %}
+  </section>
+
+  <section class="home-section work-block" aria-labelledby="posts-title">
+    <div class="work-section-heading">
+      <h2 id="posts-title">Writing</h2>
       <a href="{{ '/posts/' | relative_url }}">All posts {% include icon.liquid name='arrow' %}</a>
     </div>
     <div class="news-list">
       {% for post in site.posts limit: 3 %}
         {% assign reading_minutes = post.content | number_of_words | divided_by: 200 | at_least: 1 %}
         <article class="news-row">
-          <p class="news-date"><time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%b %-d, %Y' }}</time><span>{{ reading_minutes }} min read</span></p>
-          <div>
-            <h3><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></h3>
-            {% if post.description %}<p class="news-summary">{{ post.description | escape }}</p>{% endif %}
-          </div>
+          <h3><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></h3>
+          {% if post.description %}<p class="news-summary">{{ post.description | escape }}</p>{% endif %}
+          <p class="news-date"><time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%b %-d, %Y' }}</time><span>{{ reading_minutes }} min read</span>{% include icon.liquid name='arrow' %}</p>
         </article>
       {% endfor %}
     </div>
-    <nav class="contact-line home-contact" aria-label="Contact links">
-      <a href="mailto:{{ profile.email }}" aria-label="Email {{ profile.email }}">{% include icon.liquid name='mail' %}{{ profile.email }}</a>
+  </section>
+
+  <section class="home-section contact-band" aria-labelledby="contact-title">
+    <h2 id="contact-title">Contact</h2>
+    <nav class="home-contact" aria-label="Contact links">
+      <a class="contact-address" href="mailto:{{ profile.email }}">{{ profile.email }}</a>
       <button type="button" class="copy-chip" data-copy-text="{{ profile.email | escape }}" data-copy-message="Email address copied" hidden>{% include icon.liquid name='copy' %}<span>Copy</span></button>
-      <a href="{{ profile.github }}" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile">{% include icon.liquid name='github' %}GitHub</a>
+      <a class="button" href="{{ profile.github }}" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile">{% include icon.liquid name='github' %}GitHub</a>
     </nav>
   </section>
 </article>

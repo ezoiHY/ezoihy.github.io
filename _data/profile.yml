@@ -15,7 +15,7 @@ avatar_small: /assets/img/optimized/portrait-480.webp
 avatar_large: /assets/img/optimized/portrait-800.webp
 headline: Research in dexterous manipulation, sensing, and embodied intelligence.
 intro: I am pursuing a bachelor's degree in Robotics Engineering at South China University of Technology and work as a research assistant at PAIRS Lab, HKUST(GZ), supervised by Prof. Fangqiang Ding.
-home_intro: I study how robots interpret hand movements and learn to adjust their grip.
+home_intro: I study how robots interpret hand movements, adjust their grip and learn fine manipulation.
 research_vision:
   statement: When should a robot let go?
   example: >-
@@ -25,12 +25,11 @@ bio:
   - >-
     I study Robotics Engineering at [South China University of Technology](https://www.scut.edu.cn/), with graduation expected in 2027. I also work as a research assistant in [Prof. Fangqiang Ding](https://fangqiangding.com/)'s [PAIRS Lab](https://pairslab.github.io/) at [The Hong Kong University of Science and Technology (Guangzhou)](https://www.hkust-gz.edu.cn/).
   - >-
-    My research interests include dexterous manipulation, multimodal sensing, force-aware robot learning, human sensing, and embodied intelligence. My work connects mechanism design with perception and control: I designed a [304 g, single-actuator prosthetic hand](/projects/underactuated-hand/) for adaptive grasping and developed [monocular RGB hand-motion retargeting](/projects/monocular-hand-control/) for a robotic hand in simulation. I have also worked on underwater visual recognition and natural-language robot control.
+    My research interests include dexterous and fine manipulation, multimodal sensing, force-aware robot learning, human sensing, and embodied intelligence. I use reinforcement learning for fine manipulation, for example with a Franka arm. My work also connects mechanism design with perception and control: I designed a [304 g, single-actuator prosthetic hand](/projects/underactuated-hand/) for adaptive grasping and developed [monocular RGB hand-motion retargeting](/projects/monocular-hand-control/) for a robotic hand in simulation. I have also worked on underwater visual recognition and natural-language robot control.
   - >-
     Before robotics, I spent six years (2016–2022) training and competing in informatics. That background in algorithms and programming informs my robot perception and control work, as well as the open-source tools I build: [PaperNAS](/projects/papernas/) for paper reading and research records, and [Hyadex](/projects/hyadex/) for coordinating coding agents.
 research_interests:
   - title: Dexterous manipulation
-    label: Dexterous Manipulation
     description: How can a robotic hand copy a gesture and adapt its grip to an object?
     context: >-
       My prosthetic hand uses one actuator and a pulley-free tendon transmission for adaptive grasping. In a separate simulation project, I used monocular RGB hand poses and inverse kinematics to control an articulated robotic hand.
@@ -39,8 +38,14 @@ research_interests:
         url: /projects/monocular-hand-control/
       - title: Adaptive grasping
         url: /projects/underactuated-hand/
+  - title: Fine manipulation
+    description: How can a robot learn a task that is decided within the last few millimetres?
+    context: >-
+      I use reinforcement learning for fine manipulation, for example with a Franka arm. The arm on this page shows one such task in simulation: it learned to put a peg into a tight hole.
+    links:
+      - title: Franka demo
+        url: /publications/#fine-manipulation
   - title: Multimodal sensing
-    label: Multimodal Sensing
     description: What do muscle signals and wrist motion reveal about a gesture when measured together?
     context: >-
       The PAIRS Lab wrist demonstration records muscle activity and inertial signals alongside hand gestures. It is a lab prototype that illustrates how different sensors can describe the same movement.
@@ -48,12 +53,10 @@ research_interests:
       - title: PAIRS Lab sensing demo
         url: /publications/#wrist-sensing
   - title: Force-aware robot learning
-    label: Force-aware Robot Learning
     description: How can a robot learn to adjust its grasp from the forces it feels on contact?
     context: >-
       My pulley-free hand distributes grasp forces through a mechanical transmission. That design motivates my interest in how a robot might learn from physical interaction. The hand project documents the mechanism and its grasp tests.
   - title: Human sensing
-    label: Human Sensing
     description: How can a robot recognize hand movements from a camera or a wearable sensor?
     context: >-
       I used RGB images to reconstruct human hand poses and retarget them to a robotic hand in simulation. The PAIRS Lab wrist prototype offers another view of hand gestures through muscle activity and inertial signals.
@@ -64,7 +67,6 @@ research_interests:
       - title: PAIRS Lab wrist demo
         url: /publications/#wrist-sensing
   - title: Embodied intelligence
-    label: Embodied Intelligence
     description: How does a robot turn spoken instructions into physical movements?
     context: >-
       For the Unitree Go1, I connected a local Qwen model to the robot's motion-control interface. The project includes a demonstration of the physical robot responding to language-guided control.
@@ -115,6 +117,19 @@ research_experience:
     start_date: "2026-07"
     end_date: "2026-09"
     type: industry
+# Marks shown beside the entries above and in the timeline, by institution_short.
+# `size` is the width on a 56px tile, set by eye so the marks look equally large.
+# Sources and rights: assets/img/affiliations/README.md
+institution_marks:
+  HKUST(GZ):
+    src: /assets/img/optimized/hkust-gz-104.webp
+    size: 40
+  SCUT:
+    src: /assets/img/optimized/scut-104.webp
+    size: 36
+  Huawei:
+    src: /assets/img/affiliations/huawei.svg
+    size: 36
 # Verified in the biography (six years of informatics, 2016–2022). Used by the homepage timeline.
 background:
   - title: Informatics training and competitions
@@ -181,8 +196,19 @@ social:
     url: https://github.com/ezoihy
   - label: Email
     url: mailto:ezoihy@163.com
-# Add verified entries only; do not invent publications, interests, or experience.
-publications: []
+# Submitted papers, supplied by the owner on December 24, 2026. Venue, number and status only: titles stay
+# out while the reviews are anonymous. An accepted paper leaves this list for _bibliography/papers.bib.
+submissions:
+  - venue: CVPR 2027
+    name: IEEE/CVF Conference on Computer Vision and Pattern Recognition
+    papers: 1
+    status: Under review
+    note: Coming soon
+  - venue: RSS 2027
+    name: "Robotics: Science and Systems"
+    papers: 4
+    status: Under review
+    note: Coming soon
 personal:
   interests: []
   reading: []

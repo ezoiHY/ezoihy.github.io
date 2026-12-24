@@ -2,28 +2,20 @@
 layout: default
 title: Curriculum vitae
 permalink: /cv/
-nav_section: /cv/
-cv_format: rendercv
-searchable: true
-description: Yu Han (Harry), Robotics Engineering undergraduate at SCUT and research assistant at PAIRS Lab, HKUST(GZ).
+nav_section: /about/
+canonical_url: /about/
+sitemap: false
 ---
-<article class="cv-page shell cv-document">
-  <aside class="cv-sidebar" aria-label="CV tools">
-    <div class="cv-downloads">
-      <a class="folio-action" href="{{ '/assets/pdf/yu-han-cv.pdf' | relative_url }}" download>{% include icon.liquid name='download' %} Download PDF</a>
-      <button type="button" class="print-cv">Print this page</button>
-    </div>
-    <nav class="cv-outline" data-reading-index aria-label="CV sections">
-      <h2>On this page</h2>
-      {% assign sections = site.data.cv.cv.sections %}
-      {% if sections.Experience %}<a href="#experience">Experience</a>{% endif %}
-      {% for pair in sections %}{% unless pair[0] == 'Experience' %}<a href="#{{ pair[0] | slugify }}">{{ pair[0] | escape }}</a>{% endunless %}{% endfor %}
-    </nav>
-    <nav class="cv-context" aria-label="Profile links">
-      <a href="{{ '/about/' | relative_url }}">Biography</a>
-      <a href="mailto:{{ site.data.profile.email | escape }}">Email</a>
-      <a href="{{ site.data.profile.github | escape }}" target="_blank" rel="noopener noreferrer">GitHub</a>
-    </nav>
-  </aside>
-  <div class="cv-content">{% al_folio_cv_render %}</div>
-</article>
+<section class="shell papers-forward" aria-labelledby="cv-title">
+  <h1 id="cv-title">Curriculum vitae</h1>
+  <p>My CV is part of the About page.</p>
+  <a class="folio-action" href="{{ '/about/' | relative_url }}">Open About {% include icon.liquid name='arrow' %}</a>
+  <a class="button" href="{{ '/assets/pdf/yu-han-cv.pdf' | relative_url }}" download>Download PDF {% include icon.liquid name='download' %}</a>
+</section>
+<script>
+  // The CV had this page to itself until December 24, 2026. Its sections keep their names on About.
+  const about = new URL({{ '/about/' | relative_url | jsonify }}, location.href);
+  about.search = location.search;
+  about.hash = location.hash === '#academic-interests' ? '#background' : location.hash;
+  location.replace(about.href);
+</script>

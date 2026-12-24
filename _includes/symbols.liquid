@@ -1,10 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" class="symbol-library" aria-hidden="true">
   <defs>
-    <filter id="affiliation-mark" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    {%- comment -%}Emblems lose their white. They keep their own colors, or take a single one: the ink, or the tint of a bar in the timeline.{%- endcomment %}
+    <filter id="affiliation-clear" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -4 -4 -4 12 0"/>
+      <feComposite in2="SourceAlpha" operator="in"/>
+    </filter>
+    {%- assign tints = 'color,accent,amber' | split: ',' -%}
+    {%- for tint in tints %}
+    <filter id="affiliation-mark{% unless forloop.first %}-{{ tint }}{% endunless %}" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
       <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -0.6378 -2.1456 -0.2166 3 0" result="mark-mask"/>
-      <feFlood class="affiliation-mark-color" result="mark-ink"/>
+      <feFlood class="affiliation-mark-{{ tint }}" result="mark-ink"/>
       <feComposite in="mark-ink" in2="mark-mask" operator="in"/>
     </filter>
+    {%- endfor %}
   </defs>
   <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" stroke-width="2.1"/></symbol>
   <symbol id="icon-link" viewBox="0 0 24 24"><path d="m10 14 4-4M8.4 10l-3.2 3.2a4 4 0 0 0 5.6 5.6l3.2-3.2M15.6 14l3.2-3.2a4 4 0 0 0-5.6-5.6L10 8.4"/></symbol>

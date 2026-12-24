@@ -41,10 +41,10 @@ cv:
         summary: "Supervisor: [Prof. Yunquan Li](https://www2.scut.edu.cn/wusie/2022/0122/c25374a459098/page.htm)."
       - company: Huawei Technologies Co., Ltd.
         position: Large Language Model Architecture Intern
-        start_date: "2026-07"
+        # With start_date the plugin prints years only ("2026 - 2026"). `date` is shown as written; end_date only sorts.
+        date: "Jul.–Sep. 2026"
         end_date: "2026-09"
-        # Native date badges show years only; retain month precision in the summary.
-        summary: "Digital Twin Laboratory, GTS Department, ICT BG. Internship: July–September 2026."
+        summary: "Digital Twin Laboratory, GTS Department, ICT BG."
     Projects:
       - name: Pulley-free Underactuated Prosthetic Hand
         start_date: "2024"

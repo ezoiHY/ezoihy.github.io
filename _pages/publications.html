@@ -3,38 +3,51 @@ layout: default
 title: Research & Publications
 permalink: /publications/
 searchable: true
-description: Yu Han (Harry)'s research interests and robotics projects, with separately attributed PAIRS Lab demonstrations of wrist sensing and block stacking.
+description: Yu Han (Harry)'s research in robot manipulation. Projects with real hardware, a Franka arm that learned to put a peg in a hole, research interests, publications and PAIRS Lab demonstrations.
 ---
+{%- assign profile = site.data.profile -%}
+{%- assign prosthesis = site.projects | where: 'url', '/projects/underactuated-hand/' | first -%}
+{%- assign fish = site.projects | where: 'url', '/projects/robotic-fish/' | first -%}
+{%- assign quadruped = site.projects | where: 'url', '/projects/language-quadruped/' | first -%}
+{%- assign retargeting = site.projects | where: 'url', '/projects/monocular-hand-control/' | first -%}
 <header class="page-heading shell research-heading">
-  <div class="research-heading-text"><h1>Research</h1>
-  <p>I study how robots interpret hand movements, follow spoken instructions and adapt their grasp.</p></div>
-  <nav class="research-jumps folio-jumps" aria-label="On this page"><a href="#research-interests">Research interests</a><a href="#research-projects">Project demos</a><a href="#lab-demos">PAIRS Lab</a><a href="#publications">Publications</a></nav>
+  <h1>Research</h1>
+  <p>I work on robot manipulation: dexterous hands, fine tasks learned by reinforcement learning, and sensing that reads human hands.</p>
+  <nav class="research-jumps" aria-label="On this page"><a href="#research-projects">Projects</a><a href="#fine-manipulation">Franka demo</a><a href="#research-interests">Interests</a><a href="#publications">Publications</a><a href="#lab-demos">PAIRS Lab</a></nav>
 </header>
-<section class="shell page-content research-page">
-  <section class="research-section" aria-labelledby="research-interests">
-    {% include research-map.liquid %}
-  </section>
+<div class="shell page-content research-page">
   <section aria-labelledby="research-projects">
-    <div class="section-heading"><h2 id="research-projects">Project demos</h2><a href="{{ '/projects/' | relative_url }}">All projects {% include icon.liquid name='arrow' %}</a></div>
-    <div class="research-projects">
-      {% assign hand = site.projects | where: 'url', '/projects/monocular-hand-control/' | first %}
-      {% assign quadruped = site.projects | where: 'url', '/projects/language-quadruped/' | first %}
-      {% include research-project.liquid project=hand media_label='Simulation' %}
-      {% include research-project.liquid project=quadruped media_label='Hardware' %}
+    <h2 class="sr-only" id="research-projects">Projects</h2>
+    {% include research-project.liquid project=prosthesis size='feature' %}
+    <div class="work-row">
+      {% include research-project.liquid project=fish %}
+      {% include research-project.liquid project=quadruped %}
+      {% include research-project.liquid project=retargeting %}
+    </div>
+    <p class="work-more"><a href="{{ '/projects/' | relative_url }}">All projects {% include icon.liquid name='arrow' %}</a></p>
+  </section>
+  {% include insertion.liquid %}
+  <section class="aside-section" aria-labelledby="research-interests">
+    <h2 id="research-interests">Research interests</h2>
+    <div class="interests">
+      {% for topic in profile.research_interests %}
+        <article id="interest-{{ topic.title | slugify }}">
+          <h3>{{ topic.title | escape }}</h3>
+          <p>{{ topic.description | escape }}</p>
+          {% if topic.links or topic.context_link %}<p class="interest-links">{% if topic.context_link %}<a href="{{ topic.context_link.url | relative_url }}">{{ topic.context_link.title | escape }}{% include icon.liquid name='chevron' %}</a>{% endif %}{% for link in topic.links %}<a href="{{ link.url | relative_url }}">{{ link.title | escape }}{% include icon.liquid name='chevron' %}</a>{% endfor %}</p>{% endif %}
+        </article>
+      {% endfor %}
     </div>
   </section>
-  <section aria-labelledby="lab-demos">
-    <h2 id="lab-demos">PAIRS Lab demos</h2>
-    <div class="lab-demo-intro"><p>These prototypes come from <a href="https://pairslab.github.io/research/" target="_blank" rel="noopener noreferrer">PAIRS Lab</a> at HKUST(GZ), where I work as a research assistant.</p></div>
-    <div class="lab-demo-grid">{% for demo in site.data.lab_demos %}{% include lab-demo.liquid demo=demo %}{% endfor %}</div>
-  </section>
-  <section class="publications-section" aria-labelledby="publications">
+  <section class="aside-section" aria-labelledby="publications">
     <h2 id="publications">Publications</h2>
-    <div class="publications">
-      <div class="bibliography-content">{% bibliography %}</div>
-      <div class="publication-empty">
-        <p>No personal publications are listed yet.</p><a href="{{ '/projects/?area=robotics' | relative_url }}">Explore robotics projects {% include icon.liquid name='chevron' %}</a>
-      </div>
-    </div>
+    <div class="publications">{% include submissions.liquid %}<div class="bibliography-content">{% bibliography %}</div></div>
   </section>
-</section>
+  <section class="aside-section" aria-labelledby="lab-demos">
+    <div class="aside-heading">
+      <h2 id="lab-demos">PAIRS Lab demos</h2>
+      <p>These prototypes come from <a href="https://pairslab.github.io/research/" target="_blank" rel="noopener noreferrer">PAIRS Lab</a> at HKUST(GZ), where I work as a research assistant.</p>
+    </div>
+    <div class="lab-demos">{% for demo in site.data.lab_demos %}{% include lab-demo.liquid demo=demo %}{% endfor %}</div>
+  </section>
+</div>

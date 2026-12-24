@@ -9,7 +9,7 @@ nav_section: /projects/
   <header class="page-heading detail-heading">
     <p class="entry-meta case-date">{{ page.category | escape }} <span>{{ page.year | replace: '—', '–' }}</span></p>
     <h1>{{ page.title }}</h1>
-    <p>{{ page.description }}</p>
+    <p>{{ page.description | replace: ' g ', '&nbsp;g ' }}</p>
     {% if page.tags.size > 0 %}<p class="project-tags">{% for tag in page.tags %}<a href="{{ '/projects/' | relative_url }}?q={{ tag | url_encode }}" aria-label="Find projects about {{ tag | escape }}">{{ tag | escape }}</a>{% unless forloop.last %} · {% endunless %}{% endfor %}</p>{% endif %}
     {% if page.code_url or page.video_source %}
       <nav class="profile-links" aria-label="Project resources">
@@ -83,7 +83,7 @@ nav_section: /projects/
             <li class="related-card" data-project-url="{{ project.url | relative_url }}">
               <a class="related-thumb" href="{{ project.url | relative_url }}" data-project-continue tabindex="-1" aria-hidden="true"><img src="{{ project_cover | relative_url }}" alt="" width="{{ project.cover_width | default: 800 }}" height="{{ project.cover_height | default: 450 }}" loading="lazy"></a>
               <div class="related-copy">
-                <p class="related-meta">{{ project.year | replace: '—', '–' }} · {{ project.category }}{% if project.year contains 'present' %} <span class="project-status">Ongoing</span>{% endif %}</p>
+                <p class="related-meta">{{ project.year | replace: '—', '–' }} · {{ project.category }}</p>
                 <a class="related-title" href="{{ project.url | relative_url }}" data-project-continue>{{ project.title | escape }}</a>
                 <p class="related-description">{{ project.description | escape }}</p>
                 {% if page.design_choice and project.design_choice %}<a class="case-compare-link" data-project-return href="{{ '/projects/' | relative_url }}?compare={{ page.url | split: '/' | last }},{{ project.url | split: '/' | last }}#compare-projects" aria-label="Compare this project with {{ project.short_title | default: project.title | escape }}">{% include icon.liquid name='swap' %}Compare these projects</a>{% endif %}

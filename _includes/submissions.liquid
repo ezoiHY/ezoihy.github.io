@@ -1,0 +1,11 @@
+{%- comment -%} Papers under review, from `submissions` in _data/profile.yml. Research and About show the same rows. {%- endcomment -%}
+<ul class="submissions">
+  {% for entry in site.data.profile.submissions %}
+    <li>
+      <h3>{{ entry.venue | escape }}</h3>
+      <p class="submission-count">{{ entry.papers }} {% if entry.papers == 1 %}paper{% else %}papers{% endif %}</p>
+      <p class="submission-name">{{ entry.name | escape }}</p>
+      <p class="submission-status">{{ entry.status | escape }}, {{ entry.note | downcase | escape }}</p>
+    </li>
+  {% endfor %}
+</ul>

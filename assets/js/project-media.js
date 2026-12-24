@@ -17,6 +17,7 @@
     button.hidden = false;
     const label = () => {
       button.textContent = state.failed ? 'Retry preview' : state.pending ? 'Cancel loading' : video.paused ? 'Play preview' : 'Pause preview';
+      button.dataset.state = state.failed ? 'failed' : state.pending ? 'pending' : video.paused ? 'paused' : 'playing';
       if (state.pending) button.setAttribute('aria-busy', 'true');
       else button.removeAttribute('aria-busy');
     };
@@ -96,6 +97,7 @@
     video.inert = true;
     const label = () => {
       button.textContent = failed ? 'Retry preview' : pending ? 'Cancel loading' : video.paused ? 'Play preview' : 'Pause preview';
+      button.dataset.state = failed ? 'failed' : pending ? 'pending' : video.paused ? 'paused' : 'playing';
       button.setAttribute('aria-label', `${button.textContent}: ${title}`);
       if (pending) button.setAttribute('aria-busy', 'true');
       else button.removeAttribute('aria-busy');

@@ -34,3 +34,5 @@ test-results/
 .preview.log
 .preview.pid
 al-folio-upgrade-report.md
+scripts/handover/build/
+scripts/handover/__pycache__/

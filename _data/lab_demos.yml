@@ -2,10 +2,13 @@
 # These are lab-level references, not claims of personal authorship.
 # Media stays hosted at the credited source. The owner requested muted automatic
 # loops on 2026-11-16; video loading starts when visible, subject to reduced motion.
+# `width` and `height` are those of the video, so its frame has the same shape.
 - id: wrist-sensing
   title: Wrist-worn muscle-activity sensing
   status: Ongoing lab prototype
   description: A wrist-worn setup records muscle activity and inertial signals alongside hand gestures.
+  width: 1040
+  height: 272
   poster: https://pairslab.github.io/images/hero/wrist-semg-collection_hu12907691972310699236.webp
   video: https://pairslab.github.io/media/research/demos/wrist-semg-collection.mp4
   source: https://pairslab.github.io/research/#human-sensing
@@ -13,6 +16,8 @@
   title: Sequential block stacking
   status: Ongoing lab prototype
   description: A single robotic arm places blocks in sequence in an ongoing lab prototype.
+  width: 864
+  height: 486
   poster: https://pairslab.github.io/images/hero/single-arm-block-stacking_hu11632600897540494910.webp
   video: https://pairslab.github.io/media/research/demos/single-arm-block-stacking.mp4
   source: https://pairslab.github.io/research/#embodied-autonomy
