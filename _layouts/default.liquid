@@ -76,8 +76,9 @@
       <link rel="stylesheet" href="{{ '/assets/css/handover.css' | relative_url }}">
       <link rel="stylesheet" href="{{ '/assets/css/directions.css' | relative_url }}">
       <script src="{{ '/assets/js/switcher.js' | relative_url }}" type="module"></script>
+      <script src="{{ '/assets/js/cup.js' | relative_url }}" type="module"></script>
       {%- comment -%} The scenes wait until the page itself has loaded. {%- endcomment %}
-      <script type="module">addEventListener('load', () => { import('{{ '/assets/js/handover.js' | relative_url }}'); import('{{ '/assets/js/directions.js' | relative_url }}'); });</script>
+      <script type="module">addEventListener('load', () => import('{{ '/assets/js/directions.js' | relative_url }}'));</script>
     {% endif %}
     <noscript><style>.header-tools,.filter-bar,[data-copy],[data-copy-text],.footer-shortcuts,.search-trigger,.handover-trace,.handover-actions,.direction-controls{display:none!important}.lab-demo-media>video,.direction-film>video{display:none!important}@media(max-width:760px){.site-header{flex-wrap:wrap}.desktop-nav{display:flex;flex-wrap:wrap;width:100%;order:2}.desktop-nav a{min-height:44px}}</style></noscript>
     <script src="{{ '/assets/js/studio.js' | relative_url }}" defer></script>

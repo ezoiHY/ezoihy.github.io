@@ -471,7 +471,7 @@
     closeDialog(dialog, true);
     if (!link.hash) return;
     const target = document.getElementById(decodeURIComponent(link.hash.slice(1)));
-    if (target) requestAnimationFrame(() => {
+    if (target && target.localName !== 'dialog') requestAnimationFrame(() => {
       if (!target.hasAttribute('tabindex')) target.tabIndex = -1;
       target.focus({ preventScroll: true });
     });

@@ -1,8 +1,8 @@
 # How the handover on the Research page is made
 
-The page draws the scene and computes its forces and its water live, in `assets/js/handover/`. The scripts here prepare the
-hands it draws. They are only needed to change a hand, the cup or a grasp. One of the research directions further down
-the page shows the same hands, without the cup. `scripts/hands/gestures.py` solves what the thumb does in each gesture
+The scene opens when a visitor takes the cup at the end of the page, or at `/research/#vision`. The page draws it and
+computes its forces and its water live, in `assets/js/handover/`. The scripts here prepare the hands it draws. They are
+only needed to change a hand, the cup or a grasp. One of the research directions shows the same hands, without the cup. `scripts/hands/gestures.py` solves what the thumb does in each gesture
 there, so that skin rests on skin, and measures the wrist for the strap of the wristband.
 
 | Step | What it does |
@@ -31,8 +31,10 @@ SITE_URL=http://127.0.0.1:4000 node scripts/hands/render_posters.cjs
 ```
 
 The last two photograph the running pages, so they need a browser with a graphics card (`BROWSER_EXECUTABLE`), and
-`cwebp` to write small files (`brew install webp`). What the
-scripts share with the robot arm on the Research page is in `scripts/meshtools.py`.
+`cwebp` to write small files (`brew install webp`). The first one also takes the cup by itself, which stands at the end of
+the page, and prints where it is in the scene. `.handover-seat` in `assets/css/handover.css` has to say the same, because
+that is where the cup flies to. Add `wide`, `phone` or `cup` to take only some of the pictures. What the scripts share
+with the robot arm on the Research page is in `scripts/meshtools.py`.
 
 ## One rule, twice
 

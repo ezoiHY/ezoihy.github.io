@@ -154,6 +154,7 @@
   .home-question h2 { font-size:20pt; }
   .work-block { margin-top:24px; }
   .news-row { break-inside:avoid; }
+  .work-section-heading { break-after:avoid; }
   .home-page .experience-list,.news-list { display:block; }
   .home-page .experience-entry,.news-row { padding:8px 0; min-height:0; }
   .contact-band { margin-top:20px; padding:0; background:#fff; }

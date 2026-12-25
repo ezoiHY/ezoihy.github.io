@@ -179,14 +179,9 @@ async function researchPage(page) {
 
   // The sections of the page have addresses of their own, and stand in this order.
   await page.goto(origin + '/research/');
-  for (const link of await page.locator('.research-jumps a').all()) {
-    const { hash } = new URL(await link.evaluate(a => a.href));
-    await link.click();
-    await page.waitForFunction(hash => { const { top } = document.querySelector(hash).getBoundingClientRect(); return top >= -1 && top < innerHeight; }, hash);
-  }
   const order = await page.locator('#vision, #research-interests, #fine-manipulation, #closer-look').evaluateAll(marks => marks.map(mark => mark.id));
-  assert.deepEqual(order, ['vision', 'research-interests', 'fine-manipulation', 'closer-look']);
-  // The page is about the vision and the directions. Papers and projects have pages of their own, and the directions lead there.
+  assert.deepEqual(order, ['research-interests', 'fine-manipulation', 'closer-look', 'vision']);
+  // The page is about the directions. Papers and projects have pages of their own, and the directions lead there.
   assert.equal(await page.locator('.submissions, .project-card, .lab-demo').count(), 0);
   for (const id of ['wrist-sensing', 'block-stacking']) assert.equal(await page.locator(`.direction-links a[href="/projects/#${id}"]`).count(), 1, id);
 
@@ -194,7 +189,7 @@ async function researchPage(page) {
   await page.emulateMedia({ media: 'print' });
   for (const words of ['.direction h3', '.direction-lead', '.direction-note h3']) assert.equal(await page.locator(`${words}:visible`).count(), 3, words);
   assert.ok(await page.locator('.insertion-plot svg').isVisible());
-  assert.equal(await page.locator('.directions :is(button,.direction-tabs,.direction-view,.insertion-cut,.insertion-readings,.direction-film):visible').count(), 0);
+  assert.equal(await page.locator('.directions :is(button,.direction-tabs,.direction-view,.insertion-cut,.insertion-readings,.direction-film):visible, .cup:visible, .cup-room:visible').count(), 0);
   await page.emulateMedia({ media: 'screen' });
 }
 
@@ -234,7 +229,8 @@ async function noScript(page) {
   await page.locator('.papers-forward a').click();
   await page.waitForURL(origin + '/publications/'); assert.ok(await page.locator('.submissions li').first().isVisible());
   await page.locator('.desktop-nav a[href="/research/"]').click(); await page.waitForURL(origin + '/research/');
-  const cup = page.locator('.handover-still[data-still="light"] img'); await cup.scrollIntoViewIfNeeded(); assert.ok(await cup.isVisible()); assert.equal(await page.locator('.handover :is(button,.handover-trace,.handover-note):visible').count(), 0);
+  // The cup leads to the picture of the handover and its words, which then stand at the end of the page.
+  const cup = page.locator('.handover-still[data-still="light"] img'); assert.equal(await page.locator('.cup-room:visible').count(), 0); await page.locator('.cup').click(); await page.waitForURL(origin + '/research/#vision'); await cup.scrollIntoViewIfNeeded(); assert.ok(await cup.isVisible()); assert.ok(await page.locator('.cup-room h2').isVisible()); assert.equal(await page.locator('.cup-room :is(button,.handover-trace,.handover-note):visible').count(), 0);
   // Without scripts the arm is a picture, and the curve and its numbers are part of the page.
   const still = page.locator('.insertion-view .direction-still[data-still="light"] img');
   await still.scrollIntoViewIfNeeded();

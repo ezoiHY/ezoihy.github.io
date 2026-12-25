@@ -95,4 +95,5 @@
   .dossier-portrait { width:110px; flex-shrink:0; }
   .folio-jumps,.dossier-actions { display:none !important; }
   .dossier-row { break-inside:avoid; padding-block:16px; }
+  .publications .submissions { margin-top:12px; }
 }

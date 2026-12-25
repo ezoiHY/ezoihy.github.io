@@ -5,11 +5,13 @@
  *   resize   called with the pixels per point to draw with, and with 0 to give the memory back
  *   moving   true while something still settles although the scene is paused
  *   may      true when the scene may come to rest here
- *   passing  true while the scene only flies past on its way to another one, and its picture will do */
+ *   passing  true while the scene only flies past on its way to another one, and its picture will do
+ * While `data-covered` is on the page, something lies over all of it, and every scene below rests. */
 const LINGER = 4000;                                                // how long it stays ready after it was last near, in milliseconds
+export const covered = () => 'covered' in document.documentElement.dataset;
 
 export function createLoop({ boxes, step, resize, moving = () => false, may = () => true, passing = () => false, fail, patience = 45 }) {
-  const seen = new Map(boxes.map(box => [box, false])), near = new Map(boxes.map(box => [box, true])), visible = () => [...seen.values()].some(Boolean) && !document.hidden && !passing();
+  const seen = new Map(boxes.map(box => [box, false])), near = new Map(boxes.map(box => [box, true])), visible = () => [...seen.values()].some(Boolean) && !document.hidden && !passing() && !covered();
   const sharp = Math.min(devicePixelRatio || 1, 2), levels = [sharp, 1.4, 1, .75].filter((r, i) => !i || r < sharp - .05);
   let level = 0, times = [], spent = 0, before = 0, settled = false, frame = 0, last = 0, tick = 0, idle = 0, resting = false, paused = false, ended = false, asleep = false, nap = 0;
 
@@ -47,12 +49,12 @@ export function createLoop({ boxes, step, resize, moving = () => false, may = ()
   const reach = new IntersectionObserver(entries => { for (const entry of entries) near.set(entry.target, shows(entry)); look(); }, { rootMargin: '10% 0px', threshold });
   /* Decides anew whether anybody can see the scene. Visitors go back and forth, so it does not leave at once. */
   function look() {
-    clearTimeout(nap); if (ended) return; const away = passing() || ![...near.values()].some(Boolean);
+    clearTimeout(nap); if (ended) return; const away = passing() || covered() || ![...near.values()].some(Boolean);
     if (away && !asleep) nap = setTimeout(() => { asleep = true; resize(0); }, LINGER); else if (!away && asleep) { asleep = false; resize(levels[level]); redraw(); } wake();
   }
   for (const box of boxes) { sight.observe(box); reach.observe(box); }
   for (const name of ['pointermove', 'pointerdown', 'keydown', 'scroll']) addEventListener(name, () => { if (resting) wake(); else idle = 0; }, { passive: true });
-  document.addEventListener('visibilitychange', wake); new MutationObserver(wake).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  document.addEventListener('visibilitychange', wake); new MutationObserver(look).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-covered'] });
   return {
     wake, stop, redraw, look, sees: box => !!seen.get(box), toggle() { paused = !paused; wake(); return paused; },
     get ratio() { return asleep ? 0 : levels[level]; }, get level() { return level; }, get resting() { return resting; }, get paused() { return paused; }, get ended() { return ended; },

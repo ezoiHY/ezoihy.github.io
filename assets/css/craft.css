@@ -7,8 +7,8 @@
 }
 :root[data-theme="dark"] { --amber:#ffb454; --amber-fill:#ff9f0a; }
 
-/* The first visit arrives once. No text metrics change. */
-@media (prefers-reduced-motion:no-preference) {
+/* The first visit arrives once. No text metrics change. Paper gets the page as it is, even right after it has loaded. */
+@media screen and (prefers-reduced-motion:no-preference) {
   html { scroll-behavior:smooth; }
   html:has(:focus-visible) { scroll-behavior:auto; }
   :root[data-intro="play"] :is(.profile-section,.document-panel > .shell) {

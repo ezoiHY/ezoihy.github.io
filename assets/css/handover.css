@@ -1,16 +1,61 @@
-/* Research vision: take a cup from a robot's hand.
-   The picture is transparent and stands on the page's own plate in both themes, like the arm further down.
-   assets/js/handover.js adds .is-live once the scene runs and .is-still when it cannot. */
+/* A cup stands at the end of the Research page, and it opens a room: my research vision, as something to try.
+   assets/js/cup.js opens and closes the room and carries the cup from one place to the other.
+   assets/js/handover.js adds .is-live to the stage once the scene runs and .is-still when it cannot. */
+
+/* ---- The cup. It stands on the footer as on a table, and its picture is the cup of the scene. ---- */
+.cup { --deep:9px; position:absolute; right:calc(var(--page-inset) + 4px); bottom:calc(-1 * var(--deep)); z-index:1; display:block; width:44px; aspect-ratio:268 / 386; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+.cup-picture { display:block; width:100%; height:100%; background:url("../img/handover/cup-light.webp") 0 0/100% 100% no-repeat; }
+:root[data-theme="dark"] .cup-picture { background-image:url("../img/handover/cup-dark.webp"); }
+/* Its shadow lies on the table and ends where the table does. */
+.cup::before { --dark:29 29 31; content:""; position:absolute; top:calc(100% - var(--deep)); left:4%; width:150%; height:17px; background:radial-gradient(closest-side,rgb(var(--dark) / 42%),rgb(var(--dark) / 14%) 62%,transparent) 0 22%/62% 58% no-repeat,radial-gradient(closest-side,rgb(var(--dark) / 13%),transparent) 100% 60%/92% 90% no-repeat; }
+:root[data-theme="dark"] .cup::before { --dark:0 0 0; }
+.cup::after { content:""; position:absolute; inset:-12px -14px -8px; }
+.cup:focus-visible { outline-offset:8px; border-radius:8px; }
+.cup.is-taken .cup-picture { visibility:hidden; }
+.cup.is-taken::before { opacity:0; }
+.cup-picture { transform-origin:50% 97%; }
+@media (prefers-reduced-motion:no-preference) {
+  .cup-picture { transition:transform .4s var(--motion-ease); }
+  .cup::before { transition:opacity .3s ease-out; }
+}
+@media (hover:hover) and (pointer:fine) {
+  /* It comes up a little under the pointer, ready to be taken. */
+  .cup:hover .cup-picture { transform:translateY(-5px) rotate(-5deg); }
+  .cup:hover::before { opacity:.62; }
+}
+.cup:active .cup-picture { transform:translateY(-2px) scale(.97); transition-duration:.1s; }
+
+/* ---- The room ---- */
+.cup-room { position:fixed; inset:0; width:100%; max-width:none; height:100%; max-height:none; margin:0; padding:0; border:0; outline:0; overflow:hidden auto; overscroll-behavior:contain; background:none; color:var(--ink); }
+.cup-room::backdrop { background:none; }
+.cup-room::before { content:""; position:fixed; inset:0; background:var(--surface); }
+/* It has the measures of the page below. */
+.cup-inside { position:relative; display:grid; align-content:center; gap:clamp(18px,3.2vh,30px); box-sizing:border-box; width:min(100% - 2 * var(--page-gutter),var(--measure) + 2 * var(--bleed)); min-height:100%; margin-inline:auto; padding-block:clamp(20px,3.6vh,32px); }
+.cup-words,.cup-inside figcaption { margin:0 var(--bleed); }
+.cup-words h2 { font:500 clamp(1.75rem,2.75vw,2.375rem)/1.1 var(--display); letter-spacing:-.04em; text-wrap:balance; }
+.cup-words p { padding-right:clamp(0px,1250px - 100vw,44px); color:var(--muted); font:400 clamp(1.0625rem,1.6vw,1.3125rem)/1.4 var(--display); letter-spacing:-.018em; text-wrap:pretty; }
+.vision-figure figcaption { margin-top:clamp(16px,2.8vh,26px); }
+.cup-close.icon-button { position:fixed; top:clamp(12px,1.6vw,22px); right:clamp(12px,1.8vw,26px); z-index:2; width:44px; height:44px; background:var(--plate); }
+.cup-flight { position:fixed; top:0; left:0; z-index:1; visibility:hidden; pointer-events:none; transform-origin:50% 50%; transition:none; }
+.is-moving .cup-flight { visibility:visible; }
+.is-moving .cup-inside { pointer-events:none; }
+:root[data-covered] body { overflow:hidden; }
+/* Where the cup is in the picture, whatever part of the picture is shown. */
+.handover-seat { position:absolute; top:39.22%; left:var(--middle); height:33.28%; aspect-ratio:268 / 386; translate:-29.1% 0; visibility:hidden; pointer-events:none; }
+
+/* ---- The stage. The picture is transparent and stands on the page's own plate in both themes, like the arm. ---- */
 .handover {
   --sight:var(--accent); --touch:#a34a00; --rule:color-mix(in srgb,var(--ink) 14%,transparent);
   position:relative; isolation:isolate; overflow:hidden; border-radius:var(--radius-panel);
   background:radial-gradient(74% 105% at 60% 42%,#fff,transparent) var(--plate); color:var(--ink); text-align:left;
 }
 :root[data-theme="dark"] .handover { --sight:#69b1ff; --touch:#ffb066; background:radial-gradient(74% 105% at 60% 42%,#26262a,transparent) var(--plate); }
-/* As tall as the stage of the directions, where both are at their widest. */
-.handover-view { position:relative; isolation:isolate; aspect-ratio:1122 / 580; -webkit-user-select:none; user-select:none; }
-.handover-view > canvas,.handover-still,.handover-still img { position:absolute; inset:0; display:block; width:100%; height:100%; }
-.handover-still img { object-fit:cover; }
+/* In a low window it is less tall, so that everything stays in sight. The picture goes by the height alone. As it gets
+   smaller, it moves to the right, away from the words: slide() in handover.js does the same with the live scene. */
+.handover-view { position:relative; isolation:isolate; container-type:size; width:100%; aspect-ratio:1122 / 580; max-height:max(340px,100vh - 14.5rem); -webkit-user-select:none; user-select:none; }
+.handover-view > * { --middle:calc(50% + max(0px,22.92% - 44.34cqh)); }
+.handover-view > canvas,.handover-still { position:absolute; inset:0; display:block; width:100%; height:100%; }
+.handover-still img { position:absolute; top:0; left:var(--middle); display:block; width:auto; max-width:none; height:100%; translate:-50% 0; }
 :root:not([data-theme="dark"]) .handover-still[data-still="dark"],:root[data-theme="dark"] .handover-still[data-still="light"] { display:none; }
 .is-live .handover-still { visibility:hidden; }
 .handover-view > canvas { opacity:0; touch-action:pan-y; }
@@ -44,12 +89,9 @@
 
 /* Controls keep their place while the scene loads, so nothing jumps when it arrives. */
 .handover:not(.is-live) :is(.handover-grab,.handover-note,.handover-trace) { visibility:hidden; }
-.handover:not(.is-live,.is-waiting) .handover-actions { visibility:hidden; }
+.handover:not(.is-live) .handover-actions { visibility:hidden; }
 .is-still :is(.handover-trace,.handover-actions) { display:none; }
 .is-live .handover-view > canvas { opacity:1; }
-/* Some way out of sight the scene gives its memory back, and the picture stands in for it. */
-.is-asleep .handover-view > canvas { opacity:0; }
-.is-asleep .handover-still { visibility:visible; }
 @media (prefers-reduced-motion:no-preference) { .is-arriving .handover-view > canvas { animation:arrive .5s linear; } .is-arriving .handover-still { animation:leave .5s linear; } }
 
 /* On a tablet the words, the chart and the buttons move below the picture. */
@@ -61,8 +103,10 @@
   .handover-trace { grid-row:1 / 3; grid-column:2; margin-top:0; }
   .handover-actions { align-self:end; }
 }
+@media (max-width:760px) { .cup-words h2 { padding-right:52px; } .cup-words p { padding-right:0; } }
 @media (max-width:560px) {
   .handover-view { aspect-ratio:1 / 1.04; }
+  .handover-seat { top:40.14%; height:33.38%; translate:-43.6% 0; }
   .handover-panel { display:block; padding:4px 20px 20px; }
   .handover-trace { margin-top:16px; }
   .handover-actions { margin-top:16px; }
@@ -70,10 +114,16 @@
 }
 @media (max-width:350px) { .handover-line { font-size:1rem; } .handover-panel .handover-why { min-height:2.9em; } }
 
-@media print {
-  .handover { background:none; color:inherit; border-radius:0; }
-  .handover-view { print-color-adjust:exact; -webkit-print-color-adjust:exact; }
-  .handover-view > :not(picture),.handover-trace,.handover-actions { display:none !important; }
-  .handover-panel { position:static; display:block; width:auto; padding:8px 0 0; }
-  .handover-panel .handover-why { color:inherit; }
+@media (forced-colors:active) {
+  .cup-close.icon-button,.handover-actions button { border:1px solid ButtonText; }
+  .handover-note::before,.handover-note::after { forced-color-adjust:none; }
+}
+/* On paper there is no cup to take. */
+@media print { .cup,.cup-room { display:none !important; } }
+/* Without scripts the address of the room shows what is in it, at the end of the page. */
+@media (scripting:none) {
+  .cup:has(+ .cup-room:target) { visibility:hidden; }
+  .cup-room:target { position:static; display:block; height:auto; margin-top:var(--section-gap); overflow:visible; }
+  .cup-room:target::before,.cup-close { display:none; }
+  .cup-room:target .cup-inside { width:auto; min-height:0; margin-inline:calc(-1 * var(--bleed)); padding:0; }
 }

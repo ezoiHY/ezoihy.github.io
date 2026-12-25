@@ -228,6 +228,7 @@
   .is-smooth .insertion-more { transition:grid-template-rows .55s var(--motion-ease),margin-top .55s var(--motion-ease),opacity .4s ease .1s; }
   .is-smooth .insertion-more:not(.is-open) { transition:grid-template-rows .55s var(--motion-ease),margin-top .55s var(--motion-ease),opacity .2s ease,visibility 0s .55s; }
 }
+@media screen and (min-width:1000px) { .direction-tabs a { padding:0 20px; font-size:1.0625rem; letter-spacing:-.018em; } }
 /* Here the names need the whole row. */
 @media screen and (max-width:890px) and (scripting:enabled) { .direction-arrows { display:none; } }
 @media screen and (min-width:761px) and (scripting:enabled) {
@@ -244,16 +245,24 @@
   .direction-buttons button { padding:0 13px; }
   .direction-film { right:clamp(20px,3vw,34px); }
 }
-/* ---- Narrower screens: the words come first, then the picture, then what can be done with it ---- */
+/* ---- Narrower screens: one line, then the picture and what can be done with it, then the rest of the words ---- */
 @media (max-width:760px) {
-  .directions { --backdrop:radial-gradient(110% 60% at 55% 55%,var(--pool),transparent) var(--plate); }
-  .direction { min-height:0; padding-bottom:22px; }
-  .direction-copy { width:auto; margin:28px 24px 0; }
+  .directions { --backdrop:radial-gradient(110% 60% at 55% 40%,var(--pool),transparent) var(--plate); }
+  .direction { min-height:0; padding-bottom:20px; }
+  .direction-copy { display:contents; }
+  .direction-copy > h3 { margin:28px 24px 0; }
+  .direction-copy > p { position:relative; z-index:1; order:3; margin-inline:24px; }
+  .direction-copy .direction-lead { order:0; }
+  .direction-copy .direction-lead + p { margin-top:18px; }
+  .direction-copy .direction-links { margin-top:4px; }
+  :is(.direction-view,.direction-film) { order:1; }
+  :is(.direction-controls,.direction-play) { order:2; }
   /* The directions are equally tall on the stage, so the pictures take what the words leave. */
   .direction-view { position:relative; inset:auto; flex:1 0 auto; aspect-ratio:1 / .9; }
   [data-hands] :is(canvas:first-of-type,.direction-still img) { --fade:linear-gradient(transparent,#000 9%,#000 80%,transparent 99%); -webkit-mask-image:var(--fade); mask-image:var(--fade); }
   .directions .direction-view .direction-still img { top:52%; left:0; width:100%; translate:0 -52%; }
   .insertion-view { aspect-ratio:1 / .98; margin-top:-6px; }
+  [data-hands] .direction-view { margin-top:14px; }
   .direction-controls { align-self:stretch; max-width:none; margin:4px 24px 0; padding-top:0; }
   .direction-view + .direction-controls { margin-top:14px; }
   .insertion-view + .direction-controls { margin-top:4px; }
@@ -261,9 +270,12 @@
   .segments span { padding:0 8px; }
   .segments legend { width:100%; }
   .direction-buttons button { flex:1; padding:0 12px; white-space:nowrap; }
-  .direction-play { top:auto; right:24px; bottom:16px; }
-  .direction-hint { padding:10px 60px 0 0; margin-top:4px; min-height:40px; }
+  /* It stands at the end of the line below the buttons. */
+  .direction-play { position:relative; right:auto; bottom:auto; align-self:flex-end; margin:-44px 24px 0 0; }
+  .direction-hint { min-height:44px; margin-top:8px; padding:12px 60px 12px 0; }
   .direction-film { position:static; width:auto; margin:auto 24px; padding-top:22px; translate:none; }
+  /* The robot walks in the middle of the film, so it can be shown larger here. */
+  .direction-film video { aspect-ratio:4 / 3; object-position:46% 50%; }
   .direction-steps { margin-inline:0; }
   [data-instruct] .direction-controls { margin-top:14px; }
   [data-instruct] .direction-hint { padding-right:0; }
@@ -284,6 +296,7 @@
   /* The names run off the screen, and a finger moves the stage. */
   .direction-bar { margin-inline:calc(-1 * var(--page-gutter)); }
   .direction-tabs { padding-inline:var(--page-gutter); }
+  .direction-copy .direction-lead { margin-top:26px; }
 }
 @media (max-width:760px) and (scripting:none) { .direction-controls { display:none; } }
 /* Below this the words of the close-up stand above it, and it is as tall as the two together. */
@@ -298,9 +311,11 @@
 }
 @media print {
   .direction-bar,.direction-view,.insertion-cut,.insertion-readings,.direction-controls,.direction-play,.direction-closer,.insertion-marker,.direction-film { display:none; }
-  .directions { gap:0; }
+  /* A grid breaks across sheets where a column of boxes would leave the first one empty. */
+  .directions { display:grid; gap:0; }
   .direction,.insertion-more,.insertion-tiles,.insertion-tiles > div { display:block; min-height:0; margin:0 0 20px; overflow:visible; border-radius:0; background:none; }
-  .direction-copy { width:auto; margin:0; }
+  .direction-copy { display:block; width:auto; margin:0; }
+  .direction-copy > :is(h3,p) { margin-inline:0; }
   .insertion-words,.insertion-close .insertion-words { width:auto; padding:0; }
   .insertion-learning { break-inside:avoid; }
   .insertion-senses { margin-inline:0 !important; }

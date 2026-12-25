@@ -2,6 +2,7 @@
  * and words that came with the page. They stay where there is no WebGL2 or graphics card. `more` belongs to the same
  * scene but stands somewhere else, so it is told the same things. Files are fetched as soon as they may be needed, but
  * a scene is only put together once the stage rests, so that this never costs its movement a picture. */
+import { covered } from './loop.js';
 import { rest } from './switcher.js';
 
 export function prepare(stage, { what, play, controls, more, bring }) {
@@ -25,7 +26,8 @@ export function prepare(stage, { what, play, controls, more, bring }) {
     };
     play.addEventListener('click', ask); controls.addEventListener('click', ask); return;
   }
-  // The switcher says when a direction is about to be shown. One that flies past while the stage moves on is not asked for.
-  new IntersectionObserver((entries, watcher) => { if (entries.some(entry => entry.isIntersecting) && !stage.inert) { watcher.disconnect(); load(); } }, { rootMargin: '240px 0px' }).observe(stage);
+  // The switcher says when a direction is about to be shown, and cup.js when it can be seen again. One that flies past while
+  // the stage moves on is not asked for.
+  new IntersectionObserver((entries, watcher) => { if (entries.some(entry => entry.isIntersecting) && !stage.inert && !covered()) { watcher.disconnect(); load(); } }, { rootMargin: '240px 0px' }).observe(stage);
   stage.addEventListener('soon', () => { load(); stage.live?.loop.look(); });
 }

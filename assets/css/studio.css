@@ -140,7 +140,7 @@ kbd { padding:1px 5px; border:1px solid var(--line); border-radius:5px; backgrou
 }
 .split { display:grid; grid-template-columns:var(--split); align-items:first baseline; gap:var(--split-gap); }
 @media (max-width:760px) { .split { grid-template-columns:minmax(0,1fr); gap:14px; } }
-@media print { .split { display:block; } }
+@media print { .split { display:block; } .split > * + * { margin-top:12px; } }
 .shell { width:calc(100% - 48px); max-width:var(--measure); margin-inline:auto; }
 .document-panel > .shell { width:100%; max-width:none; }
 .main-shell { padding:0; min-height:0; }

@@ -135,7 +135,7 @@ This version aims for a more refined, premium look, with Apple's and OpenAI's si
 | Text on the sky | Secondary text uses `--on-sky` and `--on-sky-large`, which keep 4.5:1 (3:1 from 24px up) against the photograph at every hour. |
 | Plates | The timeline, writing cards, engineering notes, related projects and footer sit on `--plate`. A picture inside a plate uses a smaller, concentric corner. |
 | Width | Text keeps to 930px. On wide screens the stages of the Research page, the timeline and the writing cards reach up to 96px past it (`--bleed`). |
-| Research vision | The question stands beside the name of the page, with its example below in the size of an introduction. Nothing waits to be revealed. |
+| Research vision | The question is set as a heading, with its example beside it in the size of an introduction. Since December 25 both are [behind a cup](#the-cup--december-25-2026). |
 | Page load | Safari styles a page once before its stylesheets apply, so links, buttons and timeline bars used to fade in from the browser's defaults. The inline head script marks the page `data-loading`, which holds transitions until two frames after the document is ready. |
 | Controls | Buttons, filters and tags are pills. One dark button leads a group; the others are light. The Projects toolbar and the mobile menu are the only glass. |
 
@@ -158,7 +158,7 @@ A third round took the glow out. The person's hand had been a cloud of blue poin
 
 A fourth round took the backdrop away. The scene had been a dark box in both themes, while the robot arm on the Research page stood on the page itself. The handover is transparent now too, and stands on the same gray plate. It has two sets of lamps: a bright room, reflected by the robot and the water, on the light theme, and the soft lamps in the dark from before on the dark one. A change of theme changes the light within half a second.
 
-The scene stood on the homepage at first. On December 25 it moved to the Research page, where it opens the vision, and the person's hand was made anew. See [pages and hands](#pages-and-hands--december-25-2026).
+The scene stood on the homepage at first. On December 25 it moved to the Research page, where it opened the vision, and the person's hand was made anew. See [pages and hands](#pages-and-hands--december-25-2026). Later that day it became something to find, [behind a cup](#the-cup--december-25-2026) at the end of the page.
 
 | Situation | Response |
 | --- | --- |
@@ -262,7 +262,7 @@ The page also got one grid. From its top to its end, headings and names stand in
 | Slow devices | Less sharpness first, then the pictures. |
 | Without the scene | Pictures without buttons. Without JavaScript and on paper the directions stand below each other, the names are links and the film is an ordinary video. |
 
-The hands are those of the handover further up the page, drawn by the same code, so most of what they need is there already. `assets/js/switcher.js` moves the stage. `assets/js/loop.js` keeps all live directions going, and slows them down, by the same rules.
+The hands are those of the handover, drawn by the same code, so whoever has seen one of the two has most of what the other needs. `assets/js/switcher.js` moves the stage. `assets/js/loop.js` keeps all live directions going, and slows them down, by the same rules.
 
 ### Validation
 
@@ -278,7 +278,7 @@ The hands are those of the handover further up the page, drawn by the same code,
 
 ## Pages and hands — December 25, 2026
 
-The person's hand in both scenes did not look like a hand, and one page had to carry interests, papers and demos at once. This round gives the site a simpler order: a calm homepage, a Research page about interests and vision only, publications on a page of their own, and the demos among the projects.
+The person's hand in both scenes did not look like a hand, and one page had to carry interests, papers and demos at once. This round gives the site a simpler order: a calm homepage, a Research page about interests and vision only, publications on a page of their own, and the demos among the projects. What it says about the handover at the top of the Research page held until later that day: see [the cup](#the-cup--december-25-2026).
 
 | Element | Treatment |
 | --- | --- |
@@ -302,3 +302,28 @@ The person's hand in both scenes did not look like a hand, and one page had to c
 - Load, as the median of five local runs on an emulated slow line, against the version before in the same runs. Largest contentful paint on a 2x desktop: homepage 376 ms (380), Research 528 (536), Projects 464 (508). On a 3x phone with its processor slowed four times: 284 (292), 444 (480) and 464 (448).
 - Layout shift: none on the homepage, Publications and Projects, where the filters used to push the first year down by up to 152px. On Research it is none on a phone and .0014 on a desktop, where the words on the stage change. In a browser without a graphics card it is up to .02, because the buttons of the handover disappear.
 - Safari's engine: the handover, all directions, switching and the closer look work without errors at desktop and phone size, at 60 frames a second. Firefox and real phones were not tested.
+
+## The cup — December 25, 2026
+
+The handover stood at the top of the Research page, so visitors met a cup before they met any research. The page opens with the directions now, each with its own demonstration, and the handover has become something to find.
+
+| Element | Treatment |
+| --- | --- |
+| First screen | The title with one sentence, the names of the directions, and the whole stage below them at 1440 by 900 pixels. On a phone the first line about a direction, its picture and its controls come before the longer text, so every demonstration is on the first screen there too. |
+| The cup | A picture of the cup from the scene, 44px wide, stands on the edge of the footer as on a table. It rocks once when it comes into view and lifts under the pointer. Nothing else points at it. |
+| Taking it | The page gives way to a room with the question, its example and the handover. The cup flies from the footer into the robot's hand, up first and then across, on springs that do not overshoot. The hands appear around it once it has arrived, and the live scene takes over from the picture without a jump. |
+| Putting it back | The cross, Esc, a press beside the stage and Back close the room. The cup flies back from wherever it was in the scene at that moment, in 620 ms against 760 on the way in. The scene lets go of it in the same picture, so there is never a second cup. |
+| Turning round | Both ways can be turned round while they last, and go on from where things are. |
+| Address | `/research/#vision` opens the room at once. The way there and back is one step in the history of the browser. |
+| Low windows | The room fits without scrolling from 600px of height on: the stage gets less tall, and what it shows moves away from the words. |
+| Below the room | Everything on the page rests while the room covers it, and gives its memory back after four seconds. The directions wake up before the cup sets off for the footer, so this costs its flight no picture. |
+| Reduced motion | The room fades in and out. Nothing flies, rocks or lifts. |
+
+### Validation
+
+- `scripts/check_browser.cjs`, all groups, and the five live ones with a graphics card and without. New is `AUDIT_CHECKS=cup`: every way into the room and out of it with mouse, finger, keyboard, search and history, turning round on both ways, focus, memory, and reduced motion. The layout check compares the room with the page below it at ten widths, and makes sure that it needs no scrolling at 1920 × 940, 1440 × 789, 1366 × 657, 1280 × 720 and 1280 × 600 pixels. `scripts/check_portfolio_flows.cjs`, `scripts/check_site.py` and the unit suites pass, and the three layout overrides are acknowledged.
+- The picture of the cup against the live one: 0 pixels apart where it lands, at every size measured.
+- Frame pace on the development Mac at 2x on a 1440px desktop and 3x at phone size: 60 frames a second while the room opens, comes to life, stays open, closes and opens again. Two of about 1,700 frames were late, and no task took longer than 50 ms.
+- Opening the Research page, as the median of five local runs on an emulated 20 Mbit/s line, against the version before in the same runs: 762 KB instead of 882 on the desktop and 543 instead of 650 on a phone. Largest contentful paint 276 ms (284) and 276 (268). The first live scene runs after 797 ms (862) and 714 (766). Layout shift is none on both; it was .0015 on the desktop.
+- Paper: the Research page takes two sheets and starts on the first. A page printed right after it had loaded came out pale, because its entrance was still going on. Entrances are for screens only now.
+- Safari's engine: opening, closing and turning round work without errors at desktop and phone size, in both themes. Firefox and real phones were not tested.

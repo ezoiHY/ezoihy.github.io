@@ -1,44 +1,25 @@
-/* The Research page: what I want robots to do, with something to try, then my research directions. Both parts are set the
-   same way: a title on the left, what there is to say on the right, and a stage below. The stages are styled in
-   handover.css and directions.css. */
+/* The Research page: my research directions, each with something to try. The title is on the left, what there is to say on
+   the right, and the stage below. The stage is styled in directions.css, and the cup at the end of the page in handover.css. */
 
-/* ---- The title shares its row with the vision, so the handover is on the first screen. ---- */
-.document-panel:has(.research-heading) { --crumb-gap:clamp(12px,1.8vw,24px); }
-.document-panel .breadcrumbs:has(+ .research-heading) { min-height:44px; margin-bottom:var(--crumb-gap); padding-right:14rem; }
-.research-heading.shell { position:relative; margin-bottom:clamp(26px,2.8vw,40px); }
-.vision h2 { margin:0; font:500 clamp(1.75rem,3.35vw,2.625rem)/1.1 var(--display); letter-spacing:-.042em; text-wrap:balance; }
-.vision p,.research-row p { font:400 clamp(1.0625rem,1.6vw,1.3125rem)/1.4 var(--display); letter-spacing:-.018em; text-wrap:pretty; }
-.vision p { margin-top:clamp(8px,1vw,13px); color:var(--on-sky); }
-.research-jumps { position:absolute; right:0; bottom:calc(100% + var(--crumb-gap)); display:flex; gap:0 24px; }
-.research-jumps a { display:inline-flex; align-items:center; min-height:44px; color:var(--on-sky); font:500 .875rem/1.3 var(--system); letter-spacing:-.01em; }
-
-.research-page > section + section { margin-top:var(--section-gap); }
-:is(.research-page,.research-heading) [id] { scroll-margin-top:clamp(20px,5vh,48px); }
-.research-row { margin-bottom:clamp(20px,2.7vw,36px); }
-.research-row h2 { margin:0; font:var(--section-font); letter-spacing:var(--section-spacing); }
-.research-row p { color:var(--muted); }
-
-/* ---- The handover, as wide as the stage of the directions ---- */
-.vision-figure { margin:0 calc(-1 * var(--bleed)); }
-.vision-figure figcaption { margin:clamp(20px,2.4vw,28px) var(--bleed) 0; }
+/* ---- The title and the names of the directions are set close together, so the stage is on the first screen. ---- */
+.document-panel .breadcrumbs:has(+ .research-heading) { min-height:44px; margin-bottom:clamp(6px,1vw,14px); }
+.research-heading.shell { align-items:last baseline; margin-bottom:clamp(20px,2.1vw,30px); }
+.document-panel .research-heading > p { margin:0; font:400 clamp(1.0625rem,1.6vw,1.3125rem)/1.4 var(--display); letter-spacing:-.018em; text-wrap:pretty; }
+.research-page [id] { scroll-margin-top:clamp(20px,5vh,48px); }
+/* The address of all directions leads to the top of the page. */
+#research-interests { scroll-margin-top:60vh; }
 
 /* ---- Where a demonstration comes from ---- */
 .fine-print { display:grid; grid-template-columns:var(--split); align-content:start; gap:10px var(--split-gap); font:var(--label-font); letter-spacing:var(--label-spacing); }
 .fine-print :is(h3,h4) { margin:0; color:var(--ink); font:500 .875rem/1.45 var(--system); letter-spacing:inherit; }
 .fine-print p { grid-column:2; grid-row:1 / span 2; margin:0; color:var(--muted); font:inherit; letter-spacing:inherit; text-wrap:pretty; }
 
-@media (hover:hover) and (pointer:fine) {
-  .research-jumps a:hover { color:var(--ink); text-decoration:none; }
-}
 @media (max-width:760px) {
-  .document-panel .breadcrumbs:has(+ .research-heading) { padding-right:9rem; }
-  .research-jumps { gap:0 18px; }
-  .research-row { gap:10px; }
+  .research-heading.shell { gap:10px; margin-bottom:16px; }
   .fine-print { grid-template-columns:minmax(0,1fr); gap:4px; }
   .fine-print p { grid-area:auto; }
 }
 @media print {
-  .research-jumps { display:none; }
+  .document-panel .research-heading > p { margin-top:8px; }
   .fine-print { display:block; margin:0 0 12px; break-inside:avoid; }
-  .vision-figure { margin:0; break-inside:avoid; }
 }

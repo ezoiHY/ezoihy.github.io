@@ -143,23 +143,25 @@ async function homePage(page) {
   const { hero, window, ends } = await page.evaluate(() => { const part = document.querySelector('.profile-section'), { bottom } = part.getBoundingClientRect(); return { hero: bottom + scrollY, window: innerHeight, ends: Math.max(...[...part.querySelectorAll('.profile-links a, .profile-portrait')].map(e => e.getBoundingClientRect().bottom)) + scrollY }; });
   assert.ok(Math.abs(hero - window) < 2, `The first screen ends at ${hero} of ${window}`); assert.ok(ends < window - 24, `The way on ends at ${ends} of ${window}`);
   assert.equal(await page.locator('.home-page :is([data-project-url],[data-quick-trigger],video,canvas)').count(), 0);
-  assert.equal(await page.locator('.home-question a').getAttribute('href'), '/research/'); assert.match(await page.locator('.home-question h2').textContent(), /\?$/);
+  assert.equal(await page.locator('.home-question a').getAttribute('href'), '/research/#vision'); const question = await page.locator('.home-question h2').textContent(); assert.match(question, /\?$/);
   assert.equal(await page.locator('.profile-links a[href^="mailto:"]').getAttribute('href'),
     await page.locator('.home-contact a[href^="mailto:"]').getAttribute('href'));
   assert.ok(await page.locator('.profile-links a[download]').isVisible());
   await page.locator('.profile-primary-link').click();
   await page.waitForURL(origin + '/research/');
-  // The question and the demonstration that goes with it are on the first screen. The directions come after it.
-  const seen = await page.evaluate(() => Object.fromEntries(['.vision h2', '.vision p', '.handover-view', '.directions'].map(part => { const { top, bottom } = document.querySelector(part).getBoundingClientRect(); return [part, { top, bottom }]; })));
-  for (const part of ['.vision h2', '.vision p']) assert.ok(seen[part].top > 0 && seen[part].bottom < page.viewportSize().height, part);
-  assert.ok(seen['.handover-view'].bottom < page.viewportSize().height + 1, 'The whole demonstration fits below the question'); assert.ok(seen['.directions'].top > seen['.handover-view'].bottom);
-  await page.goBack();
-  await page.waitForURL(origin + '/');
+  // The directions and the whole demonstration of the first one are on the first screen. The cup stands at the end of the page, and its room is closed.
+  const seen = await page.evaluate(() => ['.direction-tabs', '.direction-lead', '.insertion-view'].map(part => { const { top, bottom } = document.querySelector(part).getBoundingClientRect(); return { part, top, bottom }; }));
+  for (const { part, top, bottom } of seen) assert.ok(top > 0 && bottom < page.viewportSize().height + 1, `${part} goes from ${top} to ${bottom}`);
+  assert.equal(await page.locator('.cup-room').evaluate(room => room.open), false); assert.ok(await page.evaluate(() => { const cup = document.querySelector('.cup').getBoundingClientRect(), foot = document.querySelector('.site-footer').getBoundingClientRect(); return cup.top < foot.top && cup.bottom > foot.top && cup.bottom < foot.top + 20; }), 'The cup stands on the edge of the footer');
+  await page.goBack(); await page.waitForURL(origin + '/');
+  // The question leads straight into the room, and the way back out of it.
+  await page.locator('.home-question a').click(); await page.waitForURL(origin + '/research/#vision'); await page.locator('.cup-room[open]').waitFor(); assert.equal(await page.locator('.cup-room h2').textContent(), question); assert.ok(await page.locator('.handover-view').isVisible());
+  await page.goBack(); await page.waitForURL(origin + '/');
 }
 
 /* The handover, the robot arm and the hands need a graphics card. A browser without one shows their pictures and words
  * instead, so these check whichever of the two the browser gives, and then the pictures on their own. To check
- * the scenes themselves: BROWSER_EXECUTABLE=/path/to/full/chrome AUDIT_CHECKS=handover,insertion,directions,switching. */
+ * the scenes themselves: BROWSER_EXECUTABLE=/path/to/full/chrome AUDIT_CHECKS=handover,cup,insertion,directions,switching. */
 const desktop = { viewport: { width: 1440, height: 1000 } }, phone = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: browserName !== 'firefox' };
 const withoutGraphics = () => { delete window.WebGL2RenderingContext; };
 function sceneVisits(browser, label, route, selector, result) {
@@ -182,7 +184,7 @@ function sceneVisits(browser, label, route, selector, result) {
   };
 }
 async function handover(browser) {
-  const result = {}, visit = sceneVisits(browser, 'handover', '/research/', '[data-handover]', result);
+  const result = {}, visit = sceneVisits(browser, 'handover', '/research/#vision', '[data-handover]', result);
   const picture = async (page, stage) => {
     // The one in the colours of the page
     const poster = stage.locator('.handover-still[data-still="dark"] img');
@@ -241,10 +243,10 @@ async function handover(browser) {
     if (!live) return;
     const state = wanted => page.waitForFunction(wanted => document.querySelector('[data-handover]').dataset.state === wanted, wanted), lost = () => stage.evaluate(e => e.handover.story.water.lost * 1e6);
     await state('free'); await state('hold'); assert.equal(await lost(), 0, 'The opening spills nothing');
-    // Down at the directions it gives its memory back and the picture stands in. On the way back it goes on where it was.
-    const wide = () => stage.locator('.handover-view > canvas').evaluate(c => c.width), still = stage.locator('.handover-still[data-still="dark"]'); assert.ok(await wide() > 200); assert.equal(await still.isVisible(), false);
-    await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; scrollTo(0, document.documentElement.scrollHeight); }); await page.locator('[data-handover].is-asleep').waitFor(); assert.ok(await wide() < 20); assert.ok(await still.isVisible());
-    await stage.scrollIntoViewIfNeeded(); await page.locator('[data-handover]:not(.is-asleep)').waitFor(); assert.ok(await wide() > 200); assert.equal(await still.isVisible(), false); assert.equal(await stage.getAttribute('data-state'), 'hold');
+    // Closed, the room gives its memory back. Whoever takes the cup again finds the robot holding it, wherever it was before.
+    const wide = () => stage.locator('.handover-view > canvas').evaluate(c => c.width); assert.ok(await wide() > 200); assert.equal(await stage.locator('.handover-still[data-still="dark"]').isVisible(), false);
+    await during(page, () => stage.locator('button').first().click(), 'free'); await page.locator('.cup-close').click(); await page.locator('.cup-room:not([open])').waitFor({ state: 'attached' }); await page.waitForFunction(() => document.querySelector('.handover-view > canvas').width < 20);
+    await page.locator('.cup').click(); await page.waitForFunction(() => { const room = document.querySelector('.cup-room'); return room.open && !room.matches('.is-moving'); }); assert.ok(await wide() > 200); await state('hold'); assert.equal(await stage.locator('button').first().textContent(), 'Take the cup');
     // Shaken, a full cup spills. Handed back, it fills up again.
     const take = stage.locator('button').first(); await during(page, () => take.click(), 'free'); await page.waitForTimeout(1500);
     await during(page, () => shake(page, stage), 'spill'); assert.ok(await lost() > 15, `Only ${await lost()} ml ran over`);
@@ -253,6 +255,44 @@ async function handover(browser) {
     await state('hold'); assert.equal(await lost(), 0, 'The cup is full again');
   });
   await visit('without-graphics', desktop, withoutGraphics, async (page, stage, live) => { assert.equal(live, false); await picture(page, stage); });
+  return result;
+}
+
+/* The cup at the end of the Research page and the room it opens: every way in, every way out, and changing one's mind on the way. */
+async function cupRoom(browser) {
+  const result = {}, visit = async (name, options, run) => {
+    const context = await browser.newContext({ colorScheme: 'light', ...options }), page = await context.newPage(), errors = []; page.setDefaultTimeout(15000); page.on('pageerror', error => errors.push(error.message));
+    const now = () => page.evaluate(() => { const room = document.querySelector('.cup-room'), cup = document.querySelector('.cup'), { activeElement: focus } = document; return { open: room.open, hash: location.hash, away: getComputedStyle(cup.firstElementChild).visibility === 'hidden', covered: 'covered' in document.documentElement.dataset, focus: focus === cup ? 'cup' : room.contains(focus) ? 'room' : focus.localName, ring: focus.matches(':focus-visible'), y: Math.round(scrollY) }; });
+    const open = async () => { await page.waitForFunction(() => { const room = document.querySelector('.cup-room'); return room.open && !room.matches('.is-moving') && location.hash === '#vision' && !room.getAnimations({ subtree: true }).some(part => part.playState === 'running'); }); const { away, covered, focus } = await now(); assert.deepEqual([away, covered, focus], [true, true, 'room'], 'The cup is in the room, and so is the focus'); };
+    const shut = async () => { await page.waitForFunction(() => !document.querySelector('.cup-room').open && !location.hash); const { away, covered } = await now(); assert.deepEqual([away, covered], [false, false], 'The cup is back, and the page can be used again'); };
+    const take = () => page.locator('.cup')[options.hasTouch ? 'tap' : 'click'](), down = () => page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+    try { await page.goto(origin + '/research/', { waitUntil: 'load' }); await down(); await run({ page, now, open, shut, take, down }); assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0); assert.deepEqual(errors, []); result[name] = 'every way in and out'; } finally { await context.close(); }
+  };
+  const ways = async ({ page, now, open, shut, take, down }) => {
+    const { y } = await now(), beside = page.viewportSize().width < 600 ? [6, 420] : [10, 300];
+    await take(); await open(); assert.equal((await now()).ring, false, 'Whoever points at things needs no ring around the cross'); await page.screenshot({ path: path.join(output, `cup-room-${page.viewportSize().width}.png`) });
+    await page.keyboard.press('Escape'); await shut(); assert.deepEqual([(await now()).focus, (await now()).y], ['cup', y], 'The page is where it was');
+    await page.goForward(); await open(); await page.goBack(); await shut();
+    await take(); await open(); await page.locator('.cup-close').click(); await shut();
+    await take(); await open(); await page.locator('.cup-words p').click(); await page.waitForTimeout(80); assert.ok((await now()).open, 'The words are part of the room'); await page.mouse.click(...beside); await shut();
+    // Turned round before it has arrived, both ways.
+    await take(); await page.waitForTimeout(120); await page.keyboard.press('Escape'); await shut();
+    await take(); await open(); await page.keyboard.press('Escape'); await page.waitForTimeout(90); await page.goForward(); await open(); await page.goBack(); await shut();
+    // By keyboard, and with the search, which closes the room and finds it again.
+    await page.locator('.cup').focus(); await page.keyboard.press('Enter'); await open(); assert.ok((await now()).ring); await page.keyboard.press('Tab'); assert.equal((await now()).focus, 'room', 'The focus stays inside');
+    await page.keyboard.press('Control+k'); await page.waitForFunction(() => document.querySelector('#search-dialog').open); await shut(); await page.locator('#site-search').fill('let go'); assert.equal(await page.locator('.search-result strong').first().textContent(), await page.locator('.cup-room h2').textContent());
+    await page.keyboard.press('Enter'); await open(); await page.keyboard.press('Escape'); await shut();
+    // The address opens it before the page has finished loading. Closed, it leaves the top of the page and a clean address.
+    await page.goto('about:blank'); await page.goto(origin + '/research/#vision', { waitUntil: 'domcontentloaded' }); assert.ok((await now()).open); await page.waitForLoadState('load'); await open(); await page.reload({ waitUntil: 'load' }); await open(); await page.locator('.cup-close').click(); await shut(); assert.equal((await now()).y, 0);
+  };
+  await visit('desktop', { viewport: { width: 1440, height: 900 } }, ways); await visit('phone', phone, ways); await visit('without motion', { viewport: { width: 1280, height: 720 }, reducedMotion: 'reduce' }, ways);
+  // One thing at a time: while the room is open nothing below it moves or keeps its pictures, and the other way round.
+  await visit('memory', desktop, async ({ page, open, shut, take }) => {
+    await page.locator('[data-insertion]:is(.is-live,.is-still)').waitFor(); if (!await page.locator('[data-insertion].is-live').count()) return;
+    const width = part => page.evaluate(part => document.querySelector(part).width, part), small = part => page.waitForFunction(part => document.querySelector(part).width < 20, part), arm = '.insertion-view canvas', hands = '.handover-view > canvas';
+    assert.ok(await width(arm) > 200); await take(); await open(); await page.locator('[data-handover].is-live').waitFor(); await small(arm); assert.ok(await width(hands) > 200);
+    await page.locator('.cup-close').click(); await shut(); await page.waitForFunction(part => document.querySelector(part).width > 200, arm); await small(hands);
+  });
   return result;
 }
 
@@ -367,8 +407,8 @@ async function directions(browser) {
     await camera.uncheck({ force: true }); await until(page, '!hands.eye && hands.band && hands.shown.camera < .02 && hands.shown.band > .98'); await band.uncheck({ force: true }); await until(page, none); const rest = await page.evaluate(async () => [...(await import('/assets/js/hands/poses.js')).ROBOTS.rest]), resting = 'value.every((v, i) => Math.abs(hands.robot.joints[i] - v) < .03)'; await until(page, resting, rest);
     const shown = await stage.evaluate(e => e.live.hands.cue); await until(page, 'hands.cue !== value', shown); await page.waitForTimeout(1100); await until(page, resting, rest); await camera.check({ force: true }); await until(page, '!hands.band && hands.eye && hands.shown.camera > .98 && hands.shown.band < .02'); await band.check({ force: true }); await until(page, both);
     await stage.getByRole('button', { name: 'Pause the hands' }).click(); const clock = await stage.evaluate(e => e.live.hands.clock); await page.waitForTimeout(300); assert.equal(await stage.evaluate(e => e.live.hands.clock), clock); await stage.getByRole('button', { name: 'Run the hands' }).click(); await until(page, 'hands.clock > value', clock);
-    // Out of sight both canvases give their memory back and the picture stands in. On the way back they are there before they can be seen.
-    const sizes = () => stage.locator('canvas').evaluateAll(all => all.map(c => c.width)); await page.setViewportSize({ width: 1440, height: 640 }); await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; scrollTo(0, 0); }); await page.locator('[data-hands].is-asleep').waitFor(); assert.ok(Math.max(...await sizes()) < 20); await stage.scrollIntoViewIfNeeded(); await page.locator('[data-hands]:not(.is-asleep)').waitFor(); assert.ok(Math.min(...await sizes()) > 200);
+    // Out of sight, at the end of the page in a low window, both canvases give their memory back and the picture stands in. On the way back they are there before they can be seen.
+    const sizes = () => stage.locator('canvas').evaluateAll(all => all.map(c => c.width)); await page.setViewportSize({ width: 1440, height: 360 }); await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; scrollTo(0, document.documentElement.scrollHeight); }); await page.locator('[data-hands].is-asleep').waitFor(); assert.ok(Math.max(...await sizes()) < 20); await stage.scrollIntoViewIfNeeded(); await page.locator('[data-hands]:not(.is-asleep)').waitFor(); assert.ok(Math.min(...await sizes()) > 200);
   });
   await visit('phone', phone, null, async (page, stage, live) => {
     if (!live) { await picture(page, stage); return; }
@@ -833,14 +873,17 @@ async function mediaFrames(browser) {
       // A short page still reaches the bottom of the window. On wide screens the papers stand beside what they are, on narrow ones below it.
       assert.ok(tall > 900 || Math.abs(foot - 900) < 1, `${width}px: the page ends at ${foot}`); assert.ok(width > 760 ? first.left > left.right : first.top >= left.bottom, `${width}px: the papers are at ${first.left}, ${first.top}`);
     }
+    // The room has the measures of the page below it: the same stage in the same place, and words that begin on the same lines (a large title reaches a little past its line, so that its first letter stands on it). In a low window only the stage is less tall, so that nothing has to be scrolled.
+    const stages = new Map(), beginnings = parts => page.evaluate(parts => parts.map(part => { const node = document.querySelector(part); return node.getBoundingClientRect().left - parseFloat(getComputedStyle(node).marginLeft); }), parts), all = [...widths, 761, 760, 560, 412, 375];
+    await visit('/research/#vision'); await page.locator('.cup-room[open]').waitFor();
+    for (const width of all) { await page.setViewportSize({ width, height: 900 }); stages.set(width, { ...await page.locator('.handover-view').boundingBox(), starts: await beginnings(['.cup-words h2', '.cup-words p', '.vision-figure figcaption p']) }); if (width > 560 && width <= 940) await measure('.handover-view', false); }
+    for (const [width, height] of [[1920, 940], [1440, 789], [1280, 720], [1366, 657], [1280, 600]]) { await page.setViewportSize({ width, height }); const { tall, stage } = await page.locator('.cup-room').evaluate(room => ({ tall: room.scrollHeight - room.clientHeight, stage: room.querySelector('.handover-view').offsetWidth })); assert.ok(tall <= 0 && Math.abs(stage - 1122) < 1, `${width}x${height}: the room is ${tall}px too tall, and its stage ${stage}px wide`); }
     await visit('/research/'); await page.locator('.direction-closer').click(); await page.locator('.insertion-more.is-open').waitFor();
-    for (const width of [...widths, 761, 760, 560, 412, 375]) {
+    for (const width of all) {
       await page.setViewportSize({ width, height: 900 });
-      // The two stages are equally wide, and equally tall as long as their words stand on them. In between, the handover has the shape of every other picture.
-      const [cup, stage] = await Promise.all(['.handover-view', '.direction-track'].map(part => page.locator(part).boundingBox())); assert.ok(Math.abs(cup.width - stage.width) < 1 && Math.abs(cup.x - stage.x) < 1, `${width}px: the stages are ${cup.width} and ${stage.width} wide`);
-      if (width >= 1220) assert.ok(Math.abs(cup.height - stage.height) < 1.5, `${width}px: the stages are ${cup.height} and ${stage.height} tall`); if (width > 560 && width <= 940) await measure('.handover-view', false);
-      // On wide screens the question, the introduction and the notes below both stages begin on one line, on narrow ones everything does.
-      const starts = await page.evaluate(() => ['.vision p', '.research-row > p', '.vision-figure figcaption p', '.direction-note:not(.is-away) > p'].map(part => document.querySelector(part).getBoundingClientRect().left)); for (const left of starts) assert.ok(Math.abs(left - starts[0]) < 1, `${width}px: the columns begin at ${starts}`);
+      const cup = stages.get(width), stage = await page.locator('.direction-track').boundingBox(); assert.ok(Math.abs(cup.width - stage.width) < 1 && Math.abs(cup.x - stage.x) < 1, `${width}px: the stages are ${cup.width} and ${stage.width} wide`);
+      if (width >= 1220) assert.ok(Math.abs(cup.height - stage.height) < 1.5, `${width}px: the stages are ${cup.height} and ${stage.height} tall`);
+      const starts = await beginnings(['.research-heading h1', '.research-heading > p', '.direction-note:not(.is-away) > p']); for (const [i, left] of starts.entries()) assert.ok(Math.abs(left - cup.starts[i]) < 1.5, `${width}px: the columns begin at ${starts} and ${cup.starts}`);
       // The plates cut off whatever sticks out, so a line that is too long would not make the page scroll.
       const loose = await page.evaluate(() => {
         const range = document.createRange(); return [...document.querySelectorAll('.insertion-tiles > div:not(.insertion-note), .direction, .handover')].flatMap(plate => { const { left, right } = plate.getBoundingClientRect(); return [...plate.querySelectorAll('p,h3,h4,legend,label,button,dd,dt,li,.insertion-tick')].filter(e => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && e.offsetWidth > 1 && !e.closest('.sr-only')).filter(e => { range.selectNodeContents(e); return [...range.getClientRects()].some(line => line.left < left + 8 || line.right > right - 8); }).map(e => e.textContent.trim()); });
@@ -920,7 +963,7 @@ async function projects(page) {
           name: r.name.startsWith('http') ? new URL(r.name).pathname : r.name.slice(0, 40),
           bytes: r.transferSize, decoded: r.decodedBodySize, duration: r.duration,
         })),
-        canvases: [...document.querySelectorAll('canvas')].filter(c => !c.closest('[data-handover]')).map(c => ({ w: c.width, h: c.height })),
+        canvases: [...document.querySelectorAll('canvas')].map(c => ({ w: c.width, h: c.height })),
         dom: document.querySelectorAll('*').length,
         background: document.documentElement.dataset.background,
         loading: document.documentElement.hasAttribute('data-loading'),
@@ -1081,6 +1124,7 @@ async function projects(page) {
     });
     if (enabled('layout')) await check('Media frames align across pages and viewports', () => mediaFrames(browser));
     if (enabled('handover')) await check('the handover runs live or shows its picture', () => handover(browser));
+    if (enabled('cup')) await check('the cup opens the room of the vision, and every way out leads back', () => cupRoom(browser));
     if (enabled('insertion')) await check('the robot arm runs live or shows its pictures', () => insertion(browser));
     if (enabled('directions')) await check('the other research directions run live or show their pictures', () => directions(browser));
     if (enabled('switching')) await check('the research directions change places, and what they show with them', () => switching(browser));
