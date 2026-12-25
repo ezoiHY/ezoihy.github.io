@@ -1,5 +1,6 @@
 /* The picture of the handover: two hands and a cup, drawn with WebGL2 and no library.
- * Metres throughout. The cup stands at the origin and z is up. */
+ * Metres throughout. The cup stands at the origin and z is up. The Research page draws hands with it too, without the
+ * cup: there `at` says where each of them is, and `add` puts something else on the stage. */
 import { apply, chain, cross, dot, inverse, multiply, rigid, shift, sub, swing, turn, unit } from './space.js';
 import { TIPS, bones, columns, cupShape, decode, forearm, portions, read } from './shapes.js';
 import { CENTRE, KEY, SHADERS } from './shaders.js';
@@ -17,19 +18,21 @@ const LIMBS = [
   ...[7, 11, 15, 20].flatMap(k => [[k, [0, 0, 0], k + 1, [0, 0, 0], .0105], [k + 1, [0, 0, 0], k + 2, [0, 0, 0], .0095], [k + 2, [0, 0, 0], k + 2, [.022, 0, 0], .0075]]),
 ];
 
-export async function createScene(canvas, url, { light = false, maxRatio = 2 } = {}) {
+const WITH_CUP = ['cup', 'water', 'drop', 'splash'];
+/* `rest` may return a promise. What keeps the processor busy waits for it. */
+export async function createScene(canvas, url, { light = false, maxRatio = 2, cup: served = true, rest: quiet = () => {} } = {}) {
   const gl = canvas.getContext('webgl2', {
-    alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true,
+    alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true,
   });
   if (!gl) throw new Error('no WebGL2');
   // Without a graphics card some browsers work out every pixel on the processor, which keeps all of it busy.
   const names = gl.getExtension('WEBGL_debug_renderer_info'), renderer = gl.getParameter(names ? names.UNMASKED_RENDERER_WEBGL : gl.RENDERER);
   if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(renderer)) throw new Error('no graphics card');
-  if (!gl.getExtension('EXT_color_buffer_float')) throw new Error('no float targets');
+  if (served && !gl.getExtension('EXT_color_buffer_float')) throw new Error('no float targets');
 
   // Start every program at once and look at the results later, so the page never stalls.
   const parallel = gl.getExtension('KHR_parallel_shader_compile'), loading = read(url);
-  const programs = Object.entries(SHADERS).map(([name, sources]) => {
+  const programs = Object.entries(SHADERS).filter(([name]) => served || !WITH_CUP.includes(name)).map(([name, sources]) => {
     const program = gl.createProgram();
     const parts = sources.map((source, i) => {
       const shader = gl.createShader(i ? gl.FRAGMENT_SHADER : gl.VERTEX_SHADER);
@@ -52,6 +55,7 @@ export async function createScene(canvas, url, { light = false, maxRatio = 2 } =
     }
     use[name] = () => { gl.useProgram(program); return places; };
   }
+  await quiet();
 
   /* ---- Shapes ---- */
   const buffer = (array, target = gl.ARRAY_BUFFER) => { const b = gl.createBuffer(); gl.bindBuffer(target, b); gl.bufferData(target, array, gl.STATIC_DRAW); return b; };
@@ -78,11 +82,15 @@ export async function createScene(canvas, url, { light = false, maxRatio = 2 } =
     if (work.due) await work.rest();
     const mesh = meshes[link.m], shade = columns(data, link.ao, mesh.nv, 2, 'thin').map(v => v / 60);
     links.push({ body: link.b, local: rigid(link.p, link.q), world: null, mesh, ...shape(mesh, () => { attribute(mesh.material, 2, 1); attribute(buffer(shade), 3, 2); }) });
-    wet.add(links.at(-1));
+    if (served) wet.add(links.at(-1));
   }
   if (work.due) await work.rest();
   const bodies = info.robot.bodies.map(b => ({ ...b, local: rigid(b.p, b.q), world: null })), wrist = rigid(info.robot.p, info.robot.q);
   const sleeve = forearm(info.robot.base), arm = shape(sleeve, () => attribute(buffer(sleeve.material), 2, 1));
+
+  /* Anything else a page wants on the stage. It is drawn like the robot, wherever its `world` says. */
+  const things = [];
+  const add = mesh => { const thing = { ...shape(mesh, () => attribute(buffer(mesh.material), 2, 1)), world: null }; things.push(thing); return thing; };
 
   const cup = shape(cupShape(info.cup)), { rb, rt, h } = info.cup, inner = [rb - WALL, (rt - rb) / h, h, .0046];
   // The water moves from frame to frame, so only the order of its points is fixed: a fan, then ring after ring.
@@ -141,9 +149,9 @@ export async function createScene(canvas, url, { light = false, maxRatio = 2 } =
   })();
 
   /* ---- Targets ---- */
-  const HDR = gl.R11F_G11F_B10F, samples = Math.min(4, Math.max(0, ...gl.getInternalformatParameter(gl.RENDERBUFFER, HDR, gl.SAMPLES)));
+  const COLOUR = gl.RGBA8, samples = Math.min(4, Math.max(0, ...gl.getInternalformatParameter(gl.RENDERBUFFER, COLOUR, gl.SAMPLES)));
   let width = 0, height = 0, targets = null;
-  function colour(w, h, format = HDR) {
+  function colour(w, h, format = COLOUR) {
     const t = gl.createTexture(), f = gl.createFramebuffer();
     gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, format, w, h);
     [...clampEdges, ...filter(gl.LINEAR)].forEach(([key, value]) => gl.texParameteri(gl.TEXTURE_2D, key, value));
@@ -160,14 +168,13 @@ export async function createScene(canvas, url, { light = false, maxRatio = 2 } =
     const scale = Math.min(ratio, maxRatio), x = Math.max(2, Math.round(w * scale)), y = Math.max(2, Math.round(h * scale));
     if (x === width && y === height) return false;
     if (targets) {
-      [targets.flat, ...targets.bloom, targets.wet].forEach(t => { if (t) { gl.deleteTexture(t.t); gl.deleteFramebuffer(t.f); } });
+      [targets.flat, targets.wet].forEach(t => { if (t) { gl.deleteTexture(t.t); gl.deleteFramebuffer(t.f); } });
       targets.layers.forEach(r => gl.deleteRenderbuffer(r)); gl.deleteFramebuffer(targets.full);
     }
     width = canvas.width = x; height = canvas.height = y;
-    const full = gl.createFramebuffer(), flat = colour(x, y), bloom = [];
-    const layers = [layer(full, gl.COLOR_ATTACHMENT0, HDR, samples), layer(full, gl.DEPTH_ATTACHMENT, gl.DEPTH_COMPONENT24, samples)];
-    for (let i = 1; i <= 6 && Math.min(x, y) >> i > 6; i++) bloom.push(colour(x >> i, y >> i));
-    targets = { full, flat, layers, bloom, wet: null };
+    const full = gl.createFramebuffer(), flat = colour(x, y);
+    const layers = [layer(full, gl.COLOR_ATTACHMENT0, COLOUR, samples), layer(full, gl.DEPTH_ATTACHMENT, gl.DEPTH_COMPONENT24, samples)];
+    targets = { full, flat, layers, wet: null };
     return true;
   }
   /* Where drops are added up. It takes memory, so it comes with the first of them. */
@@ -205,12 +212,12 @@ export async function createScene(canvas, url, { light = false, maxRatio = 2 } =
     LIMBS.forEach(([a, from, b, to], i) => { solids[i].splice(0, 6, ...apply(bodies[a].world, from), ...apply(bodies[b].world, to)); });
   }
   const skinning = new Float32Array(rest.length * 12), marks = { sight: [0, 0, 0], touch: [0, 0, 0] };
-  let mirrored = true;
-  function posePerson({ p, q, joints, came, elbow: bend }) {
-    const at = multiply(rigid(p, q), palm), pose = bones(joints);
+  let mirrored = true, posed = null;
+  function posePerson({ p, q, joints, came, elbow: bend, at: placed, arm: along }) {
+    const at = placed || multiply(rigid(p, q), palm), pose = bones(joints); posed = { at, pose };
     mirrored = dot(cross(at.subarray(0, 3), at.subarray(4, 7)), at.subarray(8, 11)) < 0;
     // From the wrist to the elbow, which has gone its own way: seen from the palm, that is how far the wrist bends.
-    elbow = unit([0, 1, 2].map(k => info.human.p[k] + came[k] + forearmAt[k] + bend[k] - at[12 + k]));
+    elbow = along || unit([0, 1, 2].map(k => info.human.p[k] + came[k] + forearmAt[k] + bend[k] - at[12 + k]));
     pose[0] = swing([0, 0, -1], unit([0, 1, 2].map(c => dot(elbow, at.subarray(c * 4, c * 4 + 3)))), .5);
     pose.forEach((b, i) => {
       const m = chain(at, b, rest[i]);
@@ -219,20 +226,24 @@ export async function createScene(canvas, url, { light = false, maxRatio = 2 } =
     marks.sight = apply(chain(at, pose[6]), [-8, 0, 2]);
     return TIPS.map(([bone, tip]) => apply(multiply(at, pose[bone]), tip));
   }
+  /* The 21 landmarks that hand trackers use: the wrist, then four for each finger from its base to its tip, thumb first. */
+  const landmarks = () => [[0, 0, 0], ...TIPS.flatMap(([bone, tip]) => [bone - 2, bone - 1, bone].map(b => apply(posed.pose[b], [0, 0, 0])).concat([apply(posed.pose[bone], tip)]))].map(p => apply(posed.at, p));
   // The callout for touch sits on the outside of the thumb and has to follow it when the hand opens.
   poseRobot({ joints: info.robot.held, arm: [0, 0, 0] });
   const [thumb] = info.robot.contact, onThumb = apply(inverse(bodies[THUMB_TIP].world), [thumb[0] + .0086, thumb[1], thumb[2] + .002]);
 
-  /* ---- One frame ---- */
+  /* ---- One frame. `day` goes from 0 to 1 with the page's light theme ---- */
+  let day = 0;
   function draw(s) {
+    day = s.day || 0;
     aim(s.view); poseRobot(s.robot);
-    const tips = posePerson(s.hand), cupAt = rigid(s.cup.p, s.cup.q), touch = info.robot.contact.map(c => c.map((v, i) => v + s.robot.arm[i]));
+    const tips = posePerson(s.hand), cupAt = s.cup ? rigid(s.cup.p, s.cup.q) : null, touch = info.robot.contact.map(c => c.map((v, i) => v + s.robot.arm[i]));
     marks.touch = apply(bodies[THUMB_TIP].world, onThumb);
     castShadows(cupAt, s);
     drawSolids(s, { cupAt, touch, tips });
     if (s.hand.show > .002) drawPerson(s, tips, cupAt);
     // Everything above shares one pass. Only drops need to know afterwards how far away things are.
-    const drops = s.water.count + wet.count > 0; if (drops) targets.wet ||= puddle();
+    const drops = s.cup && s.water.count + wet.count > 0; if (drops) targets.wet ||= puddle();
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, targets.full); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, targets.flat.f);
     gl.blitFramebuffer(0, 0, width, height, 0, 0, width, height, gl.COLOR_BUFFER_BIT, gl.NEAREST);
     if (drops) { gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, targets.wet.f); gl.blitFramebuffer(0, 0, width, height, 0, 0, width, height, gl.DEPTH_BUFFER_BIT, gl.NEAREST); }
@@ -247,7 +258,7 @@ export async function createScene(canvas, url, { light = false, maxRatio = 2 } =
     for (const { n, target } of shadows) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, target); gl.viewport(0, 0, n, n); gl.clear(gl.DEPTH_BUFFER_BIT);
       let p = use.depth(); gl.uniformMatrix4fv(p.uView, false, sun);
-      for (const [mesh, m] of [...links.map(l => [l, l.world]), [arm, base], [cup, cupAt]]) { gl.uniformMatrix4fv(p.uModel, false, m); paint(mesh); }
+      for (const [mesh, m] of [...(s.robot.away ? [] : [...links.map(l => [l, l.world]), [arm, base]]), ...(cupAt ? [[cup, cupAt]] : []), ...things.filter(t => t.world).map(t => [t, t.world])]) { gl.uniformMatrix4fv(p.uModel, false, m); paint(mesh); }
       if (s.hand.show > .5) { p = use.depthSkin(); gl.uniformMatrix4fv(p.uView, false, sun); gl.uniform4fv(p.uBone, skinning); paint(skin); }
     }
     gl.disable(gl.POLYGON_OFFSET_FILL);
@@ -255,24 +266,26 @@ export async function createScene(canvas, url, { light = false, maxRatio = 2 } =
 
   function studio(p, model) {
     gl.uniform1i(p.uShadow, 0); gl.uniform1i(p.uDepth, 1); gl.uniform1i(p.uSoft, 2); gl.uniform3fv(p.uEye, camera.eye);
-    gl.uniformMatrix4fv(p.uSun, false, sun); gl.uniformMatrix4fv(p.uView, false, camera.view); gl.uniformMatrix4fv(p.uModel, false, model);
+    gl.uniformMatrix4fv(p.uSun, false, sun); gl.uniformMatrix4fv(p.uView, false, camera.view); gl.uniformMatrix4fv(p.uModel, false, model); gl.uniformMatrix3fv(p.uTurn, false, camera.turn); gl.uniform1f(p.uDay, day);
   }
   function drawSolids(s, { cupAt, touch, tips }) {
-    gl.bindFramebuffer(gl.FRAMEBUFFER, targets.full); gl.viewport(0, 0, width, height); gl.clear(gl.DEPTH_BUFFER_BIT);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, targets.full); gl.viewport(0, 0, width, height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     [[shadows[0], compare], [shadows[0], plain], [shadows[1], compare]].forEach(([shadow, how], unit) => {
       gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, shadow.map); gl.bindSampler(unit, how);
     });
     let p = use.robot(); studio(p, base); gl.uniform1f(p.uOpen, s.robot.open); gl.vertexAttrib2f(3, .92, .92);
-    gl.uniform1f(p.uFade, 1); paint(arm); gl.uniform1f(p.uFade, 0);
-    for (const l of links) { gl.uniformMatrix4fv(p.uModel, false, l.world); paint(l); }
+    if (!s.robot.away) {
+      gl.uniform1f(p.uFade, 1); paint(arm); gl.uniform1f(p.uFade, 0);
+      for (const l of links) { gl.uniformMatrix4fv(p.uModel, false, l.world); paint(l); }
+    }
+    gl.uniform1f(p.uFade, 0); for (const t of things) if (t.world) { gl.uniformMatrix4fv(p.uModel, false, t.world); paint(t); }
+    if (!cupAt) return;
 
     p = use.cup(); studio(p, cupAt); gl.uniform2f(p.uCup, info.cup.rt, info.cup.h);
     gl.uniform4fv(p.uNear, four([...touch.map(t => [...t, 1 - s.robot.open]), ...tips.map(t => [...t, s.hand.show])])); paint(cup);
 
     p = use.water(); studio(p, cupAt); gl.uniform4fv(p.uCup, inner); gl.uniform4f(p.uStir, s.water.stir, s.time % 60, s.water.struck, s.water.R); refresh(pool.at, s.water.shape()); paint(pool);
 
-    p = use.back(); gl.uniform2f(p.uAspect, Math.max(1, width / height), 1); gl.uniform2f(p.uGlow, camera.slide[0] + .04, camera.slide[1] + .02);
-    gl.bindVertexArray(null); gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
   /* Drops run together like water does: each adds a soft bump to a field, and the water is where the field is high enough. */
@@ -293,42 +306,34 @@ export async function createScene(canvas, url, { light = false, maxRatio = 2 } =
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, targets.flat.f); gl.disable(gl.DEPTH_TEST); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     p = use.splash(); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, targets.wet.t); gl.uniform1i(p.uField, 3);
-    gl.uniform3fv(p.uEye, camera.eye); gl.uniformMatrix3fv(p.uTurn, false, camera.turn); gl.uniform4f(p.uLens, ...camera.spread, ...camera.slide); gl.uniform1f(p.uFar, camera.distance);
+    gl.uniform3fv(p.uEye, camera.eye); gl.uniformMatrix3fv(p.uTurn, false, camera.turn); gl.uniform4f(p.uLens, ...camera.spread, ...camera.slide); gl.uniform1f(p.uFar, camera.distance); gl.uniform1f(p.uDay, day);
     gl.bindVertexArray(null); gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.disable(gl.SCISSOR_TEST); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST);
   }
 
   /* The hand fades in and out as a whole: its depth goes first, then only what is nearest is painted. */
   function drawPerson(s, tips, cupAt) {
-    const p = use.skin(); studio(p, base); gl.uniform4fv(p.uBone, skinning); gl.uniform1f(p.uShow, s.hand.show); gl.uniform4fv(p.uTips, four(tips.map(t => [...t, 1]))); gl.uniform3f(p.uNear, cupAt[12], cupAt[13], 1);
+    const p = use.skin(); studio(p, base); gl.uniform4fv(p.uBone, skinning); gl.uniform1f(p.uShow, s.hand.show); gl.uniform4fv(p.uTips, four(tips.map(t => [...t, 1]))); gl.uniform3f(p.uNear, cupAt?.[12] || 0, cupAt?.[13] || 0, cupAt ? 1 : 0);
     // A mirrored palm turns its triangles over.
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.CULL_FACE); gl.frontFace(mirrored ? gl.CW : gl.CCW);
     gl.colorMask(false, false, false, false); paint(skin); gl.colorMask(true, true, true, true); gl.depthMask(false); paint(skin);
     gl.depthMask(true); gl.disable(gl.CULL_FACE); gl.frontFace(gl.CCW); gl.disable(gl.BLEND);
   }
 
-  /* Glow and tone. */
+  /* From the picture as it is kept to the screen. */
   function develop(s) {
     gl.disable(gl.DEPTH_TEST); [0, 1, 2].forEach(i => gl.bindSampler(i, null)); gl.bindVertexArray(null);
-    const pass = (p, from, to) => {
-      gl.bindFramebuffer(gl.FRAMEBUFFER, to ? to.f : null); gl.viewport(0, 0, to ? to.w : width, to ? to.h : height);
-      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, from.t); gl.uniform1i(p.uMap, 0); gl.uniform2f(p.uStep, 1 / from.w, 1 / from.h);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-    };
-    const { flat, bloom } = targets;
-    let p = use.down(); bloom.forEach((to, i) => { gl.uniform1f(p.uFirst, i ? 0 : 1); pass(p, i ? bloom[i - 1] : flat, to); });
-    p = use.up(); gl.uniform1f(p.uGain, .82); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
-    for (let i = bloom.length - 1; i > 0; i--) pass(p, bloom[i], bloom[i - 1]);
-    gl.disable(gl.BLEND);
-    p = use.final(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, bloom[0].t); gl.uniform1i(p.uBloom, 1);
-    gl.uniform2f(p.uSize, width, height); gl.uniform1f(p.uTime, s.still ? 0 : s.time); pass(p, flat, null);
+    const p = use.final(); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, width, height); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, targets.flat.t); gl.uniform1i(p.uMap, 0);
+    gl.uniform2f(p.uSize, width, height); gl.uniform1f(p.uTime, s.still ? 0 : s.time); gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
   // Some browsers finish a program only when it draws for the first time. Those for the drops do so now, on a tiny picture, and not in the middle of a spill.
-  resize(8, 8); targets.wet = puddle(); aim({ azimuth: 68, elevation: -14, distance: 1, at: [0, 0, .08], slide: [0, 0] });
-  drawDrops({ count: 1, look: () => new Float32Array([0, 0, .08, .02, 0, 0, 0]) }, rigid([0, 0, 0], [1, 0, 0, 0]));
+  if (served) {
+    resize(8, 8); targets.wet = puddle(); aim({ azimuth: 68, elevation: -14, distance: 1, at: [0, 0, .08], slide: [0, 0] });
+    drawDrops({ count: 1, look: () => new Float32Array([0, 0, .08, .02, 0, 0, 0]) }, rigid([0, 0, 0], [1, 0, 0, 0]));
+  }
 
   /* Where the water has hit the robot, and what becomes of it there. */
   const soak = (dt, water) => { wet.update(dt, water.hits.map(([limb, ...rest]) => [LIMBS[limb][0], ...rest]), water.drip); };
-  return { info, camera, marks, solids, wet, soak, gl, resize, draw, project };
+  return { info, camera, marks, solids, wet, soak, gl, resize, draw, project, add, landmarks };
 }

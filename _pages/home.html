@@ -61,13 +61,11 @@ description: Yu Han (Harry), Robotics Engineering undergraduate at SCUT and rese
     <figure class="vision-figure">
       <div class="handover" data-handover data-model="{{ '/assets/models/handover/hands.bin.gz' | relative_url }}" role="group" aria-label="Take a cup from a robot's hand">
         <div class="handover-view">
-          <picture>
-            <source media="(max-width: 560px)" srcset="{{ '/assets/img/handover/phone.webp' | relative_url }}" width="700" height="728">
-            <img class="handover-poster" src="{{ '/assets/img/handover/wide.webp' | relative_url }}"
-                 srcset="{{ '/assets/img/handover/wide-1120.webp' | relative_url }} 1120w, {{ '/assets/img/handover/wide.webp' | relative_url }} 2240w"
-                 sizes="(max-width: 1240px) 90vw, 1122px" width="2240" height="1260" loading="lazy"
+          {% assign themes = 'light,dark' | split: ',' %}{% for theme in themes %}<picture class="handover-still" data-still="{{ theme }}">
+            <source media="(max-width: 560px)" srcset="{{ '/assets/img/handover/phone-' | append: theme | append: '.webp' | relative_url }}" width="700" height="728">
+            <img src="{{ '/assets/img/handover/wide-' | append: theme | append: '.webp' | relative_url }}" width="1683" height="947" loading="lazy" decoding="async"
                  alt="A robot's hand holds a cup by its sides. A person's hand reaches for the rim.">
-          </picture>
+          </picture>{% endfor %}
           <canvas aria-hidden="true"></canvas>
           <div class="handover-grab" aria-hidden="true"></div>
           <div class="handover-note" data-note="sight" aria-hidden="true"><p><b>Sight</b><span></span></p></div>

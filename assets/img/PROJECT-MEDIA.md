@@ -57,11 +57,15 @@
 
 ### Homepage handover
 
-`handover/wide.webp` (2240 × 1260), `handover/wide-1120.webp` (1120 × 630) and `handover/phone.webp` (700 × 728) show the first frame of the live scene under the research vision. Visitors see them until the scene has loaded, and instead of it where it cannot run. `scripts/handover/render_posters.cjs` took them from the running page on December 24, 2026; no image generation is involved. The scene is a conceptual illustration, not a recording of a robot. [The models' notes](../models/handover/README.md) give the source and license of the robot hand.
+The four files in `handover/` show the first frame of the live scene under the research vision, one for either theme and for wide screens and phones. They are transparent, like the scene. Visitors see them until the scene has loaded, and instead of it where it cannot run. `scripts/handover/render_posters.cjs` took them from the running page on December 25, 2026; no image generation is involved. The scene is a conceptual illustration, not a recording of a robot. [The models' notes](../models/handover/README.md) give the source and license of the robot hand.
 
-### Robot arm
+### Research directions
 
-The eight files in `insertion/` are still pictures of the robot arm and of the hole on the Research page, one of each for either theme and for wide screens and phones. They are transparent, like the scene, so the plate behind them stays the page's own. They serve the same purpose as those of the handover. `scripts/insertion/render_posters.cjs` took them from the running page on December 24, 2026; no image generation is involved. The scene is a simulation, not a recording of a robot. [The models' notes](../models/insertion/README.md) give the source and license of the arm.
+The eight files in `insertion/` are still pictures of the robot arm and of the hole on the Research page, one of each for either theme and for wide screens and phones. `scripts/insertion/render_posters.cjs` took them from the running page on December 25, 2026; no image generation is involved. The scene is a simulation, not a recording of a robot. [The models' notes](../models/insertion/README.md) give the source and license of the arm. They are transparent, like the scene, so the plate behind them stays the page's own, and they are cut to what the scene shows beside its words. They serve the same purpose as those of the handover.
+
+The eight in `hands/` do so for the two scenes with hands: `follow` for the robot's hand that copies a person's, `sense` for the hand read by a camera and a wristband. `scripts/hands/render_posters.cjs` took those on the same day, and [the hands' notes](../models/handover/README.md) give their source and license. The camera and the wristband are drawn from scratch in `assets/js/hands/sensors.js` and are not a product of anybody. The lines beside the hand are generated from the drawing, not measured.
+
+The fourth direction shows the owner's film of the quadruped, recorded in [`../video/README.md`](../video/README.md).
 
 ### Retired illustration
 

@@ -25,53 +25,42 @@ bio:
   - >-
     I study Robotics Engineering at [South China University of Technology](https://www.scut.edu.cn/), with graduation expected in 2027. I also work as a research assistant in [Prof. Fangqiang Ding](https://fangqiangding.com/)'s [PAIRS Lab](https://pairslab.github.io/) at [The Hong Kong University of Science and Technology (Guangzhou)](https://www.hkust-gz.edu.cn/).
   - >-
-    My research interests include dexterous and fine manipulation, multimodal sensing, force-aware robot learning, human sensing, and embodied intelligence. I use reinforcement learning for fine manipulation, for example with a Franka arm. My work also connects mechanism design with perception and control: I designed a [304 g, single-actuator prosthetic hand](/projects/underactuated-hand/) for adaptive grasping and developed [monocular RGB hand-motion retargeting](/projects/monocular-hand-control/) for a robotic hand in simulation. I have also worked on underwater visual recognition and natural-language robot control.
+    I work in four directions: fine manipulation, dexterous manipulation, human sensing, and embodied intelligence. I use reinforcement learning for fine manipulation, for example with a Franka arm. My work also connects mechanism design with perception and control: I designed a [304 g, single-actuator prosthetic hand](/projects/underactuated-hand/) for adaptive grasping and developed [monocular RGB hand-motion retargeting](/projects/monocular-hand-control/) for a robotic hand in simulation. I have also worked on underwater visual recognition and natural-language robot control.
   - >-
     Before robotics, I spent six years (2016–2022) training and competing in informatics. That background in algorithms and programming informs my robot perception and control work, as well as the open-source tools I build: [PaperNAS](/projects/papernas/) for paper reading and research records, and [Hyadex](/projects/hyadex/) for coordinating coding agents.
+# Four directions, in the order of the Research page. `description` is the question, `context` what I did about it.
+# `covers` keeps the addresses of earlier interests that are part of a direction now.
 research_interests:
-  - title: Dexterous manipulation
-    description: How can a robotic hand copy a gesture and adapt its grip to an object?
+  - title: Fine manipulation
+    description: How can a robot learn tasks that are decided within the last few millimetres, from what it sees and feels?
     context: >-
-      My prosthetic hand uses one actuator and a pulley-free tendon transmission for adaptive grasping. In a separate simulation project, I used monocular RGB hand poses and inverse kinematics to control an articulated robotic hand.
+      I use reinforcement learning for fine manipulation, for example with a Franka arm. This one learned in simulation to put a peg in a hole, by trial and error. It runs live in your browser.
+    covers: [force-aware-robot-learning]
+  - title: Dexterous manipulation
+    description: How can a robot hand follow a person’s hand and adapt to what it holds?
+    context: >-
+      My prosthetic hand adapts its grasp with a single actuator. In simulation, I control a robot hand from one camera. Here one copies a person’s hand.
+    links:
+      - title: Prosthetic hand
+        url: /projects/underactuated-hand/
+      - title: Hand retargeting
+        url: /projects/monocular-hand-control/
+  - title: Human sensing
+    description: What can a camera and a wristband tell a robot about a hand?
+    context: >-
+      I reconstruct hand poses from RGB images to control a robot hand. A PAIRS Lab prototype on the wrist records muscle activity and motion alongside gestures.
+    covers: [multimodal-sensing]
     links:
       - title: Hand retargeting
         url: /projects/monocular-hand-control/
-      - title: Adaptive grasping
-        url: /projects/underactuated-hand/
-  - title: Fine manipulation
-    description: How can a robot learn a task that is decided within the last few millimetres?
-    context: >-
-      I use reinforcement learning for fine manipulation, for example with a Franka arm. The arm on this page shows one such task in simulation: it learned to put a peg into a tight hole.
-    links:
-      - title: Franka demo
-        url: /publications/#fine-manipulation
-  - title: Multimodal sensing
-    description: What do muscle signals and wrist motion reveal about a gesture when measured together?
-    context: >-
-      The PAIRS Lab wrist demonstration records muscle activity and inertial signals alongside hand gestures. It is a lab prototype that illustrates how different sensors can describe the same movement.
-    links:
-      - title: PAIRS Lab sensing demo
-        url: /publications/#wrist-sensing
-  - title: Force-aware robot learning
-    description: How can a robot learn to adjust its grasp from the forces it feels on contact?
-    context: >-
-      My pulley-free hand distributes grasp forces through a mechanical transmission. That design motivates my interest in how a robot might learn from physical interaction. The hand project documents the mechanism and its grasp tests.
-  - title: Human sensing
-    description: How can a robot recognize hand movements from a camera or a wearable sensor?
-    context: >-
-      I used RGB images to reconstruct human hand poses and retarget them to a robotic hand in simulation. The PAIRS Lab wrist prototype offers another view of hand gestures through muscle activity and inertial signals.
-    context_link:
-      title: RGB hand retargeting
-      url: /projects/monocular-hand-control/
-    links:
-      - title: PAIRS Lab wrist demo
+      - title: PAIRS Lab demo
         url: /publications/#wrist-sensing
   - title: Embodied intelligence
-    description: How does a robot turn spoken instructions into physical movements?
+    description: How does a robot turn an instruction into movement?
     context: >-
-      For the Unitree Go1, I connected a local Qwen model to the robot's motion-control interface. The project includes a demonstration of the physical robot responding to language-guided control.
+      I connected a Qwen model that runs locally to the motion-control interface of a Unitree Go1. Pick an instruction and watch the real robot.
     links:
-      - title: Language-controlled quadruped
+      - title: Quadruped control
         url: /projects/language-quadruped/
 education:
   - institution: South China University of Technology

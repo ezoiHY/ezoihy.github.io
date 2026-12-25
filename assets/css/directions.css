@@ -1,0 +1,284 @@
+/* The research directions. They share one stage: their names stand in a row above it, and the directions lie side by side
+   on a track inside it, each with words on the left and something to look at on the right. The 3D pictures are transparent,
+   so the stage is the backdrop in both themes. Without scripts, and on paper, the directions stand below each other. */
+.directions {
+  --seg-pill:var(--surface); --seg-shadow:0 1px 4px #0002; --quiet:#86868b; --pool:#fff;
+  --backdrop:radial-gradient(72% 105% at 70% 40%,var(--pool),transparent) var(--plate); --tile-gap:clamp(14px,1.7vw,20px);
+  display:flex; flex-direction:column; gap:clamp(28px,4.2vw,56px);
+}
+:root[data-theme="dark"] .directions { --seg-pill:rgb(255 255 255 / 22%); --seg-shadow:none; --quiet:#8e8e93; --pool:#26262a; }
+.direction-track { display:contents; }
+.direction { position:relative; display:flex; flex-direction:column; order:1; min-width:0; min-height:580px; margin-inline:calc(-1 * var(--bleed)); overflow:hidden; overflow:clip; border-radius:var(--radius-panel); background:var(--backdrop); }
+.direction-track > :first-child,.insertion-more,.direction-bar { order:0; }
+
+/* ---- The row above the stage ---- */
+.direction-bar { display:flex; align-items:center; justify-content:space-between; gap:20px; }
+.direction-tabs { position:relative; isolation:isolate; display:flex; flex-wrap:wrap; gap:2px; min-width:0; }
+.direction-tabs a { display:flex; align-items:center; min-height:44px; padding:0 17px; border-radius:99px; color:var(--on-sky); font:500 .9375rem/1.2 var(--system); letter-spacing:-.012em; white-space:nowrap; }
+.direction-tabs a:hover { color:var(--ink); text-decoration:none; }
+.direction-tabs a[aria-selected="true"] { color:var(--ink); }
+.direction-tabs a:focus-visible { outline-offset:-2px; border-radius:99px; }
+.direction-pill { position:absolute; z-index:-1; top:0; left:0; height:100%; border-radius:99px; background:var(--pill); pointer-events:none; }
+.direction-arrows { display:none; gap:8px; }
+.direction-arrows button { display:grid; place-items:center; width:44px; height:44px; padding:0; border-radius:50%; background:var(--pill); }
+.direction-arrows .icon { width:17px; height:17px; }
+.direction-arrows button:first-child .icon { rotate:180deg; }
+.direction-arrows button[aria-disabled="true"] { cursor:default; }
+.direction-arrows button[aria-disabled="true"] .icon { opacity:.3; }
+
+/* ---- Words ---- */
+.direction-copy { position:relative; z-index:1; width:min(35%,350px); margin:clamp(28px,4vw,46px) 0 0 clamp(24px,4vw,48px); pointer-events:none; }
+.direction-copy h3 { margin:0; font:var(--section-font); letter-spacing:var(--section-spacing); text-wrap:balance; }
+.direction-copy p { margin:14px 0 0; color:var(--muted); font:400 1rem/1.5 var(--system); letter-spacing:-.011em; text-wrap:pretty; }
+.direction-copy .direction-question { margin-top:16px; color:var(--ink); font:400 clamp(1.125rem,1.75vw,1.3125rem)/1.35 var(--display); letter-spacing:-.02em; }
+.direction-copy .direction-links { display:flex; flex-wrap:wrap; gap:0 18px; margin-top:6px; pointer-events:auto; }
+.direction-links a { display:inline-flex; align-items:center; gap:2px; min-height:44px; font:500 .9375rem/1.3 var(--system); letter-spacing:-.012em; }
+.direction-links .icon { width:13px; height:13px; }
+
+/* ---- Pictures ---- */
+.direction-view,.direction-view canvas { touch-action:manipulation; }
+.direction-view { position:absolute; inset:0; }
+.direction-view,.insertion-cut { isolation:isolate; }
+.directions :is(canvas,.direction-still,.direction-still img,svg:not(.icon)) { position:absolute; inset:0; width:100%; height:100%; }
+.directions svg:not(.icon) { overflow:visible; pointer-events:none; }
+.direction-still img { object-fit:cover; object-position:68% 50%; }
+/* A picture stands where the live scene will be, just as large: in the room that the words leave. It shows a stage of 1122
+   by 580 pixels from 378 pixels on. Hands fill the room, and the arm does so until it is as tall as the stage allows. */
+.direction { --words:calc(clamp(24px,4vw,48px) + min(35%,350px)); }
+.directions .direction-view .direction-still img { inset:auto; top:53.25%; left:calc(var(--words) - (98.5% - var(--words)) * .0283); width:calc((98.5% - var(--words)) * 1.052); height:auto; translate:0 -53.25%; }
+.directions .insertion-view .direction-still img { top:50%; left:calc(50% + var(--words) / 2 - 10px); width:min(744px,(100% - var(--words) - 20px) * 1.3288); translate:-50% -50%; }
+.directions canvas { opacity:0; }
+.directions .is-live canvas { opacity:1; }
+.directions .is-live .direction-still { visibility:hidden; }
+/* Far away from the screen a scene gives its memory back, and its picture stands in for it. The hole is ready a moment after the arm. */
+.directions :is(.is-asleep,.insertion-cut:not(.is-ready)) canvas { opacity:0; }
+.directions :is(.is-asleep,.insertion-cut:not(.is-ready)) .direction-still { visibility:visible; }
+:root:not([data-theme="dark"]) .direction-still[data-still="dark"],:root[data-theme="dark"] .direction-still[data-still="light"] { display:none; }
+.direction-ink { pointer-events:none; font-family:var(--system); }
+.direction-view.is-over { cursor:pointer; }
+
+/* ---- Controls ---- */
+.direction-controls { position:relative; z-index:1; align-self:flex-start; max-width:min(35%,350px); margin:auto 0 clamp(20px,2.8vw,32px) clamp(24px,4vw,48px); padding-top:22px; }
+.directions fieldset { min-width:0; margin:0; padding:0; border:0; }
+.segments { display:flex; flex-wrap:wrap; }
+.segments legend { margin-bottom:8px; padding:0; color:var(--muted); font:var(--label-font); letter-spacing:var(--label-spacing); }
+.segments label { position:relative; background:var(--pill); padding:3px 0; cursor:pointer; }
+.segments label:first-of-type { padding-left:3px; border-radius:99px 0 0 99px; }
+.segments label:last-of-type { padding-right:3px; border-radius:0 99px 99px 0; }
+:is(.segments,.switches,.insertion-senses) input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+.segments span { display:grid; place-items:center; min-height:38px; padding:0 13px; border-radius:99px; font:500 .875rem/1 var(--system); font-variant-numeric:tabular-nums; letter-spacing:-.01em; white-space:nowrap; transition:background-color var(--motion-fast) ease; }
+.segments input:checked + span { background:var(--seg-pill); box-shadow:var(--seg-shadow); }
+.directions :is(.segments,.switches,.insertion-senses) input:focus-visible + span { outline:2px solid var(--accent); outline-offset:2px; }
+/* Two things that can both be on */
+.switches,.insertion-senses { display:flex; flex-wrap:wrap; gap:8px; }
+.switches legend,.insertion-senses legend { margin-bottom:8px; padding:0; color:var(--muted); font:var(--label-font); letter-spacing:var(--label-spacing); }
+.switches label,.insertion-senses label { position:relative; cursor:pointer; }
+.switches span,.insertion-senses span { display:flex; align-items:center; gap:7px; min-height:44px; padding:0 16px 0 14px; border-radius:99px; color:var(--muted); font:400 .9375rem/1 var(--system); letter-spacing:-.012em; box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 12%,transparent); transition:background-color var(--motion-fast) ease,color var(--motion-fast) ease; }
+.switches span { font-weight:500; }
+.switches span::before { content:""; width:10px; height:10px; border:1.5px solid var(--quiet); border-radius:50%; transition:background-color var(--motion-fast) ease,border-color var(--motion-fast) ease; }
+:is(.switches,.insertion-senses) input:checked + span { background:var(--seg-pill); color:var(--ink); box-shadow:var(--seg-shadow); }
+.switches input:checked + span::before { border-color:var(--accent); background:var(--accent); }
+.direction-buttons { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.direction-buttons button { min-height:44px; padding:0 18px; border-radius:99px; background:var(--pill); font:500 .9375rem/1 var(--system); letter-spacing:-.012em; }
+.direction-buttons button:active,.direction-play:active { transform:scale(.97); }
+.direction-buttons button[aria-pressed="true"] { background:var(--ink); color:var(--surface); }
+.direction-hint { margin-top:10px; color:var(--muted); font:var(--label-font); letter-spacing:var(--label-spacing); }
+.direction-touch { display:none; }
+@media (hover:none) { .direction-mouse { display:none; } .direction-touch { display:inline; } }
+.direction-play { position:absolute; right:clamp(14px,2vw,22px); bottom:clamp(14px,2vw,22px); z-index:1; display:grid; place-items:center; width:44px; height:44px; padding:0; border-radius:50%; background:var(--pill); }
+.direction-play span { width:12px; height:14px; background:currentColor; clip-path:polygon(0 0,34% 0,34% 100%,66% 100%,66% 0,100% 0,100% 100%,0 100%); }
+.direction-play[data-state="paused"] span { margin-left:3px; clip-path:polygon(0 0,100% 50%,0 100%); }
+/* Nothing to press before there is something to move */
+.directions :is([data-insertion],[data-hands]):not(.is-live,.is-waiting) :is(.direction-controls,.direction-play),.directions [data-instruct]:not(.is-ready) .direction-controls { visibility:hidden; }
+
+/* ---- The real robot. Its film stands on the plate like a picture. ---- */
+.direction-film { position:absolute; right:clamp(20px,3vw,34px); top:50%; width:min(54%,630px); translate:0 -50%; }
+.direction-film video { display:block; width:100%; height:auto; aspect-ratio:16 / 9; border-radius:var(--radius-media); object-fit:cover; background:#0b1016; }
+/* Three stations on a line. The instruction travels along it from one to the next. */
+.direction-steps { display:grid; grid-template-columns:repeat(3,1fr); margin:18px 4px 0; padding:0; list-style:none; }
+.direction-steps li { position:relative; margin:0; padding:17px 10px 0 0; color:var(--muted); font:400 .875rem/1.3 var(--system); letter-spacing:-.006em; transition:color var(--motion-standard) ease; }
+.direction-steps li:last-child { padding-right:0; }
+.direction-steps li::before { content:""; position:absolute; top:0; left:0; width:8px; height:8px; border-radius:50%; background:var(--quiet); transition:background-color var(--motion-standard) ease,scale var(--motion-standard) var(--motion-ease); }
+.direction-steps li:not(:last-child)::after { content:""; position:absolute; top:3.5px; left:16px; right:8px; height:1px; background:linear-gradient(var(--accent),var(--accent)) 0 0/0 100% no-repeat color-mix(in srgb,var(--quiet) 50%,transparent); }
+.direction-steps li.is-on:not(:last-child)::after { background-size:100% 100%; transition:background-size .42s linear; }
+.direction-steps li.is-on:nth-child(2)::after { transition-duration:.62s; }
+.direction-steps li.is-on { color:var(--ink); }
+.direction-steps li.is-on::before { background:var(--accent); scale:1.35; }
+
+/* ---- The arm ---- */
+.insertion-view[data-over="hole"] { cursor:pointer; }
+.insertion-view:is([data-over="board"],[data-over="arm"]) { cursor:grab; }
+.insertion-view[data-over="held"] { cursor:grabbing; }
+[data-insertion] .segments span { min-width:74px; }
+.insertion-push { opacity:0; transition:opacity var(--motion-fast) ease; }
+.insertion-push.is-on { opacity:1; transition:none; }
+.insertion-push line { stroke:var(--accent); stroke-width:2; stroke-linecap:round; }
+.insertion-push circle { fill:var(--accent); }
+
+/* ---- Below the stage while the arm is on it: the hole, the learning curve and a note. They fold away with it. ---- */
+.insertion-more { display:grid; grid-template-rows:1fr; margin-inline:calc(-1 * var(--bleed)); }
+.insertion-tiles { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--tile-gap); min-height:0; overflow:hidden; }
+.insertion-close,.insertion-learning { container-type:inline-size; position:relative; display:flex; flex-direction:column; min-width:0; min-height:clamp(430px,43vw,480px); overflow:hidden; border-radius:var(--radius-panel); background:var(--plate); }
+.insertion-words { position:relative; z-index:1; padding:clamp(22px,2.6vw,30px) clamp(22px,2.6vw,30px) 0; pointer-events:none; }
+.insertion-words h4 { font:var(--card-title); letter-spacing:var(--card-spacing); }
+.insertion-words p { margin-top:8px; color:var(--muted); font:400 1rem/1.5 var(--system); letter-spacing:-.011em; text-wrap:pretty; }
+.insertion-close .insertion-words { width:47%; padding-right:0; }
+.insertion-cut { position:absolute; inset:0; }
+.insertion-guess { stroke:var(--accent); stroke-width:1.5; stroke-dasharray:5 5; }
+.insertion-forces line { stroke:var(--accent); stroke-width:2.5; stroke-linecap:round; }
+.insertion-forces circle { fill:var(--accent); stroke:#fff; stroke-width:1.5; }
+/* The numbers stand on the cut metal, which is light in one theme and dark in the other. */
+.insertion-readings { position:absolute; z-index:1; bottom:clamp(20px,2.4vw,28px); left:clamp(22px,2.6vw,30px); display:grid; gap:10px; margin:0; color:#1d1d1f; }
+:root[data-theme="dark"] .insertion-readings { color:#fff; }
+.insertion-readings > div { display:flex; flex-direction:column-reverse; }
+.insertion-readings dt { font:400 .8125rem/1.35 var(--system); letter-spacing:-.004em; }
+.insertion-felt dt::before { content:""; display:inline-block; width:7px; height:7px; margin-right:6px; border-radius:50%; background:var(--accent); box-shadow:0 0 0 1.5px #fff; vertical-align:.06em; }
+.insertion-readings dd { margin:0; font:500 1.375rem/1.15 var(--display); font-variant-numeric:tabular-nums; letter-spacing:-.03em; }
+
+/* ---- The learning curve ---- */
+.insertion-learning { padding-bottom:clamp(20px,2.4vw,28px); }
+.insertion-senses { margin:14px clamp(22px,2.6vw,30px) 0 !important; font-variant-numeric:tabular-nums; }
+.insertion-senses legend b { min-width:0; font-weight:500; }
+.insertion-senses span::before { content:""; width:16px; height:3px; border-radius:2px; background:var(--accent); }
+.insertion-senses label + label span::before { background:var(--quiet); }
+.insertion-senses b { min-width:2.4em; color:var(--ink); font-weight:600; font-variant-numeric:tabular-nums; text-align:right; }
+.insertion-plot { position:relative; flex:1; min-height:150px; margin:24px clamp(22px,2.6vw,30px) 0 calc(clamp(22px,2.6vw,30px) + 44px); touch-action:pan-y; cursor:ew-resize; }
+.insertion-plot path { fill:none; vector-effect:non-scaling-stroke; }
+.insertion-grid { stroke:color-mix(in srgb,var(--ink) 11%,transparent); stroke-width:1; }
+.insertion-line path { stroke:var(--quiet); stroke-width:2; stroke-linejoin:round; stroke-linecap:round; }
+.insertion-line .insertion-other { stroke-width:1; opacity:.32; }
+.insertion-line-touch path { stroke:var(--accent); }
+.insertion-tick { position:absolute; right:calc(100% + 10px); translate:0 -50%; color:var(--muted); font:400 .8125rem/1 var(--system); font-variant-numeric:tabular-nums; }
+.insertion-axis { display:flex; justify-content:space-between; gap:10px; margin:12px clamp(22px,2.6vw,30px) 0 calc(clamp(22px,2.6vw,30px) + 44px); color:var(--muted); font:400 .8125rem/1.3 var(--system); font-variant-numeric:tabular-nums; }
+.insertion-marker { position:absolute; top:0; left:var(--at,100%); width:44px; height:100%; margin-left:-22px; touch-action:none; cursor:ew-resize; }
+.insertion-marker::before { content:""; position:absolute; top:-8px; bottom:0; left:calc(50% - .5px); width:1px; background:color-mix(in srgb,var(--ink) 34%,transparent); }
+.insertion-marker i { position:absolute; top:var(--won,0%); left:50%; width:20px; height:20px; border-radius:50%; background:#fff; box-shadow:0 0 0 .5px #0002,0 2px 8px #0003; translate:-50% -50%; }
+.insertion-marker i::after { content:""; position:absolute; inset:5px; border-radius:50%; background:var(--accent); }
+.insertion-more[data-sense="camera"] .insertion-marker i::after { background:var(--quiet); }
+.insertion-marker:focus-visible { outline-offset:0; border-radius:12px; }
+.insertion-more:not(.is-live) .insertion-marker { visibility:hidden; }
+.insertion-note { grid-column:1 / -1; max-width:var(--measure); margin:6px auto 0; padding-inline:var(--bleed); color:var(--muted); font:400 .8125rem/1.5 var(--system); letter-spacing:-.004em; text-wrap:pretty; }
+
+@media (hover:hover) and (pointer:fine) {
+  .direction-buttons button:not([aria-pressed="true"]):hover,.direction-play:hover { background:var(--pill-hover); }
+  :is(.switches,.insertion-senses) label:hover span { color:var(--ink); }
+}
+@keyframes appear { from { opacity:0; } to { opacity:1; } }
+@media (prefers-reduced-motion:no-preference) {
+  .directions .is-arriving canvas { animation:arrive .45s linear; }
+  .directions .is-arriving .direction-ink { mix-blend-mode:normal; animation-name:appear; }
+  .directions .is-arriving .direction-still { animation:leave .45s linear; }
+  .direction-buttons button,.direction-play { transition:transform 100ms ease-out,background-color var(--motion-fast) ease,color var(--motion-fast) ease; }
+  .insertion-marker.is-settling i { transition:top .3s var(--motion-ease); }
+  .insertion-marker.is-settling { transition:left .3s var(--motion-ease); }
+}
+
+/* Where a plate is narrow for its text, the words stand above the picture instead of on it. */
+@container (max-width:33rem) {
+  .insertion-close .insertion-words { width:auto; padding-right:clamp(22px,2.6vw,30px); }
+  .insertion-cut { position:relative; inset:auto; flex:1; min-height:20.6rem; margin-top:8px; }
+  .insertion-readings { bottom:18px; gap:7px; }
+  .insertion-readings dd { font-size:1.1875rem; }
+  .insertion-senses { gap:6px; }
+  .insertion-senses label { flex:1 0 auto; }
+  .insertion-senses span { justify-content:center; gap:5px; padding:0 8px; font-size:.875rem; }
+  .insertion-senses span::before { width:12px; }
+  .insertion-senses b { min-width:0; }
+}
+/* ---- The stage ---- */
+@media screen and (scripting:enabled) {
+  .directions { display:block; }
+  .direction-bar { margin-bottom:clamp(12px,1.4vw,18px); }
+  .direction-tabs { flex-wrap:nowrap; overflow:auto hidden; overscroll-behavior-x:contain; scrollbar-width:none; }
+  .direction-tabs:not(.is-ready) a:first-child { background:var(--pill); }
+  .direction-arrows { display:flex; }
+  .direction-track { display:grid; grid-auto-flow:column; grid-auto-columns:100%; column-gap:32px; margin-inline:calc(-1 * var(--bleed)); overflow:auto hidden; overscroll-behavior-x:contain; scroll-snap-type:x mandatory; scrollbar-width:none; border-radius:var(--radius-panel); background:var(--backdrop); }
+  .direction-track.is-gliding { scroll-snap-type:none; }
+  :is(.direction-tabs,.direction-track)::-webkit-scrollbar { display:none; }
+  .direction-track > .direction { margin:0; border-radius:0; background:none; scroll-snap-align:start; scroll-snap-stop:always; }
+  /* An address of a direction leads to the row above it. */
+  .direction-track [id] { scroll-margin-top:calc(clamp(20px,5vh,48px) + 60px); }
+  .direction-copy h3 { position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  .direction-copy .direction-question { margin-top:0; font:500 clamp(1.5rem,2.15vw,1.75rem)/1.2 var(--display); letter-spacing:-.034em; }
+  .direction-copy .direction-question + p { margin-top:16px; }
+  .insertion-more { margin-top:var(--tile-gap); }
+  .insertion-more.is-away { grid-template-rows:0fr; margin-top:0; opacity:0; visibility:hidden; }
+}
+@media screen and (scripting:enabled) and (prefers-reduced-motion:no-preference) {
+  .is-smooth .insertion-more { transition:grid-template-rows .55s var(--motion-ease),margin-top .55s var(--motion-ease),opacity .4s ease .1s; }
+  .is-smooth .insertion-more.is-away { transition:grid-template-rows .55s var(--motion-ease),margin-top .55s var(--motion-ease),opacity .2s ease,visibility 0s .55s; }
+}
+@media screen and (min-width:761px) and (scripting:enabled) {
+  .direction-tabs { --fade:linear-gradient(90deg,transparent,#000 var(--from,0px),#000 calc(100% - var(--to,0px)),transparent); -webkit-mask-image:var(--fade); mask-image:var(--fade); }
+}
+
+/* On a tablet the hands are smaller, and their pictures end before the stage does. */
+@media (min-width:761px) and (max-width:1225px) { [data-hands] .direction-still img { --fade:linear-gradient(transparent,#000 9%,#000 74%,transparent 99%); -webkit-mask-image:var(--fade); mask-image:var(--fade); } }
+/* Five gestures fit one row beside the hands on a tablet. */
+@media (min-width:761px) and (max-width:950px) { .segments { width:max-content; max-width:calc(100% + 24px); } .segments span { padding:0 8px; } }
+/* ---- Narrower screens: the words come first, then the picture, then what can be done with it ---- */
+@media (max-width:760px) {
+  .directions { --backdrop:radial-gradient(110% 60% at 55% 55%,var(--pool),transparent) var(--plate); }
+  .direction { min-height:0; padding-bottom:22px; }
+  .direction-copy { width:auto; margin:28px 24px 0; }
+  /* The directions are equally tall on the stage, so the pictures take what the words leave. */
+  .direction-view { position:relative; inset:auto; flex:1 0 auto; aspect-ratio:1 / .9; }
+  [data-hands] :is(canvas:first-of-type,.direction-still img) { --fade:linear-gradient(transparent,#000 9%,#000 80%,transparent 99%); -webkit-mask-image:var(--fade); mask-image:var(--fade); }
+  .directions .direction-view .direction-still img { top:52%; left:0; width:100%; translate:0 -52%; }
+  .insertion-view { aspect-ratio:1 / .98; margin-top:-6px; }
+  .direction-controls { align-self:stretch; max-width:none; margin:4px 24px 0; padding-top:0; }
+  .direction-view + .direction-controls { margin-top:14px; }
+  .insertion-view + .direction-controls { margin-top:4px; }
+  .segments label { flex:1; }
+  .segments span { padding:0 8px; }
+  .segments legend { width:100%; }
+  .direction-buttons button { flex:1; padding:0 12px; white-space:nowrap; }
+  .direction-play { top:auto; right:24px; bottom:14px; }
+  .direction-hint { padding:10px 60px 0 0; margin-top:4px; min-height:40px; }
+  .direction-film { position:static; width:auto; margin:auto 24px; padding-top:22px; translate:none; }
+  .direction-steps { margin-inline:0; }
+  [data-instruct] .direction-controls { margin-top:14px; }
+  [data-instruct] .direction-hint { padding-right:0; }
+  .insertion-tiles { grid-template-columns:minmax(0,1fr); }
+  /* Tall enough for the numbers to stand on the front of the metal */
+  .insertion-close { min-height:500px; }
+  .insertion-close .insertion-words { padding:24px 24px 0; }
+  .insertion-cut { flex:none; min-height:0; aspect-ratio:1 / .92; }
+  .insertion-readings { left:24px; bottom:20px; gap:8px; }
+  .insertion-readings dd { font-size:1.1875rem; }
+  .insertion-learning { min-height:430px; }
+  .insertion-words { padding:24px 24px 0; }
+  .insertion-senses { margin-inline:20px !important; }
+  .insertion-senses legend { padding-left:4px; }
+  .insertion-plot,.insertion-axis { margin-inline:66px 24px; }
+}
+@media screen and (max-width:760px) and (scripting:enabled) {
+  /* The names run off the screen, and a finger moves the stage. */
+  .direction-bar { margin-inline:calc(-1 * var(--page-gutter)); }
+  .direction-tabs { padding-inline:var(--page-gutter); }
+  .direction-arrows { display:none; }
+}
+@media (max-width:760px) and (scripting:none) { .direction-controls { display:none; } }
+/* Below this the words of the close-up stand above it, and it is as tall as the two together. */
+@media (max-width:600px) { .insertion-close { min-height:0; } }
+@media (max-width:340px) { .segments span { padding:0 5px; } }
+@media (forced-colors:active) {
+  .directions :is(.segments,.switches,.insertion-senses) input:checked + span,.direction-buttons button[aria-pressed="true"] { outline:2px solid Highlight; outline-offset:-2px; }
+  .directions :is(.direction-arrows button,.direction-buttons button,.direction-play,.switches span,.insertion-senses span) { border:1px solid ButtonText; }
+  .direction-pill { border:2px solid Highlight; }
+  .directions .direction-play span,.directions .insertion-senses span::before,.directions .switches span::before,.directions .insertion-felt dt::before,.directions .insertion-marker i,.directions .insertion-marker i::after,.directions .direction-steps li::before,.directions .direction-steps li::after { forced-color-adjust:none; }
+  .direction-play span,.insertion-marker::before { background:ButtonText; }
+}
+@media print {
+  .direction-bar,.direction-view,.insertion-cut,.insertion-readings,.direction-controls,.direction-play,.insertion-marker,.direction-film { display:none; }
+  .directions { gap:0; }
+  .direction,.insertion-more,.insertion-tiles,.insertion-tiles > div { display:block; min-height:0; margin:0 0 20px; overflow:visible; border-radius:0; background:none; }
+  .direction-copy { width:auto; margin:0; }
+  .insertion-words,.insertion-close .insertion-words { width:auto; padding:0; }
+  .insertion-learning { break-inside:avoid; }
+  .insertion-senses { margin-inline:0 !important; }
+  .insertion-senses input:checked + span,.insertion-senses span { box-shadow:0 0 0 1px #d2d2d7; }
+  .insertion-senses span::before { print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+  .insertion-plot,.insertion-axis { margin-inline:44px 0; } .insertion-plot { height:200px; }
+  .insertion-note { max-width:none; padding:0; }
+}

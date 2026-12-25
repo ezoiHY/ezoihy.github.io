@@ -363,6 +363,9 @@ kbd { padding:1px 5px; border:1px solid var(--line); border-radius:5px; backgrou
 }
 @keyframes dim { from { opacity:0; } }
 @keyframes undim { to { opacity:0; } }
+/* A live scene takes over from the picture that stood for it. The two add up to one all the while, so nothing dims in between. */
+@keyframes arrive { from { opacity:0; mix-blend-mode:plus-lighter; } to { opacity:1; mix-blend-mode:plus-lighter; } }
+@keyframes leave { from { visibility:visible; opacity:1; } to { visibility:visible; opacity:0; } }
 .icon-button,.button,.folio-action,.copy-chip,.profile-links > a,.project-return-links > a,.mobile-nav a,.project-motion-toggle {
   transition:background-color var(--motion-fast) ease-out,color var(--motion-fast) ease-out,transform var(--motion-fast) var(--motion-ease);
 }

@@ -1,5 +1,7 @@
 /* Shaders for the handover. The studio is a handful of glowing cards, and every surface works out for
- * itself what it sees of them: no environment map to download, and reflections stay sharp at any size. */
+ * itself what it sees of them: no environment map to download, and reflections stay sharp at any size.
+ * The picture has no background. By night the room around the cards is dark; by day it is bright, with dark
+ * screens on both sides that give white things an edge. */
 import { cross, sub, unit } from './space.js';
 
 export const CENTRE = [0, 0, .06];
@@ -23,10 +25,11 @@ const vec3 = a => `vec3(${a.map(number)})`;
 
 const HEAD = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D; precision highp sampler2DShadow;
-/* Bright values are squeezed before edges are averaged and stretched back afterwards, so highlights keep clean outlines. */
+/* Colours are kept in one byte each: squeezed below one, so highlights survive, and as a root, so the dark ones do.
+ * The average along an edge is then close to what the eye expects. */
 float peak(vec3 c) { return max(c.r, max(c.g, c.b)); }
-vec3 squeeze(vec3 c) { c = max(c, 0.); return c / (1. + peak(c)); }
-vec3 stretch(vec3 c) { return c / max(1. - peak(c), .015); }
+vec4 pack(vec3 c, float cover) { c = max(c, 0.); return vec4(sqrt(c / (1. + peak(c))), 1.) * cover; }
+vec3 unpack(vec3 c) { c *= c; return c / max(1. - peak(c), .015); }
 `;
 
 const STUDIO = `
@@ -34,11 +37,17 @@ struct Card { vec3 c, u, v; vec2 h; vec3 l; };
 const Card CARD[${CARDS.length}] = Card[](
   ${CARDS.map(k => `Card(${vec3(k.c)}, ${vec3(k.u)}, ${vec3(k.v)}, vec2(${k.h.map(number)}), ${vec3(k.l)})`).join(',\n  ')}
 );
-uniform vec3 uEye; uniform mat4 uSun; uniform sampler2DShadow uShadow, uSoft; uniform sampler2D uDepth;
+uniform vec3 uEye; uniform mat4 uSun; uniform mat3 uTurn; uniform float uDay; uniform sampler2DShadow uShadow, uSoft; uniform sampler2D uDepth;
+/* The bright room, by directions as the visitor has them: right, up and towards. First for mirrors, then for matt surfaces. */
+vec3 seen(vec3 e, float spread) {
+  float wall = .36, room = e.y < 0. ? mix(wall, .60, smoothstep(0., .5 + spread, -e.y)) : mix(wall, .26, smoothstep(0., .55 + spread, e.y));
+  return vec3(.985, .995, 1.02) * room * (1. - .74 * smoothstep(.42 - spread, .92 + spread * .5, abs(e.x)));
+}
+vec3 around(vec3 e) { vec3 k = vec3(e.x > 0. ? .21 : .31, e.y > 0. ? .56 : .32, e.z > 0. ? .46 : .25); return vec3(.975, .99, 1.03) * dot(e * e, k); }
 
 /* What a ray sees: cards with soft edges, blurred by the roughness and by distance. */
 vec3 shine(vec3 p, vec3 r, float spread, float key) {
-  vec3 sum = vec3(.012, .013, .016) * (1. + r.z);
+  vec3 sum = mix(vec3(.012, .013, .016) * (1. + r.z), seen(uTurn * r, spread), uDay);
   for (int i = 0; i < ${CARDS.length}; i++) {
     Card k = CARD[i];
     vec3 n = cross(k.u, k.v); float t = dot(k.c - p, n) / dot(r, n);
@@ -48,20 +57,20 @@ vec3 shine(vec3 p, vec3 r, float spread, float key) {
     float edge = length(max(d, 0.)) + min(max(d.x, d.y), 0.) - .05, w = t * spread + .004;
     float m = smoothstep(w, -w, edge) * k.h.x * k.h.y / ((k.h.x + w * .6) * (k.h.y + w * .6));
     s /= k.h + w;
-    sum += k.l * m * (1. - .32 * min(dot(s, s), 1.)) * (i == 0 ? key : 1.);
+    sum += k.l * m * (1. - .32 * min(dot(s, s), 1.)) * (i == 0 ? key * mix(1., .27, uDay) : mix(1., .17, uDay));
   }
   return sum;
 }
 
 /* What a matte surface receives from the same cards. */
 vec3 wash(vec3 p, vec3 n, float key) {
-  vec3 sum = vec3(.016, .018, .023) * (1. + .5 * n.z);
+  vec3 sum = mix(vec3(.016, .018, .023) * (1. + .5 * n.z), around(uTurn * n), uDay);
   for (int i = 0; i < ${CARDS.length}; i++) {
     Card k = CARD[i];
     vec3 l = k.c - p; float d = dot(l, l), a = 4. * k.h.x * k.h.y, w = .30 * sqrt(a / (d + a));
     l *= inversesqrt(d);
     float m = max((dot(n, l) + w) / (1. + w), 0.);
-    sum += k.l * m * sqrt(m) * a * abs(dot(cross(k.u, k.v), l)) / (3.1416 * d + a) * (i == 0 ? key : 1.);
+    sum += k.l * m * sqrt(m) * a * abs(dot(cross(k.u, k.v), l)) / (3.1416 * d + a) * (i == 0 ? key * mix(1., .90, uDay) : mix(1., .12, uDay));
   }
   return sum;
 }
@@ -131,15 +140,7 @@ out vec2 vUV;
 void main() { vec2 p = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.; vUV = p; gl_Position = vec4(p * 2. - 1., 1., 1.); }`;
 
 const SOURCES = {
-  back: [FULL, `
-in vec2 vUV; uniform vec2 uAspect, uGlow; out vec4 o;
-void main() {
-  vec2 p = (vUV * 2. - 1. - uGlow) * uAspect, q = p + vec2(.35, -.5);
-  vec3 c = mix(vec3(.0022, .0024, .0029), vec3(.0118, .0134, .0172), exp(-dot(p, p) * 1.15)) + vec3(.003, .005, .010) * exp(-dot(q, q) * 2.2);
-  o = vec4(squeeze(c), 1.);
-}`],
-
-  /* The robot. Material numbers: 0 shell, 1 joint, 2 metal, 3 pad, 4 sleeve. Occlusion is baked for a closed and an open hand.
+  /* The robot. Material numbers: 0 shell, 1 joint, 2 metal, 3 pad, 4 sleeve, 5 glass. Occlusion is baked for a closed and an open hand.
    * What is passed on is `centroid` for all solids, or pixels on an outline would be worked out from beyond the surface. */
   robot: [`
 layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNor; layout(location=2) in float aMat; layout(location=3) in vec2 aShade;
@@ -153,12 +154,15 @@ void main() {
   // Through a gap one sees the inside of a shell. No light gets in there.
   vec3 n = normalize(vN), v = normalize(uEye - vP); bool inner = dot(n, v) < -.02 && !gl_FrontFacing; if (inner) n = -n;
   Matter m = Matter(vec3(.70, .705, .715), .40, 0., .55); if (vM < .5) n = normalize(n + uneven(vL, 460.) * .0065);
-  if (vM > 3.5) m = Matter(vec3(.021, .0215, .0235), .40, 0., .6);
+  if (vM > 4.5) m = Matter(vec3(.004, .0045, .007), .14, 0., 1.);
+  else if (vM > 3.5) m = Matter(vec3(.021, .0215, .0235), .40, 0., .6);
   else if (vM > 2.5) m = Matter(vec3(.062, .060, .058), .50, 0., .3);
   else if (vM > 1.5) m = Matter(vec3(.46, .47, .50), .30, 1., 0.);
   else if (vM > .5) m = Matter(vec3(.016, .0165, .018), .46, 0., .25);
   vec3 c = surface(m, vP, n, v, vAO * vAO * (1.6 - .6 * vAO)) * (inner ? .06 : 1.);
-  o = vec4(squeeze(c * (1. - uFade * smoothstep(.13, .36, -vL.z))), 1.);
+  // The front of a lens is coated: it swallows the room and returns little more than the lamps.
+  if (vM > 4.5) c *= c / (c + .11) * vec3(.96, .93, 1.12);
+  o = pack(c, 1. - uFade * smoothstep(.24, .40, -vL.z));
 }`],
 
   cup: [`
@@ -174,7 +178,7 @@ void main() {
     ao *= 1. - uNear[i].w * .72 * smoothstep(.024, .0065, q) * max(dot(n, d) / q * .5 + .5, 0.);
   }
   vec3 c = surface(Matter(vec3(.82, .812, .792), .34, 0., 1.), vP, n, v, ao);
-  o = vec4(squeeze(c), 1.);
+  o = pack(c, 1.);
 }`],
 
   /* The water in the cup. A ray that meets it goes two ways: back up to the studio or the wall, and down to the wall below. */
@@ -214,7 +218,7 @@ void main() {
   vec3 down = refract(-v, n, .752), q = land(vO, down); bool bottom = q.z < uCup.w; if (bottom) q = vO + down * (uCup.w - vO.z) / down.z;
   vec3 below = china(q, bottom, down, 0.) * exp(-length(q - vO) * vec3(12., 4.0, 1.9));
   vec3 up = reflect(-v, n), w = land(vO, up), above = w.z < uCup.z && w.z > vO.z ? china(w, false, turn * up, 1.) : shine(vP, turn * up, .006, 1.);
-  o = vec4(squeeze(mix(below, above, back)), 1.);
+  o = pack(mix(below, above, back), 1.);
 }`],
 
   /* Drops, one soft bump each: its slope and its height. Fast ones are drawn out along their way. */
@@ -235,7 +239,7 @@ void main() {
 
   /* Where the bumps add up to enough there is water: a round body that mirrors the cards and bends the light behind it. */
   splash: [FULL, `${STUDIO}
-in vec2 vUV; uniform sampler2D uField; uniform mat3 uTurn; uniform vec4 uLens; uniform float uFar; out vec4 o;
+in vec2 vUV; uniform sampler2D uField; uniform vec4 uLens; uniform float uFar; out vec4 o;
 void main() {
   vec4 f = texelFetch(uField, ivec2(gl_FragCoord.xy), 0); if (f.a < .2) discard;
   // For a single drop this is a ball, and z its height in radii.
@@ -246,7 +250,7 @@ void main() {
   vec3 in1 = refract(d, n, .752), out1 = n - 2. * dot(n, in1) * in1, through = refract(in1, -out1, 1.33);
   if (cover <= 0.) discard;
   vec3 c = shine(p, reflect(d, n), spread, 1.) * back * 1.6 + shine(p, through, spread, 1.) * vec3(1.5, 1.65, 1.8) * (1. - back);
-  c /= 1. + peak(c) * .16; o = vec4(squeeze(c), mix(.25, .92, pow(1. - nv, 1.2))) * cover;
+  c /= 1. + peak(c) * .16; o = pack(c * mix(1., .72, uDay), cover * mix(mix(.5, .14, uDay), mix(.96, .8, uDay), pow(1. - nv, 1.2)));
 }`],
 
   /* The person's hand, unglazed like a cast, in the same light as everything else. Towards the elbow it fades into the dark. */
@@ -263,44 +267,25 @@ void main() {
   vec3 c = surface(Matter(vec3(.60, .545, .50), .50, 0., .10), vP, n, v, ao);
   // Light that enters comes out again a little further on, warmer.
   c += vec3(.020, .008, .004) * pow(1. - max(dot(n, v), 0.), 2.);
-  o = vec4(squeeze(c), 1.) * smoothstep(8., 150., vF) * uShow;
+  o = pack(c, smoothstep(8., 150., vF) * uShow);
 }`],
 
   /* Depth only, for the shadow maps. */
   depth: [`layout(location=0) in vec3 aPos; uniform mat4 uView, uModel; void main() { gl_Position = uView * uModel * vec4(aPos, 1.); }`, 'void main() {}'],
   depthSkin: [`${SKIN} void main() { gl_Position = uView * vec4(vec4(aPos, 1.) * pose(), 1.); }`, 'void main() {}'],
 
-  /* Glow: halve the picture a few times, then add the copies back together. */
-  down: [FULL, `
-in vec2 vUV; uniform sampler2D uMap; uniform vec2 uStep; uniform float uFirst; out vec4 o;
-vec3 at(float x, float y) {
-  vec3 c = texture(uMap, vUV + vec2(x, y) * uStep).rgb;
-  if (uFirst > .5) { c = stretch(c); float l = peak(c); c *= smoothstep(.75, 2.2, l); c /= 1. + l * .12; }
-  return c;
-}
-void main() {
-  vec3 near = at(1., 1.) + at(-1., -1.) + at(1., -1.) + at(-1., 1.), far = at(2., 0.) + at(-2., 0.) + at(0., 2.) + at(0., -2.);
-  o = vec4(at(0., 0.) * .25 + near * .125 + far * .0625, 1.);
-}`],
-  up: [FULL, `
-in vec2 vUV; uniform sampler2D uMap; uniform vec2 uStep; uniform float uGain; out vec4 o;
-vec3 at(float x, float y) { return texture(uMap, vUV + vec2(x, y) * uStep).rgb; }
-void main() {
-  vec3 side = at(1., 0.) + at(-1., 0.) + at(0., 1.) + at(0., -1.), corner = at(1., 1.) + at(-1., 1.) + at(1., -1.) + at(-1., -1.);
-  o = vec4((at(0., 0.) * 4. + side * 2. + corner) / 16. * uGain, 1.);
-}`],
-
-  /* Glow, a gentle shoulder for the highlights, the screen's gamma, and grain against banding. */
+  /* A gentle shoulder for the highlights, the screen's gamma, and grain against banding. What nothing covers stays clear. */
   final: [FULL, `
-in vec2 vUV; uniform sampler2D uMap, uBloom; uniform vec2 uSize; uniform float uTime; out vec4 o;
+in vec2 vUV; uniform sampler2D uMap; uniform vec2 uSize; uniform float uTime; out vec4 o;
 float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 void main() {
-  vec3 c = stretch(texture(uMap, vUV).rgb) * 1.04 + texture(uBloom, vUV).rgb;
+  vec4 f = texture(uMap, vUV); if (f.a < .003) { o = vec4(0.); return; }
+  vec3 c = unpack(f.rgb / f.a) * 1.04;
   float top = peak(c); const float knee = .74, room = 1. - knee;
   if (top > knee) { float q = 1. - room * room / (top + room - knee); c *= q / top; c = mix(c, vec3(q), 1. - 1. / (.16 * (top - q) + 1.)); }
   c = mix(c * 12.92, 1.055 * pow(max(c, 1e-5), vec3(1. / 2.4)) - .055, step(.0031308, c));
   vec2 at = floor(vUV * uSize); float grain = hash(at + fract(uTime) * 61.7) + hash(at * 1.7 + 11.3) - 1.;
-  o = vec4(c + grain * (.0045 + .007 * (1. - min(top, 1.)) * smoothstep(0., .03, top)), 1.);
+  o = vec4(clamp(c + grain * (.003 + .005 * (1. - min(top, 1.)) * smoothstep(0., .03, top)), 0., 1.), 1.) * f.a;
 }`],
 };
 

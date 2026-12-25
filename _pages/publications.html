@@ -3,7 +3,7 @@ layout: default
 title: Research & Publications
 permalink: /publications/
 searchable: true
-description: Yu Han (Harry)'s research in robot manipulation. Projects with real hardware, a Franka arm that learned to put a peg in a hole, research interests, publications and PAIRS Lab demonstrations.
+description: "Yu Han (Harry)'s research in robot manipulation. Four directions: fine manipulation with a Franka arm, dexterous hands, human sensing and embodied intelligence. Publications and demos on real hardware."
 ---
 {%- assign profile = site.data.profile -%}
 {%- assign prosthesis = site.projects | where: 'url', '/projects/underactuated-hand/' | first -%}
@@ -12,42 +12,55 @@ description: Yu Han (Harry)'s research in robot manipulation. Projects with real
 {%- assign retargeting = site.projects | where: 'url', '/projects/monocular-hand-control/' | first -%}
 <header class="page-heading shell research-heading">
   <h1>Research</h1>
-  <p>I work on robot manipulation: dexterous hands, fine tasks learned by reinforcement learning, and sensing that reads human hands.</p>
-  <nav class="research-jumps" aria-label="On this page"><a href="#research-projects">Projects</a><a href="#fine-manipulation">Franka demo</a><a href="#research-interests">Interests</a><a href="#publications">Publications</a><a href="#lab-demos">PAIRS Lab</a></nav>
+  <p>I study how robots use their hands: how they learn fine tasks, follow a person, sense movement and act on an instruction.</p>
+  <nav class="research-jumps" aria-label="On this page"><a href="#research-interests">Directions</a><a href="#publications">Publications</a><a href="#demos">Demos</a></nav>
 </header>
 <div class="shell page-content research-page">
-  <section aria-labelledby="research-projects">
-    <h2 class="sr-only" id="research-projects">Projects</h2>
-    {% include research-project.liquid project=prosthesis size='feature' %}
-    <div class="work-row">
-      {% include research-project.liquid project=fish %}
-      {% include research-project.liquid project=quadruped %}
-      {% include research-project.liquid project=retargeting %}
-    </div>
-    <p class="work-more"><a href="{{ '/projects/' | relative_url }}">All projects {% include icon.liquid name='arrow' %}</a></p>
-  </section>
-  {% include insertion.liquid %}
-  <section class="aside-section" aria-labelledby="research-interests">
-    <h2 id="research-interests">Research interests</h2>
-    <div class="interests">
-      {% for topic in profile.research_interests %}
-        <article id="interest-{{ topic.title | slugify }}">
-          <h3>{{ topic.title | escape }}</h3>
-          <p>{{ topic.description | escape }}</p>
-          {% if topic.links or topic.context_link %}<p class="interest-links">{% if topic.context_link %}<a href="{{ topic.context_link.url | relative_url }}">{{ topic.context_link.title | escape }}{% include icon.liquid name='chevron' %}</a>{% endif %}{% for link in topic.links %}<a href="{{ link.url | relative_url }}">{{ link.title | escape }}{% include icon.liquid name='chevron' %}</a>{% endfor %}</p>{% endif %}
-        </article>
-      {% endfor %}
+  <section aria-labelledby="research-interests">
+    <h2 class="sr-only" id="research-interests">Research directions</h2>
+    {%- comment -%} The directions share one stage: assets/js/switcher.js and directions.css. Each one in `shown` has something to look at. {%- endcomment -%}
+    {%- assign shown = 'Fine manipulation,Dexterous manipulation,Human sensing,Embodied intelligence' | split: ',' %}
+    <div class="directions">
+      <div class="direction-bar">
+        <nav class="direction-tabs" aria-label="Research directions">{% for topic in profile.research_interests %}{% if shown contains topic.title %}<a href="#interest-{{ topic.title | slugify }}">{{ topic.title | escape }}</a>{% endif %}{% endfor %}</nav>
+        <div class="direction-arrows"><button type="button" data-step="-1" aria-label="Previous direction">{% include icon.liquid name='chevron' %}</button><button type="button" data-step="1" aria-label="Next direction">{% include icon.liquid name='chevron' %}</button></div>
+      </div>
+      <div class="direction-track">
+        {% for topic in profile.research_interests %}
+          {% case topic.title %}
+            {% when 'Fine manipulation' %}{% include insertion.liquid topic=topic %}
+            {% when 'Dexterous manipulation' %}{% include direction-hands.liquid topic=topic kind='follow' %}
+            {% when 'Human sensing' %}{% include direction-hands.liquid topic=topic kind='sense' %}
+            {% when 'Embodied intelligence' %}{% include direction-film.liquid topic=topic project=quadruped %}
+          {% endcase %}
+        {% endfor %}
+      </div>
+      {% include insertion-more.liquid %}
     </div>
   </section>
   <section class="aside-section" aria-labelledby="publications">
     <h2 id="publications">Publications</h2>
     <div class="publications">{% include submissions.liquid %}<div class="bibliography-content">{% bibliography %}</div></div>
   </section>
-  <section class="aside-section" aria-labelledby="lab-demos">
-    <div class="aside-heading">
-      <h2 id="lab-demos">PAIRS Lab demos</h2>
-      <p>These prototypes come from <a href="https://pairslab.github.io/research/" target="_blank" rel="noopener noreferrer">PAIRS Lab</a> at HKUST(GZ), where I work as a research assistant.</p>
+  <section aria-labelledby="demos">
+    <div class="demos-heading">
+      <h2 id="demos">Demos</h2>
+      <a href="{{ '/projects/' | relative_url }}">All projects {% include icon.liquid name='arrow' %}</a>
     </div>
-    <div class="lab-demos">{% for demo in site.data.lab_demos %}{% include lab-demo.liquid demo=demo %}{% endfor %}</div>
+    <div id="research-projects">
+      {% include research-project.liquid project=prosthesis size='feature' %}
+      <div class="work-row">
+        {% include research-project.liquid project=fish %}
+        {% include research-project.liquid project=quadruped %}
+        {% include research-project.liquid project=retargeting %}
+      </div>
+    </div>
+    <div class="aside-section lab-section">
+      <div class="aside-heading">
+        <h3 id="lab-demos">From PAIRS Lab</h3>
+        <p>Prototypes from <a href="https://pairslab.github.io/research/" target="_blank" rel="noopener noreferrer">PAIRS Lab</a> at HKUST(GZ), where I work as a research assistant.</p>
+      </div>
+      <div class="lab-demos">{% for demo in site.data.lab_demos %}{% include lab-demo.liquid demo=demo %}{% endfor %}</div>
+    </div>
   </section>
 </div>

@@ -90,7 +90,7 @@ Two further details follow Apple's habits rather than a specific rule. The inlin
 
 ## Research interests and typography
 
-The interests are a list again since December 24, 2026: a name, a question and links for each.
+The interests became four [research directions](#research-directions--december-24-2026) on December 24, 2026.
 
 The first typography took cues from the [Mac overview](https://www.apple.com/mac/) and [Apple Machine Learning Research](https://machinelearning.apple.com/) and used the system faces; since December 24 the site is set in Geist. The display scale, body text and labels are defined in `assets/css/studio.css`. The homepage name has its own size in `assets/css/home-work.css`. Body text uses 17 px type with 26 px line spacing at the default browser font size.
 
@@ -156,7 +156,9 @@ The owner found the generated picture under the research vision less refined tha
 
 A second round on the same day made it more realistic. The owner had noticed that the water could not leave the cup: its surface was a flat disc that tilted by 11° at most and never reached the rim.
 
-A third round took the glow out. The person's hand had been a cloud of blue points, with rings of light under every fingertip, which looked more like a toy than like a real scene. The hand is now a plain unglazed cast in the same studio light as the cup and the robot, and it fades into the dark towards the elbow. Nothing in the picture gives off light any more.
+A third round took the glow out. The person's hand had been a cloud of blue points, with rings of light under every fingertip, which looked more like a toy than like a real scene. The hand is now a plain unglazed cast in the same studio light as the cup and the robot, and it fades out towards the elbow. Nothing in the picture gives off light any more.
+
+A fourth round took the backdrop away. The scene had been a dark box in both themes, while the robot arm on the Research page stood on the page itself. The handover is transparent now too, and stands on the same gray plate. It has two sets of lamps: a bright room, reflected by the robot and the water, on the light theme, and the soft lamps in the dark from before on the dark one. A change of theme changes the light within half a second.
 
 | Situation | Response |
 | --- | --- |
@@ -190,10 +192,11 @@ A third round took the glow out. The person's hand had been a cloud of blue poin
 - Safari's engine: the scene runs at 60 frames a second at desktop and phone size, the buttons work, and the water spills and fills up again. Firefox and real phones were not tested.
 - Captures from 320px to 1920px in both themes and on a phone held sideways: held, taken, spilling and filling up.
 - After the third round: the same checks, with and without a graphics card. A frame costs 2.8 ms on the desktop and 1.1 ms at phone size, as before. The scene's scripts are 42 KB instead of 46, and its still pictures weigh 57, 20 and 23 KB instead of 162, 45 and 54.
+- After the fourth round: the same checks again. A frame costs 2.5 ms on the desktop and 1.1 ms at phone size, against 2.8 and 1.1 ms in the same run for the version before. Its four still pictures weigh 20 to 41 KB, and a visitor gets one of them.
 
 ## Robot arm — December 24, 2026
 
-The Research page opens with the photograph of the prosthetic hand and three more projects. Its live part is a Franka arm doing fine manipulation. It replaces a draft from the same day, a dark stage with glowing hands that showed dexterous hands only and looked more like a toy than like research. The arm stands on the page's own gray plate in both themes, like a product in a studio: no glow, no lines for decoration, one accent color.
+A Franka arm does fine manipulation on the Research page. It replaces a draft from the same day, a dark stage with glowing hands that showed dexterous hands only and looked more like a toy than like research. The arm stands on the page's own gray plate in both themes, like a product in a studio: no glow, no lines for decoration, one accent color.
 
 What it does is real in the sense that matters here. A small policy was trained with PPO in a simulator written for this page, and that policy moves the arm in the browser. [`scripts/insertion/README.md`](../scripts/insertion/README.md) describes the task, the training and its results.
 
@@ -212,7 +215,7 @@ What it does is real in the sense that matters here. A small policy was trained 
 | Slow devices | Less sharpness first, then the pictures. |
 | Without the scene | The pictures, the curve and its table. Without JavaScript too. |
 
-Papers under review are a short list in the size of any other entry, below the interests and on About.
+Papers under review are a short list in the size of any other entry, between the directions and the demos, and on About.
 
 ### Validation
 
@@ -224,3 +227,46 @@ Papers under review are a short list in the size of any other entry, below the i
 - Unusual situations, one by one: a graphics card that goes away while the scene runs, a steady eight and thirty frames a second, 47 seconds without a visitor, a change of theme, forced colors, text at 140% and 200%, and a phone held sideways.
 - Safari's engine: 61 frames a second at desktop and phone size, without errors. Firefox and real phones were not tested.
 - Captures from 320px to 1440px in both themes.
+
+## Research directions — December 24, 2026
+
+Projects, a robot arm, six interests, papers and lab videos stood below each other on the Research page, without an order that a visitor could follow. The page now goes from research directions to publications to demos. Two of the six interests overlapped others, so there are four directions. Force-aware robot learning is part of fine manipulation, where touch decides, and multimodal sensing is part of human sensing. Each direction has a name, a question, a few words about the owner's own work and one thing to look at.
+
+A second round on December 25 put the four on one stage. Visitors switch between them from side to side, and the demonstration changes with the words. Below each other they had taken several screens. The same round brought the camera and the wristband together: visitors had to choose one of them before, and now both read the same hand at the same time.
+
+| Direction | Response |
+| --- | --- |
+| Fine manipulation | The [robot arm](#robot-arm--december-24-2026). Its close-up and its learning curve lie below the stage and fold away while another direction is shown. |
+| Dexterous manipulation | A person's hand makes five gestures and a robot's hand copies it a moment later. Visitors pick a gesture, or bend a finger of either hand by pointing at it; the other hand bends the same one. A pointer on the palm closes the hand. |
+| Human sensing | A small camera and a wristband read one hand together. The camera finds 21 landmarks, and the page works out the gesture's name from them. The wristband has eight muscle sensors and one for motion, whose lines run from the band across the plate. They are generated from how the fingers move, and the page says so. Either sensor can be taken away and brought back. |
+| Embodied intelligence | The film of the real quadruped. An instruction travels along three stations, then the film plays the part in which the robot does it, and stops at its last frame. |
+
+| On the stage | Response |
+| --- | --- |
+| Names and arrows | The stage glides there like a spring that does not overshoot: half way after .16 s, nine tenths of the way after a third of a second. Another press on the way redirects it from where it is, with the speed it has. |
+| Finger or trackpad | The browser scrolls the stage itself, one direction at a time. The surface behind the names follows it, so it lies between two names while the stage lies between two directions. A swipe up or down stays with the page. |
+| Mouse wheel | A browser that snaps after every notch never gets to the next direction. One turn sideways therefore counts like a press on an arrow. |
+| Keyboard, screen reader | The names are tabs. Arrow keys, Home and End move between them, and only the direction that is shown can be reached. |
+| Address | It names the direction that is shown. A link, a reload and the way back open the same one. The old addresses of the six interests lead to where they went. |
+| Phones | The names run off the screen, and a swipe takes the place of the arrows. All four directions are as tall as the tallest one, so the stage keeps its height. |
+| By itself | The stage never moves on by itself. The hands go through their gestures until somebody picks one. After 45 s without a visitor they come to rest. |
+| Out of view | Nothing is drawn. After four seconds a scene gives its memory back, and its still picture stands in until it returns. |
+| Loading | A direction loads once it is shown or about to be; a pointer that rests on its name is enough. Its scene is put together when the stage has come to rest, and what only flies past stays a picture. The first pictures of videos far down the page load late as well. Two of those come from the lab's website and used to hold up the whole page. |
+| From picture to scene | Both show the same moment in the same place, and one fades into the other without a flicker. |
+| Reduced motion | The next direction fades in where it is. Scenes are pictures until somebody presses one of their buttons, and with Save-Data as well. |
+| Slow devices | Less sharpness first, then the pictures. |
+| Without the scene | Pictures without buttons. Without JavaScript and on paper the directions stand below each other, the names are links and the film is an ordinary video. |
+
+The hands are those of the homepage, drawn by the same code, so a visitor who comes from there has most of it already. `assets/js/switcher.js` moves the stage. `assets/js/loop.js` keeps all live directions going, and slows them down, by the same rules.
+
+### Validation
+
+- `scripts/check_hands.mjs` 12/12: every gesture within the reach of both hands' joints, one finger at a time, the names of the gestures from their landmarks, the robot following, the muscle signals at rest and in motion, both sensors at once and either of them taken away and brought back, and 40 simulated seconds of random choices in which nothing jumps. CI runs it before deploying.
+- `scripts/check_browser.cjs` with two new checks. `AUDIT_CHECKS=directions`: gestures by keyboard, pointer and finger, the camera and the wristband together and alone, pausing, memory given back and taken again, the film with its stations, reduced motion and no graphics card. `AUDIT_CHECKS=switching`: names, arrows, keys, wheel and finger, two quick presses, a change of mind on the way, old and new addresses, the way back from another page, five widths, a window that changes while the stage glides, pictures of the whole page, paper, and that nothing is fetched for a direction nobody looked at. All of its checks pass, with the four live ones run with a graphics card and without. `scripts/check_portfolio_flows.cjs` 9/9, now with the order of the page and the old addresses of the interests. `scripts/check_site.py`: 16 HTML pages, 14 required routes, 1728 local links and fragments, 16 search indexes. The three layout overrides are acknowledged.
+- Widths from 320px to 1460px in steps of 20px, for each of the four: no words at the edge of a plate or behind a hand, and no finger outside its picture. This found the close-up of the hole collapsed between 605 and 760 px, which is fixed.
+- Switching on the development Mac: 60 frames a second at desktop and phone size, and none of 1,103 frames took longer than 16.8 ms, whether a direction was new or had been seen before. The scene takes over from its picture 20 to 40 ms after the stage comes to rest, also with a processor slowed four times. None of its tasks reaches 50 ms there.
+- Frame cost there, on the graphics card and the processor together: .8 ms for the arm, 2.2 ms for the two hands and 1.2 ms for the hand with both sensors at 2x on a 1440px desktop, and .3, 1.0 and .6 ms at phone size. Frame pace: 60 frames a second, 99% of them within 16.8 ms. The main thread is as busy as with the version before, measured in turns: 15 to 17% with the arm at work.
+- Transfer on a first visit, before scrolling: 597 KB on the desktop, against 715 KB with the published page. A phone transfers 490 KB against 356, because the arm is near the top now. Read to the end it is 737 KB against 723, and 697 against 635 on the phone. Whoever looks at all four directions has 1107 and 1001 KB; 261 KB of that are the hands, which the homepage uses too.
+- Load, as the median of five local runs on an emulated 10 Mbit/s link: largest contentful paint 456 ms on a 2x desktop (444 before) and 468 ms on a 3x phone with its processor slowed four times (400 before), without layout shift. The page's load event comes after .4 s instead of 1.0 s.
+- Unusual situations on the stage, one by one: a graphics card that goes away, a steady eight and thirty frames a second, 47 seconds without a visitor, a change of theme, text at 140% and 200%, forced colors, a phone held sideways, Save-Data, no JavaScript, and print.
+- Safari's engine: switching, addresses and all scenes work without errors at desktop and phone size, at 60 frames a second with 95% of them within 19 ms. Firefox and real phones were not tested.

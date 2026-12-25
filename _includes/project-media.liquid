@@ -9,7 +9,7 @@
 {% endif %}
 <div class="project-motion" data-project-motion>
   <img class="project-motion-poster" src="{{ poster | relative_url }}" alt="{{ media.image_alt | default: media.title | escape }}" width="{{ poster_width | default: 800 }}" height="{{ poster_height | default: 560 }}" loading="{{ include.loading | default: 'lazy' }}">
-  <video class="project-motion-video" muted loop playsinline preload="none" poster="{{ poster | relative_url }}" aria-hidden="true" tabindex="-1">
+  <video class="project-motion-video" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1">
     <source src="{{ media.video | relative_url }}" type="video/mp4">
   </video>
   <p class="project-motion-status" role="status" hidden></p>

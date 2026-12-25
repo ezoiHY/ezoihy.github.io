@@ -122,31 +122,34 @@ async function compareProjects(page) {
 }
 
 async function researchPage(page) {
-  // A shared address of an interest brings it into view.
-  await page.goto(origin + '/publications/#interest-human-sensing', { waitUntil: 'load' });
-  const interests = page.locator('.interests article'), linked = page.locator('#interest-human-sensing');
-  await page.waitForFunction(() => { const { top, bottom } = document.querySelector('#interest-human-sensing').getBoundingClientRect(); return top >= 0 && bottom <= innerHeight; });
-  assert.ok(await linked.locator('a[href="/projects/monocular-hand-control/"]').isVisible());
-  for (const interest of await interests.all()) assert.ok((await interest.locator('p').first().innerText()).trim());
+  // A shared address of a direction brings it into view, also when it has another name by now.
+  const places = { 'human-sensing': 'human-sensing', 'multimodal-sensing': 'human-sensing', 'force-aware-robot-learning': 'fine-manipulation' };
+  for (const [old, now] of Object.entries(places)) {
+    await page.goto('about:blank'); await page.goto(origin + '/publications/#interest-' + old, { waitUntil: 'load' });
+    await page.waitForFunction(id => { const place = document.getElementById(id), track = document.querySelector('.direction-track').getBoundingClientRect(), { top, left } = place.querySelector('.direction-question').getBoundingClientRect(); return top >= 0 && top < innerHeight * .7 && left >= track.left && left < track.right && !place.inert && document.querySelector('.direction-tabs [aria-selected="true"]').hash === '#' + id; }, 'interest-' + now);
+  }
+  // Each direction has a name, a question and something to look at.
+  const directions = page.locator('.direction-track > article'); assert.equal(await directions.count(), 4);
+  assert.deepEqual(await page.locator('.direction-tabs [role=tab]').allTextContents(), await directions.locator('h3').allTextContents()); for (const direction of await directions.all()) { assert.ok((await direction.locator('.direction-question').innerText()).trim().endsWith('?')); assert.ok(await direction.locator('canvas, video').count()); }
+  assert.ok(await page.locator('#interest-human-sensing a[href="/projects/monocular-hand-control/"]').isVisible());
 
-  // The sections of the page have addresses of their own.
+  // The sections of the page have addresses of their own, and stand in this order.
   await page.goto(origin + '/publications/');
   for (const link of await page.locator('.research-jumps a').all()) {
     const { hash } = new URL(await link.evaluate(a => a.href));
     await link.click();
-    await page.waitForFunction(hash => { const { top } = document.querySelector(hash).getBoundingClientRect(); return top >= 0 && top < innerHeight; }, hash);
+    await page.waitForFunction(hash => { const { top } = document.querySelector(hash).getBoundingClientRect(); return top >= -1 && top < innerHeight; }, hash);
   }
-  // Real work leads, papers under review stay a quiet list further down.
-  const order = await page.locator('#research-projects, #fine-manipulation, #research-interests, #publications, #lab-demos').evaluateAll(marks => marks.map(mark => mark.id));
-  assert.deepEqual(order, ['research-projects', 'fine-manipulation', 'research-interests', 'publications', 'lab-demos']);
+  const order = await page.locator('#research-interests, #fine-manipulation, #publications, #demos, #research-projects, #lab-demos').evaluateAll(marks => marks.map(mark => mark.id));
+  assert.deepEqual(order, ['research-interests', 'fine-manipulation', 'publications', 'demos', 'research-projects', 'lab-demos']);
   assert.equal(await page.locator('.work h3 a').count(), 4);
   assert.ok(await page.locator('#wrist-sensing, #block-stacking').count() === 2, 'Links to the lab videos keep working');
 
   // On paper the words, the curve and every question are there, and nothing to press.
   await page.emulateMedia({ media: 'print' });
-  assert.equal(await interests.locator('p:first-of-type:visible').count(), await interests.count());
+  for (const words of ['h3', '.direction-question']) assert.equal(await page.locator(`.direction ${words}:visible`).count(), 4);
   assert.ok(await page.locator('.insertion-plot svg').isVisible());
-  assert.equal(await page.locator('.insertion :is(button,.insertion-view,.insertion-cut):visible').count(), 0);
+  assert.equal(await page.locator('.directions :is(button,.direction-tabs,.direction-view,.insertion-cut,.insertion-readings,.direction-film):visible').count(), 0);
   await page.emulateMedia({ media: 'screen' });
 }
 
@@ -183,12 +186,19 @@ async function noScript(page) {
   await page.locator('.papers-forward a').click();
   await page.waitForURL(origin + '/publications/#publications');
   // Without scripts the arm is a picture, and the curve and its numbers are part of the page.
-  const still = page.locator('.insertion-view .insertion-still[data-still="light"] img');
+  const still = page.locator('.insertion-view .direction-still[data-still="light"] img');
   await still.scrollIntoViewIfNeeded();
   assert.ok(await still.isVisible());
   assert.ok(await page.locator('.insertion-plot svg').isVisible());
-  assert.ok(await page.locator('.insertion table tbody tr').count() > 12);
-  assert.equal(await page.locator('.insertion :is(button,.insertion-controls label,.insertion-marker):visible').count(), 0);
+  assert.ok(await page.locator('.insertion-more table tbody tr').count() > 12);
+  // The directions stand below each other, and their names are links to them.
+  assert.equal(await page.locator('.direction h3:visible').count(), 4);
+  for (const link of await page.locator('.direction-tabs a').all()) { await link.click(); let top; for (let i = 0; i < 40; i++) { top = await page.locator(':target').evaluate(e => e.getBoundingClientRect().top); if (top > -2 && top < 370) break; await page.waitForTimeout(100); } assert.ok(top > -2 && top < 370, `${await link.textContent()} is at ${top}`); }
+  assert.equal(await page.locator('.directions :is(button,.direction-controls label,.insertion-marker):visible').count(), 0);
+  // The film of the real robot is an ordinary video with its own controls.
+  for (const video of await page.locator('.direction-film video:visible, .lab-demo-media video:visible').all()) assert.deepEqual([await video.getAttribute('controls'), !!await video.getAttribute('poster')], ['', true]);
+  assert.equal(await page.locator('.direction-film video:visible, .lab-demo-media video:visible').count(), 3);
+  assert.equal(await page.locator('.direction-question:visible').count(), 4);
   await page.goto(origin + '/cv/');
   assert.ok(await page.locator('.papers-forward a[download]').isVisible());
   await page.locator('.papers-forward a[href="/about/"]').press('Enter');

@@ -1,7 +1,8 @@
 # How the handover on the homepage is made
 
 The page draws the scene and computes its forces and its water live, in `assets/js/handover/`. The scripts here prepare the
-hands it draws. They are only needed to change a hand, the cup or a grasp.
+hands it draws. They are only needed to change a hand, the cup or a grasp. Two research directions on the Research page
+show the same hands, without the cup.
 
 | Step | What it does |
 | --- | --- |
@@ -25,9 +26,11 @@ Afterwards check the scene, and take new still pictures for visitors who see the
 ```bash
 node scripts/check_handover.mjs
 SITE_URL=http://127.0.0.1:4000 node scripts/handover/render_posters.cjs
+SITE_URL=http://127.0.0.1:4000 node scripts/hands/render_posters.cjs
 ```
 
-The last script photographs the running page, so it needs a browser with a graphics card (`BROWSER_EXECUTABLE`). What the
+The last two photograph the running pages, so they need a browser with a graphics card (`BROWSER_EXECUTABLE`), and
+`cwebp` to write small files (`brew install webp`). What the
 scripts share with the robot arm on the Research page is in `scripts/meshtools.py`.
 
 ## One rule, twice

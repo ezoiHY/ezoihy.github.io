@@ -1,5 +1,6 @@
 /* Brings the pieces together: the task runs, two studios draw it, and the visitor can get in its way. */
 import { clamp, dot, frame, shift, smooth } from '../handover/space.js';
+import { createLoop, createNight } from '../loop.js';
 import { createArm } from './arm.js';
 import { createCurve } from './curve.js';
 import { loadPolicies } from './policy.js';
@@ -9,15 +10,15 @@ import { createTask } from './task.js';
 
 const TOP = .04, HOME = [.5, .02, TOP], ROOM = [[.43, .59], [-.09, .12]], SIZE = [.24, .11, TOP], LENS = 15, YAW = -60 * Math.PI / 180;
 const HOLES = [[.07, .0005], [0, .00025], [-.07, .0001]].map(([x, gap]) => ({ x, gap, R: .012 + gap, hc: .0008, H: .028 })), PEG = { r: .012, pc: .0008, L: .06 };
-const PATIENCE = 45;                                   // seconds without a visitor until the arm rests with the peg in a hole
 const down = degrees => Math.tan(degrees * Math.PI / 360) * 2;
 /* The tilt of the peg as a turn: its axes in the world. */
 function tilted([a, b]) { const t = Math.hypot(a, b), s = t ? Math.sin(t) / t : 1, c = t ? (1 - Math.cos(t)) / (t * t) : .5; return [[1 - c * b * b, c * a * b, -s * b], [c * a * b, 1 - c * a * a, s * a], [s * b, -s * a, 1 - c * t * t]]; }
 const through = (R, v) => [0, 1, 2].map(i => R[0][i] * v[0] + R[1][i] * v[1] + R[2][i] * v[2]);
 
-export async function start(stage, { fail }) {
-  const $ = name => stage.querySelector(`.insertion-${name}`), view = $('view'), cut = $('cut'), still = matchMedia('(prefers-reduced-motion: reduce)');
-  const [model, policies, near] = await Promise.all([loadArm(`${stage.dataset.models}arm.bin.gz`), loadPolicies(`${stage.dataset.models}policies.bin.gz`), createStudio(view.querySelector('canvas'), { floor: { middle: [.26, 0], reach: .95 } })]);
+/* `stage` holds the arm and its controls. The hole and the learning curve are in `more`, below it. */
+export async function start(stage, { fail, label, mark, more, rest }) {
+  const $ = name => stage.querySelector(`.insertion-${name}`) || more.querySelector(`.insertion-${name}`), view = $('view'), cut = $('cut'), still = matchMedia('(prefers-reduced-motion: reduce)');
+  const [model, policies, near] = await Promise.all([loadArm(`${stage.dataset.models}arm.bin.gz`), loadPolicies(`${stage.dataset.models}policies.bin.gz`), createStudio(view.querySelector('canvas'), { floor: { middle: [.26, 0], reach: .95 } })]); await rest();
 
   /* ---- The scene ---- */
   const arm = createArm(model.info), task = createTask({ holes: HOLES, top: TOP, centre: HOME });
@@ -29,37 +30,19 @@ export async function start(stage, { fail }) {
     blocks = HOLES.map(hole => studio.add(blockShape(hole, { w: .16, d: .03, t: .07 }))); tip = studio.add(shape); far = studio; measure();
   }
 
-  /* ---- Pace: give up sharpness before smoothness, and the scene before a page that stutters ---- */
-  const sharp = Math.min(devicePixelRatio || 1, 2), levels = [sharp, 1.4, 1, .75].filter((r, i) => !i || r < sharp - .05);
-  let level = 0, times = [], spent = 0, before = 0, settled = false;
-  function pace(gap) {
-    if (settled) return; times.push(gap); spent += gap;
-    if (times.length < 45 && (times.length < 6 || spent < 1500)) return;
-    const typical = times.sort((a, b) => a - b)[times.length >> 1]; times = []; spent = 0;
-    if (typical < 22) { before = 0; return; }
-    before ||= typical;
-    if (level < levels.length - 1) level++; else {
-      settled = true; if (typical > 70) { stop(new Error('this device is too slow')); return; }
-      // Steady at half speed, whatever the sharpness: the display is saving power.
-      if (typical < 40 && typical > before * .8) level = 0;
-    }
-    measure();
-  }
-
   /* ---- Layout ---- */
-  const sizes = new Map(), seen = new Map([[view, false], [cut, false]]);
-  function measure() { for (const [box, studio] of [[view, near], [cut, far]]) { const size = sizes.get(box); if (studio && size) studio.resize(...size, levels[level]); } if (sizes.has(view)) compose(); }
-  const watch = new ResizeObserver(entries => { for (const { target, contentRect: { width, height } } of entries) if (Math.min(width, height) > 40) sizes.set(target, [width, height]); if (stage.classList.contains('is-live')) { measure(); paint(0); } });
+  const sizes = new Map(), fit = (studio, box, ratio = loop.ratio) => { const size = sizes.get(box); if (studio && size) if (ratio) studio.resize(...size, ratio); else studio.resize(2, 2, 1); };
+  function measure() { fit(near, view); fit(far, cut); if (sizes.has(view)) compose(); }
+  const watch = new ResizeObserver(entries => { for (const { target, contentRect: { width, height } } of entries) if (Math.min(width, height) > 40) sizes.set(target, [width, height]); if (stage.classList.contains('is-live') && !loop.ended) { measure(); loop.redraw(); } });
   /* The arm stands in the middle of what the words leave free. `tall` is how many metres fit into the height. */
   const shot = { tall: .9, slide: [0, 0], hem: .3, at: [.25, 0, .36] };
   function compose() {
-    const [w, h] = sizes.get(view), copy = $('copy'), beside = getComputedStyle(view).position === 'absolute', left = beside ? copy.offsetLeft + copy.offsetWidth : 0, room = w - left - (beside ? 20 : 0);
+    const [w, h] = sizes.get(view), copy = stage.querySelector('.direction-copy'), beside = getComputedStyle(view).position === 'absolute', left = beside ? copy.offsetLeft + copy.offsetWidth : 0, room = w - left - (beside ? 20 : 0);
     Object.assign(shot, beside ? { tall: Math.max(.865, .835 * h / room), slide: [(left + room / 2 - w / 2) / h, 0], hem: 0, at: [.25, 0, .334] } : { tall: Math.max(.90, .90 * h / w), slide: [0, 0], hem: .3, at: [.25, 0, .36] });
   }
 
   /* ---- Pictures ---- */
-  let night = dark(), frameAt = 0, last = 0, tick = 0, paused = false, idle = 0, resting = false, told = 0; const lean = [0, 0], toLean = [0, 0];
-  function dark() { return document.documentElement.dataset.theme === 'dark' ? 1 : 0; }
+  const night = createNight(), lean = [0, 0], toLean = [0, 0]; let told = 0;
   function pose() {
     const s = task.s, R = tilted(s.th), X = through(R, [Math.cos(YAW), Math.sin(YAW), 0]), Z = through(R, [0, 0, -1]);
     arm.reach(s.p, X, Z, model.info.fingers, 3); for (const part of parts) part.thing.world = arm.world[part.body];
@@ -67,7 +50,7 @@ export async function start(stage, { fail }) {
   }
   function drawArm() {
     near.draw({ view: { at: shot.at, turn: 24 + lean[0] * 2.2, rise: 17 + lean[1] * 1.4, distance: shot.tall / down(LENS), lens: LENS, slide: shot.slide },
-      facing: 24, night, focus: [.26, 0, .36], span: .72, plug: [...task.tip, PEG.r], holes: HOLES, hem: shot.hem });
+      facing: 24, night: night.value, focus: [.26, 0, .36], span: .72, plug: [...task.tip, PEG.r], holes: HOLES, hem: shot.hem });
   }
   /* The close-up looks at a cut through the hole. The cut turns with the camera's error, so the wrong place and the
    * right one both lie in it, the wrong one always to the right. */
@@ -78,7 +61,7 @@ export async function start(stage, { fail }) {
     const [w, h] = sizes.get(cut), roomy = w > 420, R = tilted(s.th); blocks.forEach((block, i) => { block.shown = i === task.hole; });
     // Far from the hole there is nothing to see, so the peg fades.
     tip.world = frame(turn(R[0]), turn(R[1]), turn(R[2]), away(s.p)); tip.fade = task.depth > .001 ? 1 : 1 - smooth((task.offset - .007) / .009); tip.shown = tip.fade > .01; tip.casts = tip.fade > .5;
-    const tall = Math.max(.0612, .0705 * h / w); far.draw({ view: { at: [0, 0, roomy ? -.0015 : -.0065], turn: 0, rise: 13, distance: tall / down(7), lens: 7, slide: [(roomy ? .175 : .13) * w / h, 0] }, night, focus: [0, 0, 0], span: .06, plug: tip.casts ? [...away(task.tip), PEG.r] : null });
+    const tall = Math.max(.0612, .0705 * h / w); far.draw({ view: { at: [0, 0, roomy ? -.0015 : -.0065], turn: 0, rise: 13, distance: tall / down(7), lens: 7, slide: [(roomy ? .175 : .13) * w / h, 0] }, night: night.value, focus: [0, 0, 0], span: .06, plug: tip.casts ? [...away(task.tip), PEG.r] : null });
     const pixel = at => { const [u, v] = far.project(at); return [u * w, v * h]; }, [gx, floor] = pixel([-long, 0, 0]); put($('guess'), { x1: gx, x2: gx, y1: floor - h * .36, y2: floor + h * .5 });
     // What presses against the peg, at its tip and at the rim of the hole
     const follow = dt ? 1 - Math.exp(-dt / .045) : 1, found = marks.map((mark, rim) => {
@@ -94,29 +77,22 @@ export async function start(stage, { fail }) {
       const [a, b] = pixel(mark.p), [c, d] = pixel(mark.p.map((v, i) => v + mark.f[i] * .001)), k = 15 * tall / h / .001 * Math.min(1, 8 / size); put(mark.g.firstChild, { x1: a, y1: b, x2: a + (c - a) * k, y2: b + (d - b) * k }); put(mark.g.lastChild, { cx: a, cy: b });
     });
   }
-  const readings = Object.fromEntries([...stage.querySelectorAll('[data-reading]')].map(cell => [cell.dataset.reading, cell])), say = (cell, text) => { if (cell.textContent !== text) cell.textContent = text; };
+  const readings = Object.fromEntries([...more.querySelectorAll('[data-reading]')].map(cell => [cell.dataset.reading, cell])), say = (cell, text) => { if (cell.textContent !== text) cell.textContent = text; };
   function report() {
     say(readings.offset, task.offset < .02 ? `${(task.offset * 1000).toFixed(1)} mm` : '> 20 mm'); say(readings.force, `${task.force.toFixed(1)} N`); say(readings.depth, `${(task.depth * 1000).toFixed(1)} mm`);
     if (chosen === null && !gaps.includes(document.activeElement)) gaps[task.hole].checked = true;
   }
   function paint(dt) {
-    const ease = 1 - Math.exp(-dt * 6); night += (dark() - night) * (dt ? 1 - Math.exp(-dt * 9) : 1); if (Math.abs(dark() - night) < .004) night = dark(); lean.forEach((v, i) => { lean[i] += ((still.matches ? 0 : toLean[i]) - v) * ease; });
-    pose(); if (seen.get(view) && sizes.has(view)) { drawArm(); showPush(); } if (far && seen.get(cut) && sizes.has(cut)) drawHole(dt); if (performance.now() - told > 90) { told = performance.now(); report(); }
+    const ease = 1 - Math.exp(-dt * 6); night.step(dt); lean.forEach((v, i) => { lean[i] += ((still.matches ? 0 : toLean[i]) - v) * ease; });
+    pose(); if (loop.sees(view) || !dt) { drawArm(); showPush(); } if (far && sizes.has(cut) && (loop.sees(cut) || !dt)) drawHole(dt); if (performance.now() - told > 90) { told = performance.now(); report(); }
   }
 
-  /* ---- Frames ---- */
-  const visible = () => (seen.get(view) || seen.get(cut)) && !document.hidden, busy = () => Math.abs(dark() - night) > .003 || Math.abs(toLean[0] - lean[0]) + Math.abs(toLean[1] - lean[1]) > .01;
-  function wake() { idle = 0; resting = false; if (!frameAt && visible()) frameAt = requestAnimationFrame(loop); }
-  function loop(now) {
-    frameAt = 0; const gap = last ? now - last : 16.7;
-    if (last && gap < 11) { frameAt = requestAnimationFrame(loop); return; }                      // sixty a second is plenty
-    const running = !paused && !resting, dt = Math.min(gap / 1000, .05); if (tick) pace(now - tick); last = tick = now;
-    if (running) { shove(dt); task.update(dt); idle += dt; if (idle > PATIENCE && task.phase === 'in' && task.clock > .4) resting = true; }
-    paint(dt);
-    if (visible() && (!paused && !resting || busy() || press)) frameAt = requestAnimationFrame(loop); else last = tick = 0;
-  }
-  let ended = false;
-  function stop(error) { if (ended) return; ended = true; cancelAnimationFrame(frameAt); frameAt = 0; watch.disconnect(); sight.disconnect(); near.release(); far?.release(); far = null; seen.clear(); fail(error); }
+  /* The arm rests where the peg is in a hole. */
+  const loop = createLoop({
+    boxes: [view, cut], may: () => task.phase === 'in' && task.clock > .4, moving: () => night.moving || !!press || Math.abs(toLean[0] - lean[0]) + Math.abs(toLean[1] - lean[1]) > .01,
+    passing: () => stage.classList.contains('is-passing'), resize(ratio) { mark('is-asleep', !ratio); fit(near, view, ratio); fit(far, cut, ratio); }, step(dt, running) { if (running) { shove(dt); task.update(dt); } paint(dt); },
+    fail(error) { watch.disconnect(); near.release(); far?.release(); far = null; fail(error); },
+  }), { wake, stop } = loop, toggle = () => label(loop.toggle());
 
   /* ---- The visitor ---- */
   const push = $('push'), anchor = { on: false, body: 0, local: [0, 0, 0], at: [0, 0, 0], to: [0, 0, 0], share: 1 }; let press = null, nudge = null;
@@ -155,7 +131,7 @@ export async function start(stage, { fail }) {
   view.addEventListener('pointerdown', event => {
     if (event.button || press) return; const [x, y] = where(event), found = under(x, y); if (!found) return;
     press = { ...found, id: event.pointerId, x, y, moved: false, offset: [task.board[0] - found.at[0], task.board[1] - found.at[1]] }; view.setPointerCapture(event.pointerId);
-    if (found.kind === 'arm') { nudge = null; hold(found, x, y); } view.dataset.over = 'held'; if (paused) toggle(); wake();
+    if (found.kind === 'arm') { nudge = null; hold(found, x, y); } view.dataset.over = 'held'; if (loop.paused) toggle(); wake();
   });
   view.addEventListener('pointermove', event => {
     const [x, y] = where(event); if (event.pointerType !== 'touch') { toLean[0] = clamp(x * 2 - 1, -1, 1); toLean[1] = clamp(y * 2 - 1, -1, 1); }
@@ -169,33 +145,31 @@ export async function start(stage, { fail }) {
     if (event.pointerId !== press?.id) return; if (press.kind === 'hole' && !press.moved && event.type === 'pointerup') { gaps[press.hole].checked = true; gaps[press.hole].dispatchEvent(new Event('change')); }
     for (let i = 0; i < 2; i++) task.wants(i, clamp(task.want[i], ...ROOM[i])); press = null; view.dataset.over = ''; wake();
   };
+  /* A finger that takes the block or the arm sideways moves it. Every other swipe belongs to the page and to the stage. */
+  let from = null; view.addEventListener('touchstart', ({ touches }) => { from = touches.length === 1 ? touches[0] : null; }, { passive: true });
+  view.addEventListener('touchmove', event => { if (!press || !from || !event.cancelable) return; const { clientX, clientY } = event.touches[0]; press.mine ??= Math.abs(clientX - from.clientX) > Math.abs(clientY - from.clientY); if (press.mine) event.preventDefault(); }, { passive: false });
   view.addEventListener('pointerup', release); view.addEventListener('pointercancel', release); view.addEventListener('pointerleave', () => { toLean[0] = toLean[1] = 0; wake(); });
   /* The same two things without dragging */
   stage.querySelector('[data-do=move]').addEventListener('click', () => {
-    let to; do to = ROOM.map(([lo, hi]) => lo + Math.random() * (hi - lo)); while (Math.hypot(to[0] - task.want[0], to[1] - task.want[1]) < .055); task.wants(0, to[0]); task.wants(1, to[1]); if (paused) toggle(); wake();
+    let to; do to = ROOM.map(([lo, hi]) => lo + Math.random() * (hi - lo)); while (Math.hypot(to[0] - task.want[0], to[1] - task.want[1]) < .055); task.wants(0, to[0]); task.wants(1, to[1]); if (loop.paused) toggle(); wake();
   });
   stage.querySelector('[data-do=push]').addEventListener('click', () => {
-    const m = arm.world[arm.body('link7')], side = Math.random() < .5 ? -1 : 1, { right, up } = near.camera.axes; if (paused) toggle();
+    const m = arm.world[arm.body('link7')], side = Math.random() < .5 ? -1 : 1, { right, up } = near.camera.axes; if (loop.paused) toggle();
     hold({ body: arm.body('link7'), share: 1, at: [m[12], m[13], m[14]] }, 0, 0); nudge = { left: .7, span: .7, way: right.map((v, i) => v * side * .96 + up[i] * .28) }; wake();
   });
-  const button = $('play');
-  function toggle() { paused = !paused; button.dataset.state = paused ? 'paused' : 'playing'; const text = paused ? 'Run the arm' : 'Pause the arm'; button.setAttribute('aria-label', text); button.title = text; wake(); }
-  button.addEventListener('click', toggle);
+  stage.querySelector('.direction-play').addEventListener('click', toggle);
 
   /* ---- What it can do now: one policy out of those kept during practice ---- */
-  const curve = createCurve(stage, policies, item => { task.policy = item.act; task.touch = item.sense === 'touch'; wake(); });
+  const curve = createCurve(more, policies, item => { task.policy = item.act; task.touch = item.sense === 'touch'; wake(); });
   const tally = { tried: 0, won: 0 }; task.ended = won => { tally.tried++; tally.won += won; };
   let chosen = null; const gaps = [...stage.querySelectorAll('[name=gap]')];
   task.next = hole => chosen ?? (hole + 1) % HOLES.length; task.reset(0);
   gaps.forEach((input, i) => input.addEventListener('change', () => { chosen = i; task.go(i); wake(); }));
 
   /* ---- Begin ---- */
-  for (const name of ['pointermove', 'pointerdown', 'keydown', 'scroll']) addEventListener(name, () => { if (resting) wake(); else idle = 0; }, { passive: true });
-  for (const canvas of stage.querySelectorAll('canvas')) canvas.addEventListener('webglcontextlost', () => stop(new Error('the graphics card went away')));
+  for (const box of [view, cut]) box.querySelector('canvas').addEventListener('webglcontextlost', () => stop(new Error('the graphics card went away')));
   for (const box of [view, cut]) { const { width, height } = box.getBoundingClientRect(); sizes.set(box, [width, height]); watch.observe(box); }
   arm.reach(task.s.p, [Math.cos(YAW), Math.sin(YAW), 0], [0, 0, -1], model.info.fingers, 40);
-  const sight = new IntersectionObserver(entries => { for (const { target, isIntersecting } of entries) seen.set(target, isIntersecting); wake(); }); sight.observe(view); sight.observe(cut);
-  new MutationObserver(wake).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); document.addEventListener('visibilitychange', wake); still.addEventListener('change', wake);
-  seen.set(view, true); measure(); paint(0); stage.classList.remove('is-waiting'); stage.classList.add('is-live'); button.dataset.state = 'playing'; button.setAttribute('aria-label', 'Pause the arm'); button.title = 'Pause the arm'; curve.show(); wake(); magnify().catch(stop);
-  return { task, tally, arm, near, curve, get far() { return far; }, get level() { return level; }, get resting() { return resting; }, wake, toggle, paint };
+  still.addEventListener('change', wake); measure(); loop.redraw(); label(false); curve.show(); wake(); magnify().then(() => { loop.redraw(); cut.classList.add('is-ready', 'is-arriving'); setTimeout(() => cut.classList.remove('is-arriving'), 600); }).catch(stop);
+  return { task, tally, arm, near, curve, loop, wake, toggle, paint, get far() { return far; }, get level() { return loop.level; }, get resting() { return loop.resting; } };
 }

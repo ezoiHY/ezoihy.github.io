@@ -1,66 +1,25 @@
 {%- comment -%}
-  A robot arm that learned to put a peg in a hole. The words, the pictures and the learning curve are complete without
-  scripts. assets/js/insertion.js brings it to life. The curve comes from _data/insertion.json, see scripts/insertion/.
+  A robot arm that learned to put a peg in a hole. The words and the picture are complete without scripts, and
+  assets/js/insertion/ brings it to life. The hole from close by and the learning curve are in insertion-more.liquid.
 {%- endcomment -%}
-{%- assign curve = site.data.insertion -%}
+{%- assign topic = include.topic -%}
 {%- assign pictures = '/assets/img/insertion/' | relative_url -%}
-<section class="insertion" data-insertion data-models="{{ '/assets/models/insertion/' | relative_url }}" aria-labelledby="fine-manipulation">
-  <div class="insertion-main">
-    <div class="insertion-copy">
-      <h2 id="fine-manipulation">Fine manipulation</h2>
-      <p class="insertion-lead">A camera gets the arm close. Touch finds the last millimetres.</p>
-      <p>I use reinforcement learning for fine manipulation, for example with a Franka arm. This one learned in simulation to put a peg in a hole, by trial and error. It runs live in your browser.</p>
-    </div>
-    <div class="insertion-view" role="img" aria-label="A white robot arm holds a steel peg above a block with three holes.">
-      {% assign themes = 'light,dark' | split: ',' %}{% for theme in themes %}<picture class="insertion-still" data-still="{{ theme }}"><source media="(max-width: 760px)" srcset="{{ pictures }}arm-phone-{{ theme }}.webp" width="700" height="686"><img src="{{ pictures }}arm-{{ theme }}.webp" width="1683" height="930" alt="" loading="lazy" decoding="async"></picture>{% endfor %}
-      <canvas></canvas>
-      <svg class="insertion-push" aria-hidden="true"><line/><circle r="5"/></svg>
-    </div>
-    <div class="insertion-controls">
-      <fieldset class="insertion-gap">
-        <legend>Gap between peg and hole</legend>
-        {% assign gaps = '1.0 mm,0.5 mm,0.2 mm' | split: ',' %}{% for gap in gaps %}<label><input type="radio" name="gap" value="{{ forloop.index0 }}"{% if forloop.first %} checked{% endif %}><span>{{ gap }}</span></label>{% endfor %}
-      </fieldset>
-      <div class="insertion-buttons"><button type="button" data-do="move">Move the block</button><button type="button" data-do="push">Push the arm</button></div>
-      <p class="insertion-hint">You can also drag them.</p>
-    </div>
-    <button type="button" class="insertion-play" aria-label="Pause the arm" title="Pause the arm"><span aria-hidden="true"></span></button>
+{%- assign themes = 'light,dark' | split: ',' -%}
+<article class="direction" id="interest-{{ topic.title | slugify }}" data-insertion data-models="{{ '/assets/models/insertion/' | relative_url }}">
+  <span id="fine-manipulation"></span>{% for old in topic.covers %}<span id="interest-{{ old }}"></span>{% endfor %}
+  {% include direction-copy.liquid topic=topic %}
+  <div class="direction-view insertion-view" role="img" aria-label="A white robot arm holds a steel peg above a block with three holes.">
+    {% for theme in themes %}<picture class="direction-still" data-still="{{ theme }}"><source media="(max-width: 760px)" srcset="{{ pictures }}arm-phone-{{ theme }}.webp" width="697" height="683"><img src="{{ pictures }}arm-{{ theme }}.webp" width="1116" height="870" alt="" loading="lazy" decoding="async"></picture>{% endfor %}
+    <canvas></canvas>
+    <svg class="insertion-push" aria-hidden="true"><line/><circle r="5"/></svg>
   </div>
-
-  <div class="insertion-close">
-    <div class="insertion-words">
-      <h3>The last millimetres</h3>
-      <p>The camera puts the hole at the dashed line, up to 4&nbsp;mm off. The arm slides the peg along until it drops in.</p>
-    </div>
-    <div class="insertion-cut" role="img" aria-label="A section through the block: the tip of the peg, the hole, and a dashed line where the camera believes the hole is.">
-      {% for theme in themes %}<picture class="insertion-still" data-still="{{ theme }}"><source media="(max-width: 760px)" srcset="{{ pictures }}hole-phone-{{ theme }}.webp" width="700" height="644"><img src="{{ pictures }}hole-{{ theme }}.webp" width="826" height="720" alt="" loading="lazy" decoding="async"></picture>{% endfor %}
-      <canvas></canvas>
-      <svg aria-hidden="true"><line class="insertion-guess"/><g class="insertion-forces"></g></svg>
-    </div>
-    <dl class="insertion-readings"><div><dt>Off by</dt><dd data-reading="offset">2.6 mm</dd></div><div class="insertion-felt"><dt>Force</dt><dd data-reading="force">5.8 N</dd></div><div><dt>Depth</dt><dd data-reading="depth">0.0 mm</dd></div></dl>
-  </div>
-
-  <div class="insertion-learning" data-end="{{ curve.end }}" data-start="{{ curve.start.hours }}">
-    <div class="insertion-words">
-      <h3>Learning by trial and error</h3>
-      <p>Drag the marker to run the arm after more or less practice. Without touch it learns the same, but needs about three times as long.</p>
-    </div>
-    <fieldset class="insertion-senses">
-      <legend>After <b data-hours>{{ curve.start.hours | round }}</b> hours of practice</legend>
-      <label><input type="radio" name="sense" value="touch" checked><span><b data-won="touch">{{ curve.start.touch }}%</b> with touch</span></label>
-      <label><input type="radio" name="sense" value="camera"><span><b data-won="camera">{{ curve.start.camera }}%</b> camera only</span></label>
+  <div class="direction-controls">
+    <fieldset class="segments">
+      <legend>Gap between peg and hole</legend>
+      {% assign gaps = '1.0 mm,0.5 mm,0.2 mm' | split: ',' %}{% for gap in gaps %}<label><input type="radio" name="gap" value="{{ forloop.index0 }}"{% if forloop.first %} checked{% endif %}><span>{{ gap }}</span></label>{% endfor %}
     </fieldset>
-    <div class="insertion-plot">
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        <path class="insertion-grid" d="M0 0H100M0 50H100M0 100H100"/>
-        {% assign kinds = 'camera,touch' | split: ',' %}{% for kind in kinds %}{% assign set = curve[kind] %}<g class="insertion-line insertion-line-{{ kind }}">{% for other in set.others %}<path class="insertion-other" d="{{ other }}"/>{% endfor %}<path d="{{ set.line }}"/></g>{% endfor %}
-      </svg>
-      <span class="insertion-tick" style="top:0">100%</span><span class="insertion-tick" style="top:50%">50%</span><span class="insertion-tick" style="top:100%">0%</span>
-      <div class="insertion-marker" role="slider" tabindex="0" aria-label="Hours of practice" aria-valuemin="0" aria-valuemax="{{ curve.end | round }}" aria-valuenow="{{ curve.start.hours | round }}"><i></i></div>
-    </div>
-    <p class="insertion-axis"><span>0</span><span>Hours of practice</span><span>{{ curve.end | round }}</span></p>
-    <table class="sr-only"><caption>How often the peg goes in, with a gap of 0.2 mm</caption><thead><tr><th scope="col">Hours of practice</th><th scope="col">Senses</th><th scope="col">Success</th></tr></thead><tbody>{% for kind in kinds reversed %}{% for stop in curve[kind].stops %}<tr><td>{{ stop.hours }}</td><td>{% if kind == 'touch' %}With touch{% else %}Camera only{% endif %}</td><td>{{ stop.won | times: 100 | round }}%</td></tr>{% endfor %}{% endfor %}</tbody></table>
+    <div class="direction-buttons"><button type="button" data-do="move">Move the block</button><button type="button" data-do="push">Push the arm</button></div>
+    <p class="direction-hint">You can also drag them.</p>
   </div>
-
-  <p class="insertion-note">The policy is a network of {{ curve.numbers | divided_by: 1000 }},{{ curve.numbers | modulo: 1000 }} numbers, trained with PPO for this page. It shows the problem and is not a result from a paper. {{ curve.end | round }} hours of practice took about two minutes on a laptop, with 4,096 arms at once. The curves count how often the peg goes into the tightest hole in 2,048 attempts; thin lines are four more runs. Arm model: Franka Emika Panda from <a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/franka_emika_panda" target="_blank" rel="noopener noreferrer">MuJoCo Menagerie</a>.</p>
-</section>
+  <button type="button" class="direction-play" aria-label="Pause the arm" title="Pause the arm"><span aria-hidden="true"></span></button>
+</article>

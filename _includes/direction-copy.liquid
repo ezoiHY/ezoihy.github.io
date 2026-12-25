@@ -1,0 +1,11 @@
+{%- comment -%}
+  The words of a research direction, from `research_interests` in _data/profile.yml. On the stage the name is in the row
+  above, so directions.css keeps the heading for screen readers only, and the question takes its place.
+{%- endcomment -%}
+{%- assign topic = include.topic -%}
+<div class="direction-copy">
+  <h3>{{ topic.title | escape }}</h3>
+  <p class="direction-question">{{ topic.description | escape }}</p>
+  <p>{{ topic.context | escape }}</p>
+  {% if topic.links %}<p class="direction-links">{% for link in topic.links %}<a href="{{ link.url | relative_url }}">{{ link.title | escape }}{% include icon.liquid name='chevron' %}</a>{% endfor %}</p>{% endif %}
+</div>

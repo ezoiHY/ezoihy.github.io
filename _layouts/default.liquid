@@ -76,10 +76,11 @@
     {% endif %}
     {% if page.url == '/publications/' %}
       <link rel="stylesheet" href="{{ '/assets/css/research.css' | relative_url }}">
-      <link rel="stylesheet" href="{{ '/assets/css/insertion.css' | relative_url }}">
-      <script type="module">addEventListener('load', () => import('{{ '/assets/js/insertion.js' | relative_url }}'));</script>
+      <link rel="stylesheet" href="{{ '/assets/css/directions.css' | relative_url }}">
+      <script src="{{ '/assets/js/switcher.js' | relative_url }}" type="module"></script>
+      <script type="module">addEventListener('load', () => import('{{ '/assets/js/directions.js' | relative_url }}'));</script>
     {% endif %}
-    <noscript><style>.header-tools,.filter-bar,[data-copy],[data-copy-text],.footer-shortcuts,.search-trigger,.handover-trace,.handover-actions,.insertion-controls{display:none!important}@media(max-width:760px){.site-header{flex-wrap:wrap}.desktop-nav{display:flex;flex-wrap:wrap;width:100%;order:2}.desktop-nav a{min-height:44px}}</style></noscript>
+    <noscript><style>.header-tools,.filter-bar,[data-copy],[data-copy-text],.footer-shortcuts,.search-trigger,.handover-trace,.handover-actions,.direction-controls{display:none!important}.lab-demo-media>video,.direction-film>video{display:none!important}@media(max-width:760px){.site-header{flex-wrap:wrap}.desktop-nav{display:flex;flex-wrap:wrap;width:100%;order:2}.desktop-nav a{min-height:44px}}</style></noscript>
     <script src="{{ '/assets/js/studio.js' | relative_url }}" defer></script>
     {% if page.url == '/publications/' or page.url == '/projects/' or page.layout == 'project' %}
       <script src="{{ '/assets/js/project-media.js' | relative_url }}" defer></script>

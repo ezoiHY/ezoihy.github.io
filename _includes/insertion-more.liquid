@@ -1,0 +1,45 @@
+{%- comment -%}
+  What belongs to the arm in insertion.liquid: the hole from close by, how it learned, and where the numbers come from.
+  It stands below the stage while the arm is on it. The curve comes from _data/insertion.json, see scripts/insertion/.
+{%- endcomment -%}
+{%- assign curve = site.data.insertion -%}
+{%- assign pictures = '/assets/img/insertion/' | relative_url -%}
+{%- assign themes = 'light,dark' | split: ',' -%}
+<div class="insertion-more" role="group" aria-label="More about the arm"><div class="insertion-tiles">
+  <div class="insertion-close">
+    <div class="insertion-words">
+      <h4>The last millimetres</h4>
+      <p>The camera puts the hole at the dashed line, up to 4&nbsp;mm off. The arm slides the peg along until it drops in.</p>
+    </div>
+    <div class="insertion-cut" role="img" aria-label="A section through the block: the tip of the peg, the hole, and a dashed line where the camera believes the hole is.">
+      {% for theme in themes %}<picture class="direction-still" data-still="{{ theme }}"><source media="(max-width: 600px)" srcset="{{ pictures }}hole-phone-{{ theme }}.webp" width="697" height="641"><img src="{{ pictures }}hole-{{ theme }}.webp" width="827" height="720" alt="" loading="lazy" decoding="async"></picture>{% endfor %}
+      <canvas></canvas>
+      <svg aria-hidden="true"><line class="insertion-guess"/><g class="insertion-forces"></g></svg>
+    </div>
+    <dl class="insertion-readings"><div><dt>Off by</dt><dd data-reading="offset">2.5 mm</dd></div><div class="insertion-felt"><dt>Force</dt><dd data-reading="force">3.7 N</dd></div><div><dt>Depth</dt><dd data-reading="depth">0.0 mm</dd></div></dl>
+  </div>
+
+  <div class="insertion-learning" data-end="{{ curve.end }}" data-start="{{ curve.start.hours }}">
+    <div class="insertion-words">
+      <h4>Learning by trial and error</h4>
+      <p>Drag the marker to run the arm after more or less practice. Without touch it learns the same, but needs about three times as long.</p>
+    </div>
+    <fieldset class="insertion-senses">
+      <legend>After <b data-hours>{{ curve.start.hours | round }}</b> hours of practice</legend>
+      <label><input type="radio" name="sense" value="touch" checked><span><b data-won="touch">{{ curve.start.touch }}%</b> with touch</span></label>
+      <label><input type="radio" name="sense" value="camera"><span><b data-won="camera">{{ curve.start.camera }}%</b> camera only</span></label>
+    </fieldset>
+    <div class="insertion-plot">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <path class="insertion-grid" d="M0 0H100M0 50H100M0 100H100"/>
+        {% assign kinds = 'camera,touch' | split: ',' %}{% for kind in kinds %}{% assign set = curve[kind] %}<g class="insertion-line insertion-line-{{ kind }}">{% for other in set.others %}<path class="insertion-other" d="{{ other }}"/>{% endfor %}<path d="{{ set.line }}"/></g>{% endfor %}
+      </svg>
+      <span class="insertion-tick" style="top:0">100%</span><span class="insertion-tick" style="top:50%">50%</span><span class="insertion-tick" style="top:100%">0%</span>
+      <div class="insertion-marker" role="slider" tabindex="0" aria-label="Hours of practice" aria-valuemin="0" aria-valuemax="{{ curve.end | round }}" aria-valuenow="{{ curve.start.hours | round }}"><i></i></div>
+    </div>
+    <p class="insertion-axis"><span>0</span><span>Hours of practice</span><span>{{ curve.end | round }}</span></p>
+    <table class="sr-only"><caption>How often the peg goes in, with a gap of 0.2 mm</caption><thead><tr><th scope="col">Hours of practice</th><th scope="col">Senses</th><th scope="col">Success</th></tr></thead><tbody>{% for kind in kinds reversed %}{% for stop in curve[kind].stops %}<tr><td>{{ stop.hours }}</td><td>{% if kind == 'touch' %}With touch{% else %}Camera only{% endif %}</td><td>{{ stop.won | times: 100 | round }}%</td></tr>{% endfor %}{% endfor %}</tbody></table>
+  </div>
+
+  <p class="insertion-note">The policy is a network of {{ curve.numbers | divided_by: 1000 }},{{ curve.numbers | modulo: 1000 }} numbers, trained with PPO for this page. It shows the problem and is not a result from a paper. {{ curve.end | round }} hours of practice took about two minutes on a laptop, with 4,096 arms at once. The curves count how often the peg goes into the tightest hole in 2,048 attempts; thin lines are four more runs. Arm model: Franka Emika Panda from <a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/franka_emika_panda" target="_blank" rel="noopener noreferrer">MuJoCo Menagerie</a>.</p>
+</div></div>

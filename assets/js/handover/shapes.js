@@ -9,7 +9,13 @@ export function portions(limit = 8) {
 }
 
 /* ---- The packed file: a JSON head, then columns of numbers ---- */
-export async function read(url) {
+/* Two scenes on the Research page show the same hands, so a file is fetched and unpacked once. Nobody changes it. */
+const files = new Map();
+export function read(url) {
+  if (!files.has(url)) files.set(url, bring(url).catch(error => { files.delete(url); throw error; }));
+  return files.get(url);
+}
+async function bring(url) {
   const response = await fetch(url);
   if (!response.ok) throw new Error(`${url}: ${response.status}`);
   let bytes = await response.arrayBuffer();

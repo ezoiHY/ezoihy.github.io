@@ -1,7 +1,8 @@
-# Models for the handover on the homepage
+# Models for the hands on the homepage and the Research page
 
 `hands.bin.gz` holds what the scene draws with: the robot's hand, a person's hand, the two grasps and the
-recorded motion of the robot's fingers. `assets/js/handover/shapes.js` reads it and `scripts/handover/` makes it.
+recorded motion of the robot's fingers. `assets/js/handover/shapes.js` reads it and `scripts/handover/` makes it. The
+directions Dexterous manipulation and Human sensing on the Research page use the hands without the grasps.
 
 ## The robot's hand
 
@@ -18,10 +19,10 @@ Changed for this site:
 - Colours, materials and the forearm are this site's own.
 - For the simulation, the contact capsules at the fingertips were fitted to the soft pads.
 
-The scene is a conceptual illustration. It says nothing about how the product performs, and Sharpa Robotics has
+The scenes are conceptual illustrations. They say nothing about how the product performs, and Sharpa Robotics has
 no part in it.
 
 ## Everything else
 
-The person's hand, the cup and the forearm were made for this site. The hand is built from anatomical proportions
+The person's hand, the cup, the forearm and the wristband were made for this site. The hand is built from anatomical proportions
 in `scripts/handover/person.py`. It is not a scan of anybody.

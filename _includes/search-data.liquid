@@ -39,7 +39,7 @@
 {%- endfor -%}
 {%- for topic in site.data.profile.research_interests -%}
   {%- assign slug = topic.title | slugify -%}
-  ,{"type":"Research","title":{{ topic.title | jsonify }},"description":{{ topic.description | jsonify }},"url":{{ '/publications/#interest-' | append: slug | relative_url | jsonify }},"keywords":"research interest","text":{{ topic.links | map: 'title' | join: ' ' | append: ' ' | append: topic.context | jsonify }}}
+  ,{"type":"Research","title":{{ topic.title | jsonify }},"description":{{ topic.description | jsonify }},"url":{{ '/publications/#interest-' | append: slug | relative_url | jsonify }},"keywords":{{ topic.covers | join: ' ' | replace: '-', ' ' | prepend: 'research interest direction ' | jsonify }},"text":{{ topic.links | map: 'title' | join: ' ' | append: ' ' | append: topic.context | jsonify }}}
 {%- endfor -%}
 {%- for demo in site.data.lab_demos -%}
   ,{"type":"Research","title":{{ demo.title | jsonify }},"description":{{ 'PAIRS Lab demonstration. ' | append: demo.description | jsonify }},"url":{{ '/publications/#' | append: demo.id | relative_url | jsonify }},"keywords":{{ demo.status | jsonify }}}

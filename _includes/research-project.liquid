@@ -1,5 +1,5 @@
 {%- comment -%}
-  One project on the Research page. size='feature' is the large one at the top of the page: words on the left, the photo on the right.
+  One project on the Research page. size='feature' is the large one: words on the left, the photo on the right.
   A project with `views` shows parts of its picture next to each other. The project's own page has all of it.
 {%- endcomment -%}
 {%- assign project = include.project -%}
@@ -13,7 +13,7 @@
         {% for view in project.views %}<span style="--x:{{ view.x }};--y:{{ view.y }};--h:{{ view.height }};--full:{{ project.image_height }}"><img src="{{ project.image | relative_url }}" alt="{{ view.alt | escape }}" width="{{ project.image_width }}" height="{{ project.image_height }}" loading="lazy"><b>{{ view.label | escape }}</b></span>{% endfor %}
       </a>
     {% else %}
-      <a href="{{ url }}" tabindex="-1"><img src="{{ project.image | relative_url }}" alt="{{ project.image_alt | escape }}" width="{{ project.image_width }}" height="{{ project.image_height }}" {% if include.size == 'feature' %}fetchpriority="high"{% else %}loading="lazy"{% endif %}></a>
+      <a href="{{ url }}" tabindex="-1"><img src="{{ project.image | relative_url }}" alt="{{ project.image_alt | escape }}" width="{{ project.image_width }}" height="{{ project.image_height }}" loading="lazy"></a>
     {% endif %}
   </div>
   <div class="work-copy">

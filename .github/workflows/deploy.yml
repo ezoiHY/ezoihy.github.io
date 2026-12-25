@@ -37,6 +37,7 @@ jobs:
           node scripts/check_project_carousel.cjs
           node scripts/check_handover.mjs
           node scripts/check_insertion.mjs
+          node scripts/check_hands.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

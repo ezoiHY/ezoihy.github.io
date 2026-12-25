@@ -1,11 +1,16 @@
+{%- comment -%}
+  The video has no poster attribute: browsers fetch that at once, wherever the video stands, and these come from another
+  site. The image in front of it waits until it is near. Without scripts, the layout shows the video in noscript instead.
+{%- endcomment -%}
 {% assign demo = include.demo %}
 <article class="lab-demo" id="{{ demo.id }}" aria-labelledby="{{ demo.id }}-title">
   <div class="lab-demo-media" style="aspect-ratio:{{ demo.width }} / {{ demo.height }}">
     <img class="lab-demo-poster" src="{{ demo.poster | escape }}" alt="" loading="lazy" hidden>
-    <video data-lab-demo controls playsinline muted loop preload="none" poster="{{ demo.poster | escape }}" width="{{ demo.width }}" height="{{ demo.height }}" aria-labelledby="{{ demo.id }}-title" aria-describedby="{{ demo.id }}-description">
+    <video data-lab-demo controls playsinline muted loop preload="none" width="{{ demo.width }}" height="{{ demo.height }}" aria-labelledby="{{ demo.id }}-title" aria-describedby="{{ demo.id }}-description">
       <source src="{{ demo.video | escape }}" type="video/mp4">
       <a href="{{ demo.source | escape }}">Watch this demonstration on PAIRS Lab</a>.
     </video>
+    <noscript><video controls playsinline muted loop preload="none" src="{{ demo.video | escape }}" poster="{{ demo.poster | escape }}" width="{{ demo.width }}" height="{{ demo.height }}" aria-labelledby="{{ demo.id }}-title" aria-describedby="{{ demo.id }}-description"></video></noscript>
     <button class="lab-demo-play project-motion-toggle" type="button" aria-label="Play preview: {{ demo.title | escape }}" hidden>Play preview</button>
   </div>
   <div class="lab-demo-copy">

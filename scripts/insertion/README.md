@@ -20,6 +20,7 @@ BROWSER_EXECUTABLE=/path/to/full/chrome node scripts/insertion/render_posters.cj
 ```
 
 `arm.py` needs the packages listed in `scripts/handover/build.sh`, `pack.py` only NumPy. `train.sh` needs a Mac.
+`render_posters.cjs` needs `cwebp` (`brew install webp`).
 
 ## The task
 

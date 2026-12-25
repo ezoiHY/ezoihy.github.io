@@ -15,6 +15,8 @@ function begin(stage) {
   const notes = [...stage.querySelectorAll('.handover-note')].map(box => ({ box, key: box.dataset.note, text: box.querySelector('span') }));
   const summary = [line.textContent, why.textContent], still = matchMedia('(prefers-reduced-motion: reduce)');
   let scene = null, story = null, loading = null, size = [1, 1], far = 1, visible = false, seen = 0, clock = 0;
+  // By day the studio is bright, by night it is dark. The page's theme decides.
+  const light = () => (document.documentElement.dataset.theme === 'dark' ? 0 : 1); let day = light();
 
   /* ---- Loading: nothing is fetched until the figure is close ---- */
   function load() {
@@ -24,7 +26,7 @@ function begin(stage) {
       // Everything settles before anybody sees it, a few steps at a time so that the page stays quick.
       for (let i = 0; i <= 40; i++) { if (i % 8 === 0) await new Promise(done => setTimeout(done)); told.update(1 / 60); }
       scene = drawn; story = told; canvas.addEventListener('webglcontextlost', fail);
-      measure(); render(0); stage.classList.add('is-live'); stage.handover = { story, scene }; demonstrate(); wake();
+      measure(); render(0); stage.classList.add('is-live', 'is-arriving'); setTimeout(() => stage.classList.remove('is-arriving'), 600); stage.handover = { story, scene }; demonstrate(); wake();
     })().catch(fail);
     return loading;
   }
@@ -56,14 +58,16 @@ function begin(stage) {
   }
 
   /* ---- Layout ---- */
-  let plot = null;
+  let plot = null, tones = {};
   function measure() {
     scene.resize(...size, levels[level]);
     const wide = size[0] / size[1], lens = Math.tan(11 * Math.PI / 180); far = Math.max(.197, .168 / wide) / lens;
     notes.forEach(note => { note.shown = !!note.box.offsetParent; });
     const w = chart.clientWidth, h = chart.clientHeight, k = devicePixelRatio || 1;
-    chart.width = Math.round(w * k); chart.height = Math.round(h * k); plot = w ? { w, h, k, g: chart.getContext('2d'), font: getComputedStyle(chart).fontFamily } : null;
+    chart.width = Math.round(w * k); chart.height = Math.round(h * k); plot = w ? { w, h, k, g: chart.getContext('2d'), font: getComputedStyle(chart).fontFamily } : null; tint();
   }
+  /* The chart uses the colours of the page. */
+  function tint() { const style = getComputedStyle(stage); tones = Object.fromEntries(['ink', 'muted', 'rule', 'sight', 'touch'].map(name => [name, style.getPropertyValue(`--${name}`).trim()])); }
   new ResizeObserver(([entry]) => {
     const { inlineSize: w, blockSize: h } = entry.contentBoxSize[0];
     if (Math.min(w, h) < 40) return;                             // hidden, or a window that is still finding its size
@@ -77,7 +81,7 @@ function begin(stage) {
   let frame = 0, last = 0, tick = 0, lively = false, over = 0, spoken = '';
   // Left alone for so many seconds, time in the scene slows to a stop, so an open page costs nothing. Any touch or pointer starts it again.
   const PATIENCE = 25; let idle = 0, rest = 0;
-  const restless = () => story.busy || story.water.moving || scene.wet.runs.length || orbit || over > .01 || story.hover > .01 || trail.moving
+  const restless = () => day !== light() || story.busy || story.water.moving || scene.wet.runs.length || orbit || over > .01 || story.hover > .01 || trail.moving
     || Math.abs(angle.toTurn - angle.turn) + Math.abs(angle.toTilt - angle.tilt) > .02
     || Math.abs(angle.toLean[0] - angle.lean[0]) + Math.abs(angle.toLean[1] - angle.lean[1]) > .01;
   function wake() { idle = 0; if (scene && !frame && visible && !document.hidden) frame = requestAnimationFrame(loop); }
@@ -99,7 +103,7 @@ function begin(stage) {
   }
 
   function render(dt) {
-    clock += dt * (1 - ease(rest));
+    clock += dt * (1 - ease(rest)); day += (light() - day) * (dt ? 1 - Math.exp(-dt * 9) : 1); if (Math.abs(light() - day) < .004) day = light();
     const calm = still.matches, S = story.body.state, cup = story.body.cup(), follow = 1 - Math.exp(-dt * 6);
     angle.turn += (angle.toTurn - angle.turn) * follow; angle.tilt += (angle.toTilt - angle.tilt) * follow;
     angle.lean = angle.lean.map((v, i) => v + ((calm ? 0 : angle.toLean[i]) - v) * follow);
@@ -116,7 +120,7 @@ function begin(stage) {
 
     const phone = size[0] / size[1] < 1.35;
     scene.draw({
-      time: clock, still: calm, hand, robot: { joints: story.joints, arm: story.body.arm(), open: story.open },
+      time: clock, still: calm, day, hand, robot: { joints: story.joints, arm: story.body.arm(), open: story.open },
       view: {
         // Once the cup is the visitor's, the camera rises a little to look into it.
         azimuth: 68 + angle.turn + angle.lean[0] * 2.4, elevation: -14.5 - 5.5 * story.away + angle.tilt + angle.lean[1] * 1.2, distance: far * (1 + .04 * story.away),
@@ -155,7 +159,7 @@ function begin(stage) {
   }
 
   /* Who carries the cup, over the last seconds. */
-  const SPAN = 6, SIDE = 96, LINES = [{ name: 'Robot', colour: '#ffb066' }, { name: 'You', colour: '#69b1ff' }], trail = [];
+  const SPAN = 6, SIDE = 96, LINES = [{ name: 'Robot', tone: 'touch' }, { name: 'You', tone: 'sight' }], trail = [];
   let sampled = 1;
   function trace(dt) {
     const reading = [story.body.felt(), story.body.state.person]; sampled += dt;
@@ -168,20 +172,20 @@ function begin(stage) {
     if (!plot) return;
     const { g, w, h, k, font } = plot, right = w - SIDE, floor = h - 7.5, most = Math.max(5, ...trail.map(p => Math.max(p[1], p[2]) * 1.05));
     const X = t => Math.max(0, right - (clock - t) / SPAN * right), Y = v => floor - v / most * (floor - 24);
-    g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, w, h); g.lineWidth = 1; g.strokeStyle = 'rgb(255 255 255 / 13%)';
+    g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, w, h); g.lineWidth = 1; g.strokeStyle = tones.rule;
     const rule = (y, dash) => { g.setLineDash(dash); g.beginPath(); g.moveTo(0, y); g.lineTo(right, y); g.stroke(); };
     rule(floor, []); rule(Math.round(Y(story.body.state.weight)) + .5, [2, 4]); g.setLineDash([]);
-    g.textBaseline = 'middle'; g.font = `400 12px ${font}`; g.fillStyle = '#a6a6ad'; g.fillText('Force on the cup', 0, 8);
+    g.textBaseline = 'middle'; g.font = `400 12px ${font}`; g.fillStyle = tones.muted; g.fillText('Force on the cup', 0, 8);
 
     g.lineWidth = 2; g.lineJoin = 'round'; g.font = `500 13px ${font}`;
     const ends = LINES.map((_, i) => Y(now[i + 1])), names = [...ends];
     if (Math.abs(ends[0] - ends[1]) < 16) { const middle = (ends[0] + ends[1]) / 2, first = ends[0] <= ends[1] ? -8 : 8; names[0] = middle + first; names[1] = middle - first; }
     [1, 0].forEach(i => {
-      g.strokeStyle = g.fillStyle = LINES[i].colour;
+      g.strokeStyle = g.fillStyle = tones[LINES[i].tone];
       g.beginPath(); trail.forEach((p, j) => g[j ? 'lineTo' : 'moveTo'](X(p[0]), Y(p[i + 1]))); g.lineTo(right, ends[i]); g.stroke();
       g.beginPath(); g.arc(right, ends[i], 3, 0, 7); g.fill();
       const y = clamp(names[i], 8, h - 8); g.fillText(LINES[i].name, right + 11, y);
-      g.fillStyle = '#f5f5f7'; g.textAlign = 'right'; g.fillText(`${now[i + 1].toFixed(1)} N`, w, y); g.textAlign = 'left';
+      g.fillStyle = tones.ink; g.textAlign = 'right'; g.fillText(`${now[i + 1].toFixed(1)} N`, w, y); g.textAlign = 'left';
     });
   }
 
@@ -245,6 +249,7 @@ function begin(stage) {
     visible = isIntersecting; seen = intersectionRatio; demonstrate(); wake();
   }, { threshold: [0, .3, .61, .9] }).observe(stage);
   document.addEventListener('visibilitychange', wake); still.addEventListener('change', wake);
+  new MutationObserver(() => { tint(); wake(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   // On paper the summary says more than whatever is going on.
   addEventListener('beforeprint', () => { spoken = ''; [line.textContent, why.textContent] = summary; }); addEventListener('afterprint', wake);
 }

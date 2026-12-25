@@ -1,7 +1,7 @@
-/* The Research page: a heading in one row and real projects right below it, then interests, papers and
-   the lab's demonstrations. The rows of the papers are styled in profile-pages.css. */
+/* The Research page: a heading in one row, the research directions, papers, then demos of my projects and of the lab.
+   The directions are styled in directions.css, the rows of the papers in profile-pages.css. */
 
-/* ---- Heading. It stays low, so the first project is on the first screen. ---- */
+/* ---- Heading. It stays low, so the first direction is on the first screen. ---- */
 .document-panel:has(.research-heading) { --crumb-gap:clamp(12px,1.8vw,24px); }
 .document-panel .breadcrumbs:has(+ .research-heading) { min-height:44px; margin-bottom:var(--crumb-gap); padding-right:24rem; }
 .research-heading.shell { position:relative; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.3fr); align-items:center; gap:var(--media-gap); margin-bottom:clamp(20px,2.3vw,32px); }
@@ -13,7 +13,10 @@
 .research-page > section + section { margin-top:var(--section-gap); }
 .research-page [id] { scroll-margin-top:clamp(20px,5vh,48px); }
 
-/* ---- Projects ---- */
+/* ---- Demos: a heading with a link, then my projects ---- */
+.demos-heading { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:0 24px; margin-bottom:clamp(20px,2.6vw,32px); }
+.demos-heading a { display:inline-flex; align-items:center; gap:4px; min-height:44px; font:500 .9375rem/1.3 var(--system); letter-spacing:-.012em; }
+.demos-heading .icon { width:15px; height:15px; }
 .work { position:relative; display:flex; flex-direction:column; min-width:0; overflow:hidden; border-radius:var(--radius-panel); background:var(--plate); }
 .work-media { position:relative; min-width:0; overflow:hidden; }
 .work-media > a { display:block; height:100%; }
@@ -51,9 +54,6 @@
 .work-row .work-media > :is(a,.project-motion) { width:100%; height:100%; aspect-ratio:auto; }
 .work-row .work-media > a:not(.work-views) img { width:100%; height:100%; object-fit:cover; object-position:var(--focus,50% 50%); }
 .work-row .work-facts { display:none; }
-.work-more { margin-top:14px; text-align:right; }
-.work-more a { display:inline-flex; align-items:center; gap:4px; min-height:44px; font:500 .9375rem/1.3 var(--system); letter-spacing:-.012em; }
-.work-more .icon { width:15px; height:15px; }
 .work-media .project-motion { border-radius:0; box-shadow:none; }
 .work-media .project-motion :is(.project-motion-poster,.project-motion-video) { object-fit:cover; }
 /* A part of a picture: `--x` is its middle, `--y` its top and `--h` its height, in pixels of the original. */
@@ -72,6 +72,9 @@
 .aside-section { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); gap:24px clamp(28px,4.4vw,54px); }
 .aside-heading { position:sticky; top:clamp(20px,5vh,48px); align-self:start; }
 .aside-heading p { margin:18px 0 0; color:var(--muted); font:400 1rem/1.5 var(--system); letter-spacing:-.011em; text-wrap:pretty; }
+.lab-section { margin-top:clamp(56px,7vw,96px); }
+.lab-section h3 { font:500 clamp(1.5rem,2.6vw,2rem)/1.15 var(--display); letter-spacing:-.034em; }
+.lab-section .lab-demo-copy h3 { font:var(--entry-title); letter-spacing:var(--entry-spacing); }
 .lab-demos { display:grid; gap:clamp(40px,5.4vw,64px); }
 .lab-demo-media { height:auto; background:#0b1016; }
 .lab-demo-media video,.lab-demo-poster { object-fit:cover; background:none; }
@@ -83,14 +86,6 @@
 .lab-demo-copy .lab-demo-error { margin-top:10px; color:var(--ink); font-size:.875rem; }
 .lab-demo-source { display:inline-flex; align-items:center; gap:4px; min-height:44px; font:500 .9375rem/1.3 var(--system); letter-spacing:-.012em; }
 .lab-demo-source .icon { width:14px; height:14px; }
-
-/* ---- Interests: a name, a question and where to look ---- */
-.interests { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(28px,3.6vw,44px) clamp(28px,4vw,48px); }
-.interests h3 { font:var(--entry-title); letter-spacing:var(--entry-spacing); }
-.interests p { margin:7px 0 0; color:var(--muted); font:400 1rem/1.5 var(--system); letter-spacing:-.011em; text-wrap:pretty; }
-.interests .interest-links { display:flex; flex-wrap:wrap; gap:0 18px; margin-top:4px; }
-.interest-links a { display:inline-flex; align-items:center; gap:2px; min-height:44px; font:500 .9375rem/1.3 var(--system); letter-spacing:-.012em; }
-.interest-links .icon { width:13px; height:13px; }
 
 @media (hover:hover) and (pointer:fine) {
   .research-jumps a:hover { color:var(--ink); text-decoration:none; }
@@ -127,13 +122,10 @@
   .aside-heading { position:static; }
   .aside-heading p { margin-top:12px; }
 }
-@media (max-width:520px) {
-  .interests { grid-template-columns:minmax(0,1fr); gap:26px; }
-}
 
 @media print {
-  .research-jumps,.work-more { display:none !important; }
-  .work,.work-feature { display:block; min-height:0; margin:0 0 20px; background:none; color:inherit; break-inside:avoid; }
+  .research-jumps,.demos-heading a { display:none !important; }
+  .work,.work-feature { display:block; min-height:0; margin:0 0 20px; overflow:visible; border-radius:0; background:none; color:inherit; break-inside:avoid; }
   .work-media { display:none; }
   .work .work-copy { padding:0; }
   .work-row,.aside-section { display:block; margin:0; }

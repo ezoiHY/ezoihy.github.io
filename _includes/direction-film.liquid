@@ -1,0 +1,18 @@
+{%- comment -%}
+  Real footage of the Go1. assets/js/instruct.js plays the part that belongs to the instruction a visitor picks: data-from
+  and data-to are seconds in the film. It also sets the first picture when the film is near, because browsers fetch a
+  poster attribute at once, wherever the video stands. Without scripts, the layout shows the video in noscript instead.
+{%- endcomment -%}
+{%- assign topic = include.topic -%}{%- assign project = include.project -%}
+<article class="direction" id="interest-{{ topic.title | slugify }}" data-instruct>
+  {% include direction-copy.liquid topic=topic %}
+  <div class="direction-film">
+    <video src="{{ project.video | relative_url }}" data-poster="{{ project.image | relative_url }}" width="{{ project.image_width }}" height="{{ project.image_height }}" muted playsinline controls preload="none" aria-label="{{ project.image_alt | escape }}"></video>
+    <noscript><video src="{{ project.video | relative_url }}" poster="{{ project.image | relative_url }}" width="{{ project.image_width }}" height="{{ project.image_height }}" muted playsinline controls preload="none" aria-label="{{ project.image_alt | escape }}"></video></noscript>
+    <ol class="direction-steps"><li>Instruction</li><li>Local Qwen</li><li>Motion control</li></ol>
+  </div>
+  <div class="direction-controls">
+    <div class="direction-buttons" role="group" aria-label="Instructions"><button type="button" data-from="0" data-to="3.3">Walk to me</button><button type="button" data-from="3.3" data-to="6.4">Stand on two legs</button><button type="button" data-from="8.3" data-to="9.9">Back on four legs</button></div>
+    <p class="direction-hint">Real footage. The instructions are paraphrased.</p>
+  </div>
+</article>
