@@ -55,7 +55,7 @@
 - Preparation: crop the original 3898 × 4041 montage at x=0, y=796, width=1949, height=795; resize to 1200 × 489 and encode as WebP at quality 90. The two corresponding views stay together. No image generation, retouching, or synthesized motion is used.
 - The full original montage remains available at the source link. Its rights remain with the original rights holders, separate from the repository's code license.
 
-### Homepage handover
+### Handover
 
 The four files in `handover/` show the first frame of the live scene under the research vision, one for either theme and for wide screens and phones. They are transparent, like the scene. Visitors see them until the scene has loaded, and instead of it where it cannot run. `scripts/handover/render_posters.cjs` took them from the running page on December 25, 2026; no image generation is involved. The scene is a conceptual illustration, not a recording of a robot. [The models' notes](../models/handover/README.md) give the source and license of the robot hand.
 
@@ -63,17 +63,17 @@ The four files in `handover/` show the first frame of the live scene under the r
 
 The eight files in `insertion/` are still pictures of the robot arm and of the hole on the Research page, one of each for either theme and for wide screens and phones. `scripts/insertion/render_posters.cjs` took them from the running page on December 25, 2026; no image generation is involved. The scene is a simulation, not a recording of a robot. [The models' notes](../models/insertion/README.md) give the source and license of the arm. They are transparent, like the scene, so the plate behind them stays the page's own, and they are cut to what the scene shows beside its words. They serve the same purpose as those of the handover.
 
-The eight in `hands/` do so for the two scenes with hands: `follow` for the robot's hand that copies a person's, `sense` for the hand read by a camera and a wristband. `scripts/hands/render_posters.cjs` took those on the same day, and [the hands' notes](../models/handover/README.md) give their source and license. The camera and the wristband are drawn from scratch in `assets/js/hands/sensors.js` and are not a product of anybody. The lines beside the hand are generated from the drawing, not measured.
+The four in `hands/` do so for the scene in which a camera and a wristband read a person's hand and a robot's hand repeats the gesture. `scripts/hands/render_posters.cjs` took those on the same day, and [the hands' notes](../models/handover/README.md) give their source and license. The camera and the wristband are drawn from scratch in `assets/js/hands/sensors.js` and are not a product of anybody. The lines between the hands are generated from the drawing, not measured.
 
-The fourth direction shows the owner's film of the quadruped, recorded in [`../video/README.md`](../video/README.md).
+The third direction shows the owner's film of the quadruped, recorded in [`../video/README.md`](../video/README.md).
 
 ### Retired illustration
 
-An AI-generated illustration stood under the research vision before: `hand-retargeting-concept.webp` (1672 × 941) and `optimized/hand-retargeting-concept-800.webp` (800 × 450), made from text with the built-in image generator on December 19, 2026 ([prompt](project-cover-prompts.md#hand-retargeting)). Both files remain stored and no page uses them. Projects, Quick look, Research and the detail page retain the SAPIEN screenshot described above.
+An AI-generated illustration stood under the research vision before: `hand-retargeting-concept.webp` (1672 × 941) and `optimized/hand-retargeting-concept-800.webp` (800 × 450), made from text with the built-in image generator on December 19, 2026 ([prompt](project-cover-prompts.md#hand-retargeting)). Both files remain stored and no page uses them. Projects, Quick look and the detail page retain the SAPIEN screenshot described above.
 
 ## Other project media
 
-The quadruped video and poster sources are recorded in [`../video/README.md`](../video/README.md). The monocular screenshot and quadruped footage are shown without AI processing and fit inside the shared 16:9 thumbnail frame without cropping. The Research page shows the two halves of the screenshot next to each other, enlarged by the browser from the complete file. The earlier `hand.svg` and `fish.svg` remain stored as conceptual illustrations; hand and fish thumbnails use the AI-assisted covers above, while detail pages use the unchanged source photographs.
+The quadruped video and poster sources are recorded in [`../video/README.md`](../video/README.md). The monocular screenshot and quadruped footage are shown without AI processing and fit inside the shared 16:9 thumbnail frame without cropping. The earlier `hand.svg` and `fish.svg` remain stored as conceptual illustrations; hand and fish thumbnails use the AI-assisted covers above, while detail pages use the unchanged source photographs.
 
 
 ## Expanded software galleries

@@ -7,6 +7,8 @@ description: Yu Han (Harry)'s robotics projects and open-source software for cod
 ---
 {%- assign project_years = site.projects | group_by: 'sort_year' | sort: 'name' | reverse -%}
 {%- assign software_count = site.projects | where: 'category', 'Software' | size -%}
+{%- assign project_count = site.projects.size | plus: site.data.lab_demos.size -%}
+{%- comment -%} The demonstrations in _data/lab_demos.yml follow the first project of their year, in the index and among the cards. {%- endcomment -%}
 <section class="shell page-content project-explorer" data-project-explorer aria-labelledby="projects-title">
   <div class="project-tools">
     <details class="project-index" name="archive-tools" data-project-index>
@@ -15,6 +17,7 @@ description: Yu Han (Harry)'s robotics projects and open-source software for cod
         <ol>
           {%- for project_year in project_years -%}
             {%- assign year_projects = project_year.items | sort: 'sort_priority' | reverse -%}
+            {%- assign year_demos = site.data.lab_demos | where: 'sort_year', project_year.name -%}
             <li class="project-index-year"><span class="project-index-label">{{ project_year.name }}</span>
               <ul>
                 {%- for project in year_projects -%}
@@ -25,6 +28,17 @@ description: Yu Han (Harry)'s robotics projects and open-source software for cod
                       <span class="project-index-kind">{% if project.year contains 'present' %}<span class="project-status">Ongoing</span>{% else %}{{ project.media_label | escape }}{% endif %}</span>
                     </a>
                   </li>
+                  {%- if forloop.first -%}
+                    {%- for demo in year_demos -%}
+                      <li data-index-key="{{ demo.id }}">
+                        <a href="#{{ demo.id }}">
+                          <span class="project-index-thumb"><img src="{{ demo.poster | escape }}" alt="" width="{{ demo.width }}" height="{{ demo.height }}" loading="lazy" style="object-position:{{ demo.focus }}"></span>
+                          <span class="project-index-name">{{ demo.title | escape }}</span>
+                          <span class="project-index-kind">{% if demo.period contains 'present' %}<span class="project-status">Ongoing</span>{% else %}{{ demo.media_label | escape }}{% endif %}</span>
+                        </a>
+                      </li>
+                    {%- endfor -%}
+                  {%- endif -%}
                 {%- endfor -%}
               </ul>
             </li>
@@ -36,31 +50,36 @@ description: Yu Han (Harry)'s robotics projects and open-source software for cod
   </div>
   <header class="page-heading project-archive-heading">
     <h1 id="projects-title">Projects</h1>
-    <p>Robotic hands, underwater perception and tools I build for research.</p>
+    <p>Robots, sensing and the tools I build for research.</p>
   </header>
   <div class="project-browser-controls" hidden>
     <div class="filter-bar" role="group" aria-label="Filter projects">
-      <button class="filter-button active" data-filter="all" aria-pressed="true">All <span>{{ site.projects | size }}</span></button>
-      <button class="filter-button" data-filter="robotics" aria-pressed="false">Robotics <span>{{ site.projects.size | minus: software_count }}</span></button>
+      <button class="filter-button active" data-filter="all" aria-pressed="true">All <span>{{ project_count }}</span></button>
+      <button class="filter-button" data-filter="robotics" aria-pressed="false">Robotics <span>{{ project_count | minus: software_count }}</span></button>
       <button class="filter-button" data-filter="software" aria-pressed="false">Software <span>{{ software_count }}</span></button>
     </div>
     <label class="project-search" for="project-search">{% include icon.liquid name='search' %}<span class="sr-only">Search projects by title, topic, or tool</span><input id="project-search" type="search" placeholder="Search projects" autocomplete="off" maxlength="200"></label>
-    <div class="project-result-row"><p id="filter-status" role="status">{{ site.projects.size }} projects</p><button type="button" data-project-reset hidden>Clear filters</button></div>
+    <div class="project-result-row"><p id="filter-status" role="status">{{ project_count }} projects</p><button type="button" data-project-reset hidden>Clear filters</button></div>
     <div class="project-view-switch" role="group" aria-label="Project layout"><button type="button" data-project-view="cards" aria-pressed="true">{% include icon.liquid name='grid' %}<span>Cards</span></button><button type="button" data-project-view="list" aria-pressed="false">{% include icon.liquid name='list' %}<span>List</span></button></div>
   </div>
   <div class="project-empty" hidden><h2>No projects found</h2><p>Try another keyword or clear the filters to see all projects.</p></div>
   <div class="project-years">
     {%- for project_year in project_years -%}
       {%- assign year_projects = project_year.items | sort: 'sort_priority' | reverse -%}
+      {%- assign year_demos = site.data.lab_demos | where: 'sort_year', project_year.name -%}
+      {%- assign year_count = year_projects.size | plus: year_demos.size -%}
       <section class="project-year" aria-labelledby="projects-{{ project_year.name }}" data-project-year>
-        <h2 class="project-year-heading" id="projects-{{ project_year.name }}"><span class="project-year-number">{{ project_year.name }}</span><span class="project-year-count" data-year-count>{{ year_projects.size }} {% if year_projects.size == 1 %}project{% else %}projects{% endif %}</span></h2>
+        <h2 class="project-year-heading" id="projects-{{ project_year.name }}"><span class="project-year-number">{{ project_year.name }}</span><span class="project-year-count" data-year-count>{{ year_count }} {% if year_count == 1 %}project{% else %}projects{% endif %}</span></h2>
         <div class="project-grid">
-          {%- for project in year_projects -%}{% include project-card.liquid project=project %}{%- endfor -%}
+          {%- for project in year_projects -%}
+            {% include project-card.liquid project=project %}
+            {%- if forloop.first -%}{%- for demo in year_demos -%}{% include lab-demo.liquid demo=demo %}{%- endfor -%}{%- endif -%}
+          {%- endfor -%}
         </div>
       </section>
     {%- endfor -%}
   </div>
-  <p class="figure-note">The prosthetic hand and robotic fish thumbnails use AI-assisted background expansion from owner-supplied photographs; their detail pages show the unchanged source photographs. The monocular hand screenshot and quadruped footage retain their source framing. Hyadex and PaperNAS interface images come from their repositories and use demonstration data.</p>
+  <p class="figure-note">The prosthetic hand and robotic fish thumbnails use AI-assisted background expansion from owner-supplied photographs; their detail pages show the unchanged source photographs. The monocular hand screenshot and quadruped footage retain their source framing. The wrist sensing and block stacking films were recorded at PAIRS Lab, which hosts them. Hyadex and PaperNAS interface images come from their repositories and use demonstration data.</p>
 </section>
 <dialog id="quick-look" class="quick-dialog" aria-label="Project quick look">
   <div class="quick-toolbar">

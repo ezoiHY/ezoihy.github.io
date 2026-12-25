@@ -42,8 +42,9 @@ export function createLoop({ boxes, step, resize, moving = () => false, may = ()
   // Something that is folded away still touches the line it is folded into, so a little of it has to show.
   const threshold = [0, .001], shows = entry => entry.intersectionRatio >= .001;
   const sight = new IntersectionObserver(entries => { for (const entry of entries) seen.set(entry.target, shows(entry)); wake(); }, { threshold });
-  // More than a screen away, the pictures are not needed. They take far more memory than the shapes do.
-  const reach = new IntersectionObserver(entries => { for (const entry of entries) near.set(entry.target, shows(entry)); look(); }, { rootMargin: '100% 0px', threshold });
+  // More than a tenth of a screen away, the pictures are not needed. They take far more memory than the shapes do, and
+  // the page has more than one scene.
+  const reach = new IntersectionObserver(entries => { for (const entry of entries) near.set(entry.target, shows(entry)); look(); }, { rootMargin: '10% 0px', threshold });
   /* Decides anew whether anybody can see the scene. Visitors go back and forth, so it does not leave at once. */
   function look() {
     clearTimeout(nap); if (ended) return; const away = passing() || ![...near.values()].some(Boolean);

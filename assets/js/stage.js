@@ -26,6 +26,6 @@ export function prepare(stage, { what, play, controls, more, bring }) {
     play.addEventListener('click', ask); controls.addEventListener('click', ask); return;
   }
   // The switcher says when a direction is about to be shown. One that flies past while the stage moves on is not asked for.
-  new IntersectionObserver((entries, watcher) => { if (entries.some(entry => entry.isIntersecting) && !stage.inert) { watcher.disconnect(); load(); } }, { rootMargin: '480px 0px' }).observe(stage);
+  new IntersectionObserver((entries, watcher) => { if (entries.some(entry => entry.isIntersecting) && !stage.inert) { watcher.disconnect(); load(); } }, { rootMargin: '240px 0px' }).observe(stage);
   stage.addEventListener('soon', () => { load(); stage.live?.loop.look(); });
 }

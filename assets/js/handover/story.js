@@ -181,8 +181,8 @@ export function createStory(info, { calm = () => false } = {}) {
  * clear of the water that runs in from above, but only as long as it is not about to take the cup.
  * scripts/check_handover.mjs makes sure that it clears the cup, the robot and the water all the way. */
 export function reach(info, near, hand, aside = 0) {
-  const { grasp, open } = info.human, k = ease((near - .52) / .48), away = 1 - ease(near / .8), room = aside * (1 - ease((near - .1) / .55));
-  hand.joints.forEach((_, i) => { hand.joints[i] = open[i] + (grasp[i] - open[i]) * k; });
+  const { grasp, wide } = info.human, k = ease((near - .52) / .48), away = 1 - ease(near / .8), room = aside * (1 - ease((near - .1) / .55));
+  hand.joints.forEach((_, i) => { hand.joints[i] = wide[i] + (grasp[i] - wide[i]) * k; });
   hand.p = [-.085 * away - .074 * room, -.006 * away, .052 * (1 - ease((near - .16) / .74)) + .022 * room];
   return hand;
 }

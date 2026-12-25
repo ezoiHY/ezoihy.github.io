@@ -1,15 +1,16 @@
-# How the handover on the homepage is made
+# How the handover on the Research page is made
 
 The page draws the scene and computes its forces and its water live, in `assets/js/handover/`. The scripts here prepare the
-hands it draws. They are only needed to change a hand, the cup or a grasp. Two research directions on the Research page
-show the same hands, without the cup.
+hands it draws. They are only needed to change a hand, the cup or a grasp. One of the research directions further down
+the page shows the same hands, without the cup. `scripts/hands/gestures.py` solves what the thumb does in each gesture
+there, so that skin rests on skin, and measures the wrist for the strap of the wristband.
 
 | Step | What it does |
 | --- | --- |
 | `robot.py` | Solves how the robot offers the cup: fingertips flat on the wall, everything else clear of it. |
 | `simulate.py` | Runs the handover in MuJoCo with full contact physics: one lift, one pull sideways. |
 | `person_grasp.py` | Solves how the person takes the rim, clear of the robot's fingers. |
-| `person_mesh.py` | Turns the anatomy in `person.py` into a mesh, and measures the distance over its skin for the dots. |
+| `person_mesh.py` | Turns the anatomy in `person.py` into one smooth skin with 9,267 points, and draws lines, wrinkles and nails into a picture that lies on it. |
 | `robot_mesh.py` | Simplifies each part of the robot, drops the faces nobody can see and bakes the soft shading. Takes about a minute. |
 | `pack.py` | Writes `assets/models/handover/hands.bin.gz`. |
 

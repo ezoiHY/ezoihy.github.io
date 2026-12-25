@@ -65,7 +65,7 @@ async function search(page) {
   assert.equal(await page.locator('[data-search-type="all"]').getAttribute('aria-pressed'), 'true');
   await page.locator('[data-search-type="Research"]').click();
   await page.locator('#site-search').fill('dexterous');
-  assert.ok(await page.locator('.search-result[href$="#interest-dexterous-manipulation"]').isVisible());
+  assert.ok(await page.locator('.search-result[href$="#interest-dexterous-and-fine-manipulation"]').isVisible());
   await page.locator('[data-search-type="Project"]').click();
   await page.locator('#site-search').fill('hand');
   assert.ok(await page.locator('.search-result').count());
@@ -138,28 +138,23 @@ async function timelineNote(page) {
   }, capture);
   assert.deepEqual(crossed, [], 'The Now line crosses the graduation label');
 }
-async function homeVision(page) {
-  assert.equal(await page.locator('.research-vision .vision-statement').isVisible(), true);
-  assert.equal(await page.locator('.home-page [data-project-url], .home-page [data-quick-trigger], .home-page video').count(), 0);
-  assert.deepEqual(await page.locator('.home-page a[href^="/projects/"]').evaluateAll(links => links.map(a => a.getAttribute('href'))), ['/projects/?area=robotics']);
+/* The homepage is a first screen of sky with a name on it, one question, and a few ways on. The rest has pages of its own. */
+async function homePage(page) {
+  const { hero, window, ends } = await page.evaluate(() => { const part = document.querySelector('.profile-section'), { bottom } = part.getBoundingClientRect(); return { hero: bottom + scrollY, window: innerHeight, ends: Math.max(...[...part.querySelectorAll('.profile-links a, .profile-portrait')].map(e => e.getBoundingClientRect().bottom)) + scrollY }; });
+  assert.ok(Math.abs(hero - window) < 2, `The first screen ends at ${hero} of ${window}`); assert.ok(ends < window - 24, `The way on ends at ${ends} of ${window}`);
+  assert.equal(await page.locator('.home-page :is([data-project-url],[data-quick-trigger],video,canvas)').count(), 0);
+  assert.equal(await page.locator('.home-question a').getAttribute('href'), '/research/'); assert.match(await page.locator('.home-question h2').textContent(), /\?$/);
   assert.equal(await page.locator('.profile-links a[href^="mailto:"]').getAttribute('href'),
     await page.locator('.home-contact a[href^="mailto:"]').getAttribute('href'));
   assert.ok(await page.locator('.profile-links a[download]').isVisible());
   await page.locator('.profile-primary-link').click();
-  await page.waitForURL(origin + '/publications/');
-  // The research directions and the first question are on the first screen.
-  assert.ok(await page.locator('.directions').evaluate(e => e.getBoundingClientRect().top < innerHeight * .6)); assert.ok(await page.locator('.direction-question').first().evaluate(e => e.getBoundingClientRect().bottom < innerHeight));
+  await page.waitForURL(origin + '/research/');
+  // The question and the demonstration that goes with it are on the first screen. The directions come after it.
+  const seen = await page.evaluate(() => Object.fromEntries(['.vision h2', '.vision p', '.handover-view', '.directions'].map(part => { const { top, bottom } = document.querySelector(part).getBoundingClientRect(); return [part, { top, bottom }]; })));
+  for (const part of ['.vision h2', '.vision p']) assert.ok(seen[part].top > 0 && seen[part].bottom < page.viewportSize().height, part);
+  assert.ok(seen['.handover-view'].bottom < page.viewportSize().height + 1, 'The whole demonstration fits below the question'); assert.ok(seen['.directions'].top > seen['.handover-view'].bottom);
   await page.goBack();
   await page.waitForURL(origin + '/');
-  await page.locator('.home-jumps a[href="#vision"]').click();
-  await page.waitForFunction(() => document.querySelector('.home-jumps [aria-current]')?.hash === '#vision');
-  await page.locator('.vision-link').click();
-  await page.waitForURL(origin + '/projects/?area=robotics');
-  await page.locator('[data-filter="robotics"][aria-pressed="true"]').waitFor();
-  assert.ok(await page.locator('.project-card[data-project-area="robotics"]:visible').count());
-  assert.equal(await page.locator('.project-card[data-project-area="software"]:visible').count(), 0);
-  await page.locator('[data-filter="all"]').click();
-  await page.waitForURL(origin + '/projects/');
 }
 
 /* The handover, the robot arm and the hands need a graphics card. A browser without one shows their pictures and words
@@ -187,7 +182,7 @@ function sceneVisits(browser, label, route, selector, result) {
   };
 }
 async function handover(browser) {
-  const result = {}, visit = sceneVisits(browser, 'handover', '/', '[data-handover]', result);
+  const result = {}, visit = sceneVisits(browser, 'handover', '/research/', '[data-handover]', result);
   const picture = async (page, stage) => {
     // The one in the colours of the page
     const poster = stage.locator('.handover-still[data-still="dark"] img');
@@ -246,6 +241,10 @@ async function handover(browser) {
     if (!live) return;
     const state = wanted => page.waitForFunction(wanted => document.querySelector('[data-handover]').dataset.state === wanted, wanted), lost = () => stage.evaluate(e => e.handover.story.water.lost * 1e6);
     await state('free'); await state('hold'); assert.equal(await lost(), 0, 'The opening spills nothing');
+    // Down at the directions it gives its memory back and the picture stands in. On the way back it goes on where it was.
+    const wide = () => stage.locator('.handover-view > canvas').evaluate(c => c.width), still = stage.locator('.handover-still[data-still="dark"]'); assert.ok(await wide() > 200); assert.equal(await still.isVisible(), false);
+    await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; scrollTo(0, document.documentElement.scrollHeight); }); await page.locator('[data-handover].is-asleep').waitFor(); assert.ok(await wide() < 20); assert.ok(await still.isVisible());
+    await stage.scrollIntoViewIfNeeded(); await page.locator('[data-handover]:not(.is-asleep)').waitFor(); assert.ok(await wide() > 200); assert.equal(await still.isVisible(), false); assert.equal(await stage.getAttribute('data-state'), 'hold');
     // Shaken, a full cup spills. Handed back, it fills up again.
     const take = stage.locator('button').first(); await during(page, () => take.click(), 'free'); await page.waitForTimeout(1500);
     await during(page, () => shake(page, stage), 'spill'); assert.ok(await lost() > 15, `Only ${await lost()} ml ran over`);
@@ -259,9 +258,14 @@ async function handover(browser) {
 
 /* A robot arm that learned to put a peg in a hole. Whatever is tried here is tried with a real pointer, finger or keyboard. */
 async function insertion(browser) {
-  const result = {}, visit = sceneVisits(browser, 'insertion', '/publications/', '[data-insertion]', result), below = page => page.locator('.insertion-more');
+  const result = {}, visit = sceneVisits(browser, 'insertion', '/research/', '[data-insertion]', result), below = page => page.locator('.insertion-more');
+  /* The close-up and the curve are folded away until somebody asks for them. */
+  const unfold = async page => {
+    const button = page.locator('.direction-closer'); if (await button.getAttribute('aria-expanded') === 'false') { assert.equal(await below(page).locator('.insertion-cut:visible, table:visible').count(), 0); await button.click(); }
+    await page.waitForFunction(() => { const more = document.querySelector('.insertion-more'); return getComputedStyle(more).opacity === '1' && more.offsetHeight > 400; });
+  };
   const picture = async (page, stage) => {
-    const more = below(page);
+    const more = below(page); await unfold(page);
     // One picture of the arm and one of the hole, in the colours of the page
     for (const [part, view] of [[stage, '.insertion-view'], [more, '.insertion-cut']]) {
       const shown = part.locator(`${view} .direction-still[data-still="dark"] img`); await shown.scrollIntoViewIfNeeded(); await shown.evaluate(image => image.decode()); assert.ok(await shown.isVisible());
@@ -288,7 +292,7 @@ async function insertion(browser) {
 
   await visit('desktop', desktop, null, async (page, stage, live) => {
     if (!live) { await picture(page, stage); return; }
-    const more = below(page); await framed(page, stage); await until(page, 'live.tally.won > 0'); await until(page, 'live.far');
+    const more = below(page); await framed(page, stage); await until(page, 'live.tally.won > 0');
     // The tightest hole, chosen with the keyboard
     const gap = stage.locator('[name=gap]'); await gap.first().focus(); await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowRight'); assert.ok(await gap.nth(2).isChecked()); await until(page, 'live.task.hole === 2');
     // Drag the block. The arm goes after it and still gets the peg in.
@@ -300,6 +304,8 @@ async function insertion(browser) {
     await until(page, 'Math.hypot(...live.task.push) > 12'); assert.ok(await stage.locator('.insertion-push.is-on').count()); await page.screenshot({ path: path.join(output, 'insertion-pull.png') }); await page.mouse.up(); await until(page, 'Math.hypot(...live.task.s.ext) < .1');
     // A click on a hole asks for that one.
     await until(page, 'Math.hypot(live.task.s.hv[0], live.task.s.hv[1]) < .001'); at = await spot(stage, 'live.task.board.map((v, i) => v + [.07, 0, 0][i])'); await page.mouse.click(at.x, at.y); assert.ok(await gap.first().isChecked()); await until(page, 'live.task.hole === 0');
+    // The hole has a renderer of its own, which nobody pays for before they take the closer look.
+    assert.equal(await read(stage, 'live.far'), null); await unfold(page); await until(page, 'live.far'); await page.locator('.insertion-cut.is-ready').waitFor();
     // Less practice, first with the pointer, then with the keyboard. Before any practice nothing works.
     await more.locator('.insertion-plot').scrollIntoViewIfNeeded(); const plot = await more.locator('.insertion-plot').boundingBox(), marker = more.getByRole('slider'); await page.mouse.move(plot.x + plot.width - 1, plot.y + 60); await page.mouse.down(); await page.mouse.move(plot.x + plot.width * .3, plot.y + 60, { steps: 12 }); await page.mouse.up();
     const some = +await marker.getAttribute('aria-valuenow'), most = +await marker.getAttribute('aria-valuemax'); assert.ok(some > most * .1 && some < most * .5, `${some} of ${most} hours`); await marker.press('ArrowRight'); assert.ok(+await marker.getAttribute('aria-valuenow') > some);
@@ -315,7 +321,7 @@ async function insertion(browser) {
     const more = below(page), track = page.locator('.direction-track'); await framed(page, stage); assert.equal(await stage.locator('.insertion-view').evaluate(e => getComputedStyle(e).touchAction), 'manipulation', 'The page and the stage move where the arm is'); if (browserName !== 'chromium') return;
     const session = await page.context().newCDPSession(page), touch = (type, ...touchPoints) => session.send('Input.dispatchTouchEvent', { type, touchPoints });
     const at = await spot(stage, block), start = await read(stage, 'live.task.board'); await touch('touchStart', at); for (let i = 1; i <= 8; i++) await touch('touchMove', { x: at.x + i * 7, y: at.y }); await until(page, 'Math.hypot(live.task.board[0] - value[0], live.task.board[1] - value[1]) > .03', start); await touch('touchEnd'); assert.equal(await track.evaluate(e => e.scrollLeft), 0, 'A finger on the block moves the block, not the stage');
-    const plot = more.locator('.insertion-plot'); await plot.scrollIntoViewIfNeeded(); const box = await plot.boundingBox(); await touch('touchStart', { x: box.x + box.width - 2, y: box.y + 60 }); for (let i = 1; i <= 10; i++) await touch('touchMove', { x: box.x + box.width * (1 - i * .07), y: box.y + 60 }); await touch('touchEnd'); assert.ok(+await more.getByRole('slider').getAttribute('aria-valuenow') < .5 * +await more.getByRole('slider').getAttribute('aria-valuemax'));
+    await unfold(page); const plot = more.locator('.insertion-plot'); await plot.scrollIntoViewIfNeeded(); const box = await plot.boundingBox(); await touch('touchStart', { x: box.x + box.width - 2, y: box.y + 60 }); for (let i = 1; i <= 10; i++) await touch('touchMove', { x: box.x + box.width * (1 - i * .07), y: box.y + 60 }); await touch('touchEnd'); assert.ok(+await more.getByRole('slider').getAttribute('aria-valuenow') < .5 * +await more.getByRole('slider').getAttribute('aria-valuemax'));
   });
   /* People who asked for less motion or less data get the pictures, and the scene once they press play. */
   const asked = name => async (page, stage) => {
@@ -332,56 +338,54 @@ async function insertion(browser) {
   return result;
 }
 
-/* The other directions: a robot's hand that copies a person's, a hand read by a camera and a wristband, and a film. */
+/* The other directions: a hand that a camera and a wristband read and a robot's hand repeats, and a film. */
 async function directions(browser) {
-  const result = {}, follow = sceneVisits(browser, 'follow', '/publications/#interest-dexterous-manipulation', '[data-hands=follow]', result), sense = sceneVisits(browser, 'sense', '/publications/#interest-human-sensing', '[data-hands=sense]', result);
+  const result = {}, visit = sceneVisits(browser, 'hands', '/research/#interest-human-manipulation-data', '[data-hands]', result);
   const picture = async (page, stage) => {
     const shown = stage.locator('.direction-still[data-still="dark"] img'); await shown.scrollIntoViewIfNeeded(); await shown.evaluate(image => image.decode()); assert.ok(await shown.isVisible()); assert.equal(await stage.locator('.direction-still img:visible').count(), 1);
     const waiting = await stage.evaluate(e => e.classList.contains('is-waiting')); assert.equal(await stage.locator('.direction-play:visible').count(), waiting ? 1 : 0, 'A picture has nothing to press, unless it can start');
   };
-  const until = (page, kind, what, value) => page.waitForFunction(({ kind, what, value }) => new Function('hands', 'live', 'value', `return ${what}`)(document.querySelector(`[data-hands=${kind}]`).live.hands, document.querySelector(`[data-hands=${kind}]`).live, value), { kind, what, value });
-  /* Where a part of a finger is on the page, thumb first */
-  const spot = (stage, which, finger) => stage.evaluate((stage, { which, finger }) => { const { hands, scene } = stage.live, box = stage.querySelector('.direction-view').getBoundingClientRect(), [a, b] = hands.fingers(which)[finger], [x, y] = scene.project(a.map((v, i) => v + (b[i] - v) * .6)); return { x: box.left + x * box.width, y: box.top + y * box.height }; }, { which, finger });
+  const until = (page, what, value) => page.waitForFunction(({ what, value }) => { const { live } = document.querySelector('[data-hands]'); return new Function('hands', 'live', 'value', `return ${what}`)(live.hands, live, value); }, { what, value });
+  /* Where a part of one of the person's fingers is on the page, thumb first */
+  const spot = (stage, finger) => stage.evaluate((stage, finger) => { const { hands, scene } = stage.live, box = stage.querySelector('.direction-view').getBoundingClientRect(), [a, b] = hands.fingers()[finger], [x, y] = scene.project(a.map((v, i) => v + (b[i] - v) * .6)); return { x: box.left + x * box.width, y: box.top + y * box.height }; }, finger);
+  /* Both hands are in the picture, one on each side, and neither stands in front of the words. */
   const framed = async stage => {
-    const { points, words, wide } = await stage.evaluate(stage => { const { hands, scene } = stage.live, box = stage.querySelector('.direction-view').getBoundingClientRect(), copy = stage.querySelector('.direction-copy').getBoundingClientRect(); return { points: [scene.landmarks(), hands.robot.at ? hands.fingers('robot').flat() : []].flat().map(p => scene.project(p)), words: (copy.right - box.left) / box.width, wide: innerWidth > 760 }; });
-    points.forEach(([x, y]) => assert.ok(x > .01 && x < .99 && y > .01 && y < 1.02, `A finger is at ${x.toFixed(2)}, ${y.toFixed(2)}`)); if (wide) assert.ok(Math.min(...points.map(p => p[0])) > words - .01, 'A hand stands in front of the words');
+    const { person, robot, words, wide } = await stage.evaluate(stage => { const { scene } = stage.live, box = stage.querySelector('.direction-view').getBoundingClientRect(), copy = stage.querySelector('.direction-copy').getBoundingClientRect(); return { person: scene.landmarks().map(p => scene.project(p)), robot: scene.fingertips().map(p => scene.project(p)), words: (copy.right - box.left) / box.width, wide: innerWidth > 760 }; });
+    assert.deepEqual([person.length, robot.length], [21, 5]); for (const [x, y] of [...person, ...robot]) assert.ok(x > .01 && x < .99 && y > .01 && y < 1.02, `A finger is at ${x.toFixed(2)}, ${y.toFixed(2)}`); const left = person.map(p => p[0]);
+    assert.ok(Math.max(...left) < Math.min(...robot.map(p => p[0])) - .1, 'There is room for the lines between the hands'); if (wide) assert.ok(Math.min(...left) > words - .01, 'A hand stands in front of the words');
   };
+  const both = 'hands.band && hands.eye && hands.shown.band > .98 && hands.shown.camera > .98', none = '!hands.band && !hands.eye && hands.shown.band < .02 && hands.shown.camera < .02';
 
-  await follow('follow', desktop, null, async (page, stage, live) => {
+  await visit('desktop', desktop, null, async (page, stage, live) => {
     if (!live) { await picture(page, stage); return; }
-    // It goes on by itself, then does what is asked with the keyboard, the pointer and the button.
-    const first = await stage.evaluate(e => e.live.hands.cue); await until(page, 'follow', 'hands.cue !== value', first); await stage.locator('[name=gesture][value=open]').focus(); await page.keyboard.press('ArrowRight'); await until(page, 'follow', "hands.chosen === 'one' && hands.reached[1] < .1 && hands.reached[2] > .9");
-    await stage.locator('[name=gesture][value=open]').check({ force: true }); await until(page, 'follow', 'Math.max(...hands.reached.slice(1)) < .05'); await framed(stage);
-    for (const [which, finger] of [['person', 1], ['robot', 3]]) { const at = await spot(stage, which, finger); await page.mouse.move(at.x, at.y, { steps: 4 }); await until(page, 'follow', 'hands.reached[value] > .55', finger); assert.ok(await stage.locator('.direction-view.is-over').count()); assert.ok(await stage.evaluate((e, k) => e.live.hands.robot.joints[k] > .6, [4, 7, 11, 15, 20][finger]), 'The robot bends the same finger'); await page.mouse.move(8, 8); await until(page, 'follow', 'hands.touched === 0 && hands.reached[value] < .1', finger); }
-    await stage.getByRole('button', { name: 'Pause the hands' }).click(); const clock = await stage.evaluate(e => e.live.hands.clock); await page.waitForTimeout(300); assert.equal(await stage.evaluate(e => e.live.hands.clock), clock); await stage.getByRole('button', { name: 'Run the hands' }).click(); await until(page, 'follow', 'hands.clock > value', clock);
-    // Far away the scene gives its memory back and its picture stands in. On the way back it is there before it can be seen.
-    await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; scrollTo(0, document.documentElement.scrollHeight); }); await page.locator('[data-hands=follow].is-asleep').waitFor(); assert.equal(await stage.locator('canvas').first().evaluate(c => c.width), 8); await stage.scrollIntoViewIfNeeded(); await until(page, 'follow', "document.querySelector('[data-hands=follow] canvas').width > 200 && !document.querySelector('[data-hands=follow]').classList.contains('is-asleep')");
+    // The camera and the wristband read the hand together from the start, and it goes on by itself.
+    const [camera, band] = await stage.locator('[name=sensor]').all(); assert.ok(await camera.isChecked() && await band.isChecked()); await until(page, both); await page.waitForFunction(() => document.querySelector('[data-hands]').live.ink.name); await framed(stage); const first = await stage.evaluate(e => e.live.hands.cue); await until(page, 'hands.cue !== value', first);
+    assert.ok(await page.getByText('Nothing here is measured.').isVisible(), 'It says that nothing here was measured'); await page.screenshot({ path: path.join(output, 'hands-both.png') });
+    // A finger the pointer touches bends, and the robot bends the same one.
+    for (const finger of [1, 2]) { const at = await spot(stage, finger); await page.mouse.move(at.x, at.y, { steps: 4 }); await until(page, 'hands.reached[value] > .55 && hands.reached[4] < .3', finger); assert.ok(await stage.locator('.direction-view.is-over').count()); await until(page, `hands.robot.joints[${[4, 7, 11, 15, 20][finger]}] > .6`); await page.mouse.move(8, 8); await until(page, 'hands.touched === 0 && hands.reached[value] < .1', finger); }
+    // Each sensor can be switched off, and comes back. Without both the robot lets its fingers rest, whatever the person does.
+    await camera.uncheck({ force: true }); await until(page, '!hands.eye && hands.band && hands.shown.camera < .02 && hands.shown.band > .98'); await band.uncheck({ force: true }); await until(page, none); const rest = await page.evaluate(async () => [...(await import('/assets/js/hands/poses.js')).ROBOTS.rest]), resting = 'value.every((v, i) => Math.abs(hands.robot.joints[i] - v) < .03)'; await until(page, resting, rest);
+    const shown = await stage.evaluate(e => e.live.hands.cue); await until(page, 'hands.cue !== value', shown); await page.waitForTimeout(1100); await until(page, resting, rest); await camera.check({ force: true }); await until(page, '!hands.band && hands.eye && hands.shown.camera > .98 && hands.shown.band < .02'); await band.check({ force: true }); await until(page, both);
+    await stage.getByRole('button', { name: 'Pause the hands' }).click(); const clock = await stage.evaluate(e => e.live.hands.clock); await page.waitForTimeout(300); assert.equal(await stage.evaluate(e => e.live.hands.clock), clock); await stage.getByRole('button', { name: 'Run the hands' }).click(); await until(page, 'hands.clock > value', clock);
+    // Out of sight both canvases give their memory back and the picture stands in. On the way back they are there before they can be seen.
+    const sizes = () => stage.locator('canvas').evaluateAll(all => all.map(c => c.width)); await page.setViewportSize({ width: 1440, height: 640 }); await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; scrollTo(0, 0); }); await page.locator('[data-hands].is-asleep').waitFor(); assert.ok(Math.max(...await sizes()) < 20); await stage.scrollIntoViewIfNeeded(); await page.locator('[data-hands]:not(.is-asleep)').waitFor(); assert.ok(Math.min(...await sizes()) > 200);
   });
-  await sense('sense', desktop, null, async (page, stage, live) => {
+  await visit('phone', phone, null, async (page, stage, live) => {
     if (!live) { await picture(page, stage); return; }
-    // The camera and the wristband read the hand together from the start. Each can be switched off, and comes back.
-    await framed(stage); await page.waitForFunction(() => document.querySelector('[data-hands=sense]').live.ink.name); const [camera, band] = await stage.locator('[name=sensor]').all(); assert.ok(await camera.isChecked() && await band.isChecked()); await until(page, 'sense', 'hands.band && hands.eye && hands.shown.band > .98 && hands.shown.camera > .98');
-    assert.ok(await stage.getByText('generated from the drawing, not measured').isVisible(), 'It says that nothing here was measured'); await page.screenshot({ path: path.join(output, 'sense-both.png') });
-    await camera.uncheck({ force: true }); await until(page, 'sense', '!hands.eye && hands.band && hands.shown.camera < .02 && hands.shown.band > .98'); await camera.check({ force: true }); await band.uncheck({ force: true }); await until(page, 'sense', '!hands.band && hands.eye && hands.shown.camera > .98 && hands.shown.band < .02'); await band.check({ force: true }); await until(page, 'sense', 'hands.band && hands.eye && hands.shown.band > .98');
-    // Both of its canvases give their memory back, and come back.
-    const sizes = () => stage.locator('canvas').evaluateAll(all => all.map(c => c.width)); await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; scrollTo(0, document.documentElement.scrollHeight); }); await page.locator('[data-hands=sense].is-asleep').waitFor(); assert.ok(Math.max(...await sizes()) < 20); await stage.scrollIntoViewIfNeeded(); await page.locator('[data-hands=sense]:not(.is-asleep)').waitFor(); assert.ok(Math.min(...await sizes()) > 200);
+    await until(page, both); await framed(stage); if (browserName !== 'chromium') return; await stage.locator('.direction-view').scrollIntoViewIfNeeded();
+    const session = await page.context().newCDPSession(page), at = await spot(stage, 2); await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] }); await until(page, 'hands.reached[2] > .55'); await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await until(page, 'hands.touched === 0 && hands.reached[2] < .1');
   });
-  await follow('follow-phone', phone, null, async (page, stage, live) => {
-    if (!live) { await picture(page, stage); return; }
-    await stage.locator('[name=gesture][value=open]').check({ force: true }); await until(page, 'follow', 'Math.max(...hands.reached.slice(1)) < .05'); await framed(stage); if (browserName !== 'chromium') return; await stage.locator('.direction-view').scrollIntoViewIfNeeded();
-    const session = await page.context().newCDPSession(page), at = await spot(stage, 'robot', 2); await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] }); await until(page, 'follow', 'hands.reached[2] > .55'); await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await until(page, 'follow', 'hands.reached[2] < .1');
+  await visit('calm', { ...desktop, reducedMotion: 'reduce' }, null, async (page, stage) => {
+    if (await stage.evaluate(e => e.classList.contains('is-still'))) return; await page.waitForTimeout(600); assert.equal(await page.evaluate(() => performance.getEntriesByType('resource').some(entry => /hands\/live/.test(entry.name))), false, 'The scene was fetched although nobody asked'); await picture(page, stage);
+    await stage.locator('[name=sensor][value=band]').uncheck({ force: true }); await page.locator('[data-hands]:is(.is-live,.is-still)').waitFor(); if (await stage.evaluate(e => e.classList.contains('is-live'))) await until(page, '!hands.sensors.band && !hands.band && hands.eye');
   });
-  await follow('follow-calm', { ...desktop, reducedMotion: 'reduce' }, null, async (page, stage) => {
-    if (await stage.evaluate(e => e.classList.contains('is-still'))) return; await page.waitForTimeout(600); assert.equal(await page.evaluate(() => performance.getEntriesByType('resource').some(entry => /hands\/live|hands\.bin/.test(entry.name))), false, 'The scene was fetched although nobody asked'); await picture(page, stage);
-    await stage.locator('[name=gesture][value=fist]').check({ force: true }); await page.locator('[data-hands=follow]:is(.is-live,.is-still)').waitFor(); if (await stage.evaluate(e => e.classList.contains('is-live'))) await until(page, 'follow', "hands.chosen === 'fist' && hands.reached[2] > .9");
-  });
-  await sense('sense-without-graphics', desktop, withoutGraphics, async (page, stage, live) => { assert.equal(live, false); await picture(page, stage); });
+  await visit('without-graphics', desktop, withoutGraphics, async (page, stage, live) => { assert.equal(live, false); await picture(page, stage); });
 
   /* The film needs no graphics card, only a browser that can play it. */
   const context = await browser.newContext({ ...desktop }), page = await context.newPage(), errors = []; page.on('pageerror', error => errors.push(error.message)); page.setDefaultTimeout(15000);
   try {
-    await page.goto(origin + '/publications/#interest-embodied-intelligence', { waitUntil: 'load' }); const stage = page.locator('[data-instruct].is-ready'), film = stage.locator('video'); await stage.scrollIntoViewIfNeeded(); assert.equal(await page.evaluate(() => performance.getEntriesByType('resource').some(entry => /quadruped-demo\.mp4/.test(entry.name))), false, 'The film was fetched before anybody asked for it');
-    const say = stage.getByRole('button', { name: 'Stand on two legs' }); await say.click(); assert.equal(await say.getAttribute('aria-pressed'), 'true'); await stage.locator('.direction-steps li.is-on').first().waitFor();
+    await page.goto(origin + '/research/#interest-agentic-robot-systems', { waitUntil: 'load' }); const stage = page.locator('[data-instruct].is-ready'), film = stage.locator('video'); await stage.scrollIntoViewIfNeeded(); assert.equal(await page.evaluate(() => performance.getEntriesByType('resource').some(entry => /quadruped-demo\.mp4/.test(entry.name))), false, 'The film was fetched before anybody asked for it');
+    const say = stage.getByRole('button', { name: 'Stand up' }); await say.click(); assert.equal(await say.getAttribute('aria-pressed'), 'true'); await stage.locator('.direction-steps li.is-on').first().waitFor();
     const plays = await film.evaluate(v => v.canPlayType('video/mp4; codecs="avc1.42E01E"') !== ''); result.film = plays ? 'plays' : 'cannot play here';
     if (plays) { await page.waitForFunction(() => { const v = document.querySelector('[data-instruct] video'); return !v.paused && v.currentTime > 3.3; }); await page.waitForFunction(() => document.querySelector('[data-instruct] video').paused); const at = await film.evaluate(v => v.currentTime), [from, to] = await say.evaluate(b => [+b.dataset.from, +b.dataset.to]); assert.ok(at >= to - .05 && at < to + .2, `It stopped at ${at}, not ${to}`); assert.ok(from < to); assert.equal(await say.getAttribute('aria-pressed'), 'false'); assert.equal(await stage.locator('.direction-steps li.is-on').count(), 0); }
     else { await page.waitForFunction(() => document.querySelector('[data-instruct] video').controls); }
@@ -392,23 +396,24 @@ async function directions(browser) {
 
 /* The directions share one stage. Names, arrows, keys, a trackpad or a finger move it, and everything around it follows. */
 async function switching(browser) {
-  const NAMES = ['Fine manipulation', 'Dexterous manipulation', 'Human sensing', 'Embodied intelligence'], result = {};
+  const NAMES = ['Dexterous and fine manipulation', 'Human manipulation data', 'Agentic robot systems'], END = NAMES.length - 1, result = {};
   const visit = async (options, hash, run) => {
     const context = await browser.newContext(options), page = await context.newPage(), errors = []; page.setDefaultTimeout(15000); page.on('pageerror', error => errors.push(error.message));
-    try { await page.goto(origin + '/publications/' + hash, { waitUntil: 'load' }); await page.locator('.direction-tabs.is-ready').waitFor(); await run(page); assert.deepEqual(errors, []); } finally { await context.close(); }
+    try { await page.goto(origin + '/research/' + hash, { waitUntil: 'load' }); await page.locator('.direction-tabs.is-ready').waitFor(); await run(page); assert.deepEqual(errors, []); } finally { await context.close(); }
   };
-  /* Waits until the stage rests on a direction and its name is in sight. Then everything has to agree about which one it is. */
+  /* Waits until the stage rests on a direction and its name is in sight. Then everything has to agree about which one it is:
+   * the note below it, and the closer look, which belongs to the arm and is there once somebody asked for it. */
   const rests = async (page, index, address = true) => {
     await page.waitForFunction(({ index, address }) => {
-      const track = document.querySelector('.direction-track'), more = document.querySelector('.insertion-more'); const tab = document.querySelectorAll('.direction-tabs [role=tab]')[index], name = tab.getBoundingClientRect(), row = tab.parentElement.getBoundingClientRect(), pill = document.querySelector('.direction-pill').getBoundingClientRect();
-      return !track.classList.contains('is-gliding') && Math.abs(track.children[index].getBoundingClientRect().left - track.getBoundingClientRect().left) < 1 && tab.getAttribute('aria-selected') === 'true' && name.left >= row.left - 1 && name.right <= row.right + 1 && ['left', 'right', 'top', 'bottom'].every(side => Math.abs(pill[side] - name[side]) <= 1) && (index ? more.offsetHeight < 1 && getComputedStyle(more).visibility === 'hidden' : more.offsetHeight > 400 && getComputedStyle(more).opacity === '1') && (!address || location.hash.slice(1) === track.children[index].id);
-    }, { index, address }).catch(async () => { const now = await page.evaluate(() => { const track = document.querySelector('.direction-track'), more = document.querySelector('.insertion-more'); const box = part => { const { left, right } = document.querySelector(part).getBoundingClientRect(); return [left, right].map(Math.round); }; return { chosen: document.querySelector('.direction-tabs [aria-selected="true"]').textContent, hash: location.hash, at: track.scrollLeft, wide: track.clientWidth, track: track.className, row: box('.direction-tabs'), name: box('.direction-tabs [aria-selected="true"]'), pill: box('.direction-pill'), below: [more.offsetHeight, getComputedStyle(more).visibility, getComputedStyle(more).opacity] }; }); throw new Error(`The stage does not come to rest on ${NAMES[index]}: ${JSON.stringify(now)}`); });
+      const track = document.querySelector('.direction-track'), more = document.querySelector('.insertion-more'), open = !index && document.querySelector('.direction-closer').getAttribute('aria-expanded') === 'true', notes = [...document.querySelectorAll('.direction-notes > *')].map(note => +getComputedStyle(note).opacity); const tab = document.querySelectorAll('.direction-tabs [role=tab]')[index], name = tab.getBoundingClientRect(), row = tab.parentElement.getBoundingClientRect(), pill = document.querySelector('.direction-pill').getBoundingClientRect();
+      return !track.classList.contains('is-gliding') && Math.abs(track.children[index].getBoundingClientRect().left - track.getBoundingClientRect().left) < 1 && tab.getAttribute('aria-selected') === 'true' && name.left >= row.left - 1 && name.right <= row.right + 1 && ['left', 'right', 'top', 'bottom'].every(side => Math.abs(pill[side] - name[side]) <= 1) && notes.every((seen, i) => seen === +(i === index)) && (open ? more.offsetHeight > 400 && getComputedStyle(more).opacity === '1' : more.offsetHeight < 1 && getComputedStyle(more).visibility === 'hidden') && (!address || location.hash.slice(1) === track.children[index].id);
+    }, { index, address }).catch(async () => { const now = await page.evaluate(() => { const track = document.querySelector('.direction-track'), more = document.querySelector('.insertion-more'); const box = part => { const { left, right } = document.querySelector(part).getBoundingClientRect(); return [left, right].map(Math.round); }; return { chosen: document.querySelector('.direction-tabs [aria-selected="true"]').textContent, hash: location.hash, at: track.scrollLeft, wide: track.clientWidth, track: track.className, row: box('.direction-tabs'), name: box('.direction-tabs [aria-selected="true"]'), pill: box('.direction-pill'), notes: [...document.querySelectorAll('.direction-notes > *')].map(note => getComputedStyle(note).opacity), below: [more.offsetHeight, getComputedStyle(more).visibility, getComputedStyle(more).opacity] }; }); throw new Error(`The stage does not come to rest on ${NAMES[index]}: ${JSON.stringify(now)}`); });
     const seen = await page.evaluate(() => {
       const tabs = [...document.querySelectorAll('.direction-tabs [role=tab]')], slides = [...document.querySelector('.direction-track').children], arrows = [...document.querySelectorAll('.direction-arrows button')];
       return { chosen: tabs.filter(tab => tab.getAttribute('aria-selected') === 'true').map(tab => tab.textContent), reached: tabs.filter(tab => tab.tabIndex === 0).map(tab => tab.textContent), open: slides.filter(slide => !slide.inert).map(slide => slide.querySelector('h3').textContent), arrows: arrows.map(arrow => [arrow.getAttribute('aria-disabled'), arrow.getAttribute('aria-label')]), wide: document.documentElement.scrollWidth - innerWidth };
     });
     for (const list of [seen.chosen, seen.reached, seen.open]) assert.deepEqual(list, [NAMES[index]]);
-    assert.deepEqual(seen.arrows, [[String(index === 0), index ? `Previous: ${NAMES[index - 1]}` : 'Previous direction'], [String(index === 3), index < 3 ? `Next: ${NAMES[index + 1]}` : 'Next direction']]);
+    assert.deepEqual(seen.arrows, [[String(index === 0), index ? `Previous: ${NAMES[index - 1]}` : 'Previous direction'], [String(index === END), index < END ? `Next: ${NAMES[index + 1]}` : 'Next direction']]);
     assert.ok(seen.wide <= 0, 'The page became wider than the screen');
   };
   /* Where the stage is, picture by picture, while something moves it. */
@@ -418,41 +423,49 @@ async function switching(browser) {
   await visit(desktop, '', async page => {
     await rests(page, 0, false); assert.equal(new URL(page.url()).hash, '', 'Nobody moved, so the address stays as it was'); const pages = await page.evaluate(() => history.length);
     // An arrow lets it glide there: always forwards, and never too far.
-    const way = await travel(page, next), last = way.at(-1); await rests(page, 1); way.forEach((x, i) => assert.ok(x <= last + 1 && x >= (way[i - 1] ?? 0) - 1, `It went from ${way[i - 1]} to ${x} on its way to ${last}`)); assert.ok(new Set(way.map(Math.round)).size > 4, 'It glides'); assert.equal(await voice(page).textContent(), 'Dexterous manipulation, 2 of 4');
+    const way = await travel(page, next), last = way.at(-1); await rests(page, 1); way.forEach((x, i) => assert.ok(x <= last + 1 && x >= (way[i - 1] ?? 0) - 1, `It went from ${way[i - 1]} to ${x} on its way to ${last}`)); assert.ok(new Set(way.map(Math.round)).size > 4, 'It glides'); assert.equal(await voice(page).textContent(), 'Human manipulation data, 2 of 3');
     // Two quick presses count twice. Whoever changes their mind half way is taken back from there.
-    await travel(page, back, 900); await travel(page, `${next} setTimeout(() => { ${next} }, 120);`); await rests(page, 2); const turned = await travel(page, `${next} setTimeout(() => { ${back} }, 160);`); await rests(page, 2); assert.ok(Math.max(...turned.map((x, i) => Math.abs(x - (turned[i - 1] ?? x)))) < last * .4, 'It does not jump when it turns round');
+    await travel(page, back, 900); await travel(page, `${next} setTimeout(() => { ${next} }, 120);`); await rests(page, 2); const turned = await travel(page, `${back} setTimeout(() => { ${next} }, 160);`); await rests(page, 2); assert.ok(Math.max(...turned.map((x, i) => Math.abs(x - (turned[i - 1] ?? x)))) < last * .4, 'It does not jump when it turns round');
     // Names and keys
-    await tab(page, 3).click(); await rests(page, 3); await page.keyboard.press('ArrowRight'); await rests(page, 0); await page.keyboard.press('End'); await rests(page, 3); await page.keyboard.press('ArrowLeft'); await rests(page, 2); assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Human sensing'); await page.keyboard.press('Home'); await rests(page, 0);
+    await tab(page, END).click(); await rests(page, END); await page.keyboard.press('ArrowRight'); await rests(page, 0); await page.keyboard.press('End'); await rests(page, END); await page.keyboard.press('ArrowLeft'); await rests(page, 1); assert.equal(await page.evaluate(() => document.activeElement.textContent), NAMES[1]); await page.keyboard.press('Home'); await rests(page, 0);
     // A wheel turned sideways moves the stage by one, however far it is turned, and turned downwards it moves the page.
-    const box = await page.locator('.direction-track').boundingBox(); await page.mouse.move(box.x + box.width * .4, box.y + 60); await page.mouse.wheel(120, 0); await rests(page, 1); for (let i = 0; i < 4; i++) { await page.mouse.wheel(120, 0); await page.waitForTimeout(30); } await rests(page, 2); await page.mouse.wheel(-120, 0); await rests(page, 1); const down = await page.evaluate(() => scrollY); await page.mouse.wheel(0, 240); await page.waitForFunction(down => scrollY > down + 60, down); await rests(page, 1);
+    const box = await page.locator('.direction-track').boundingBox(); await page.mouse.move(box.x + box.width * .4, box.y + 60); for (let i = 0; i < 4; i++) { await page.mouse.wheel(120, 0); await page.waitForTimeout(30); } await rests(page, 1); await page.mouse.wheel(120, 0); await rests(page, 2); await page.mouse.wheel(-120, 0); await rests(page, 1); const down = await page.evaluate(() => scrollY); await page.mouse.wheel(0, 240); await page.waitForFunction(down => scrollY > down + 60, down); await rests(page, 1);
     // An old address, a link away and back, and nothing to press twice on the way back
-    await page.evaluate(() => { location.hash = '#interest-multimodal-sensing'; }); await rests(page, 2); await page.locator('#interest-human-sensing .direction-links a').first().click(); await page.waitForURL('**/projects/monocular-hand-control/'); await page.goBack(); await page.locator('.direction-tabs.is-ready').waitFor(); await rests(page, 2); assert.ok(await page.evaluate(() => history.length) <= pages + 3, 'Moving the stage adds nothing to the history');
+    await page.evaluate(() => { location.hash = '#interest-embodied-intelligence'; }); await rests(page, 2); await page.evaluate(() => { location.hash = '#interest-multimodal-sensing'; }); await rests(page, 1); await page.locator('#interest-human-manipulation-data .direction-links a').first().click(); await page.waitForURL('**/projects/monocular-hand-control/'); await page.goBack(); await page.locator('.direction-tabs.is-ready').waitFor(); await rests(page, 1); assert.ok(await page.evaluate(() => history.length) <= pages + 4, 'Moving the stage adds nothing to the history');
     // On paper everything is there, whichever direction was shown. Afterwards it still is.
-    await page.emulateMedia({ media: 'print' }); await page.waitForTimeout(200); assert.equal(await page.locator('.direction h3:visible').count(), 4); assert.ok(await page.locator('.insertion-plot svg').isVisible()); await page.emulateMedia({ media: 'screen' }); await rests(page, 2);
-    for (const width of [1024, 768, 390, 320, 1440]) { await page.setViewportSize({ width, height: 900 }); await rests(page, 2); }
+    await page.emulateMedia({ media: 'print' }); await page.waitForTimeout(200); assert.equal(await page.locator('.direction h3:visible').count(), 3); assert.equal(await page.locator('.direction-note h3:visible').count(), 3); assert.ok(await page.locator('.insertion-plot svg').isVisible()); await page.emulateMedia({ media: 'screen' }); await rests(page, 1);
+    for (const width of [1024, 768, 390, 320, 1440]) { await page.setViewportSize({ width, height: 900 }); await rests(page, 1); }
     // For a picture of something taller than the window, a browser makes the page narrow and wide again at once.
-    if (browserName === 'chromium') { await page.setViewportSize({ width: 1440, height: 420 }); await page.locator('.direction-track').screenshot(); await page.waitForTimeout(300); await rests(page, 2); await page.setViewportSize({ width: 1440, height: 900 }); await rests(page, 2); }
+    if (browserName === 'chromium') { await page.setViewportSize({ width: 1440, height: 420 }); await page.locator('.direction-track').screenshot(); await page.waitForTimeout(300); await rests(page, 1); await page.setViewportSize({ width: 1440, height: 900 }); await rests(page, 1); }
     // It arrives where it should although the window changes on the way.
-    for (const [i, width] of [[3, 1000], [1, 420], [2, 1440]]) { await tab(page, i).evaluate(name => name.click()); await page.waitForTimeout(120); await page.setViewportSize({ width, height: 900 }); await rests(page, i); }
+    for (const [i, width] of [[2, 1000], [0, 420], [1, 1440]]) { await tab(page, i).evaluate(name => name.click()); await page.waitForTimeout(120); await page.setViewportSize({ width, height: 900 }); await rests(page, i); }
     // A press that comes right after a movement counts, and the movement before it does not take it back.
     await travel(page, `document.querySelector('.direction-track').scrollLeft -= 3; setTimeout(() => document.querySelector('.direction-tabs a').click(), 60);`); await rests(page, 0);
     // A scene that nobody can see gives its memory back.
     const arm = page.locator('[data-insertion]'); await tab(page, 0).click(); await rests(page, 0); await page.locator('[data-insertion]:is(.is-live,.is-still)').waitFor(); result.arm = await arm.evaluate(e => e.classList.contains('is-live')) ? 'live' : 'picture'; if (result.arm === 'live') { await tab(page, 1).click(); await rests(page, 1); await page.locator('[data-insertion].is-asleep').waitFor(); await tab(page, 0).click(); await page.locator('[data-insertion]:not(.is-asleep)').waitFor(); await rests(page, 0); }
   });
+  // The closer look opens with its button, which then closes it, and it goes away with the arm. An address inside it opens it, too.
+  await visit(desktop, '', async page => {
+    const button = page.locator('.direction-closer'), more = page.locator('.insertion-more'); assert.equal(await button.textContent().then(words => words.trim()), 'Take a closer look'); await rests(page, 0, false); await button.click(); await rests(page, 0, false); assert.equal(await button.getAttribute('aria-expanded'), 'true'); assert.equal(await button.textContent().then(words => words.trim()), 'Show less');
+    await page.waitForFunction(() => { const button = document.querySelector('.direction-closer').getBoundingClientRect(), tiles = document.querySelector('.insertion-tiles').getBoundingClientRect(); return button.top >= 0 && (tiles.top < innerHeight * .4 || tiles.bottom <= innerHeight); });
+    await tab(page, 1).click(); await rests(page, 1); assert.equal(await more.getByRole('slider').isVisible(), false); await tab(page, 0).click(); await rests(page, 0); assert.ok(await more.locator('.insertion-plot svg').isVisible()); await button.click(); await rests(page, 0); assert.equal(await button.getAttribute('aria-expanded'), 'false'); assert.equal(await more.locator('svg:visible').count(), 0);
+  });
+  await visit(desktop, '#closer-look', async page => { await rests(page, 0, false); assert.equal(await page.locator('.direction-closer').getAttribute('aria-expanded'), 'true'); });
   // Only what is shown is fetched, and what flies past stays a picture.
-  await visit(desktop, '', async page => { await page.waitForTimeout(600); const fetched = () => page.evaluate(() => performance.getEntriesByType('resource').map(entry => new URL(entry.name).pathname).filter(name => /hands\/live|hands\.bin/.test(name))); assert.deepEqual(await fetched(), []); await tab(page, 3).click(); await rests(page, 3); assert.deepEqual(await fetched(), [], 'The hands were fetched although nobody looked at them'); });
+  await visit(desktop, '', async page => { await page.waitForTimeout(600); const fetched = () => page.evaluate(() => performance.getEntriesByType('resource').map(entry => new URL(entry.name).pathname).filter(name => /hands\/live/.test(name))); assert.deepEqual(await fetched(), []); await tab(page, END).click(); await rests(page, END); assert.deepEqual(await fetched(), [], 'The hands were fetched although nobody looked at them'); });
   await visit({ ...desktop, reducedMotion: 'reduce' }, '#interest-force-aware-robot-learning', async page => { await rests(page, 0, false); const way = await travel(page, next, 500); await rests(page, 1); assert.equal(new Set(way.map(Math.round)).size, 1, `Without motion it is there at once: ${way.slice(0, 8)}`); });
-  await visit(phone, '#interest-dexterous-manipulation', async page => {
-    await rests(page, 1); assert.equal(await page.locator('.direction-arrows button:visible').count(), 0); for (const i of [3, 0, 2]) { await tab(page, i).click(); await rests(page, i); } if (browserName !== 'chromium') return;
+  await visit(phone, '#interest-human-sensing', async page => {
+    await rests(page, 1); assert.equal(await page.locator('.direction-arrows button:visible').count(), 0); for (const i of [0, 2]) { await tab(page, i).click(); await rests(page, i); } if (browserName !== 'chromium') return;
     // A finger: from the words, from the picture, and down the page
     const session = await page.context().newCDPSession(page), swipe = async (part, xDistance, yDistance = 0) => { const box = await page.locator(`.direction:not([inert]) ${part}`).boundingBox(); await session.send('Input.synthesizeScrollGesture', { x: 195, y: Math.round(box.y + box.height / 2), xDistance, yDistance, speed: 1200, gestureSourceType: 'touch', preventFling: false }); };
-    await page.locator('.direction:not([inert]) .direction-question').scrollIntoViewIfNeeded(); await swipe('.direction-question', 130); await rests(page, 1); await swipe('.direction-question', 130); await rests(page, 0); await swipe('.direction-question', 130); await rests(page, 0); await swipe('.direction-question', -130); await rests(page, 1);
-    const down = await page.evaluate(() => scrollY); await swipe('.direction-question', 0, -160); await page.waitForFunction(down => scrollY > down + 60, down); await rests(page, 1); await swipe('.direction-view', -130); await rests(page, 2);
+    await page.locator('.direction:not([inert]) .direction-lead').scrollIntoViewIfNeeded(); await swipe('.direction-lead', 130); await rests(page, 1); await swipe('.direction-lead', 130); await rests(page, 0); await swipe('.direction-lead', 130); await rests(page, 0); await swipe('.direction-lead', -130); await rests(page, 1);
+    const down = await page.evaluate(() => scrollY); await swipe('.direction-lead', 0, -160); await page.waitForFunction(down => scrollY > down + 60, down); await rests(page, 1); await swipe('.direction-view', -130); await rests(page, 2);
   });
   return result;
 }
 
 async function projectPreview(page) {
+  await page.goto(origin + '/projects/');
   const rows = page.locator('.project-card:visible:has([data-quick-trigger])');
   const titles = await rows.locator('.project-card-title').allTextContents();
   const trigger = rows.first().locator('[data-quick-trigger]');
@@ -693,12 +706,12 @@ async function wallpaper(page, name) {
     .filter(r => r.name.includes('/big-sur/')).length), 0);
   return { scenes, photos };
 }
-// Everything above the paper sits directly on the photograph. With the glyphs hidden, read the
-// pixels behind each line at every hour and hold it to WCAG AA for its size. Breadcrumb
-// separators are graphics, so they need 3:1 like large text.
+// Everything above the paper sits directly on the photograph, which on the homepage fills the whole first
+// screen. With the glyphs hidden, read the pixels behind each line at every hour and hold it to WCAG AA for
+// its size. Breadcrumb separators are graphics, so they need 3:1 like large text.
 async function skyText(browser) {
   const hours = ['02:00', '05:30', '06:30', '08:30', '12:00', '17:00', '18:30', '19:30'];
-  const routes = ['/', '/about/', '/publications/', '/projects/', '/projects/monocular-hand-control/', '/cv/', '/posts/', '/posts/hello-world/'];
+  const routes = ['/', '/about/', '/research/', '/publications/', '/projects/', '/projects/monocular-hand-control/', '/cv/', '/posts/', '/posts/hello-world/'];
   const views = [['light', 1440], ['dark', 1440], ['light', 390], ['dark', 390]].flatMap(mode => routes.map(route => [...mode, route]));
   const lowest = {};
   const failures = [];
@@ -711,7 +724,7 @@ async function skyText(browser) {
         await page.evaluate(time => localStorage.setItem('harry-wallpaper-time', time), hour);
         await page.goto(origin + route, { waitUntil: 'networkidle' });
         assert.equal(await page.evaluate(() => performance.getEntriesByType('resource').some(r => r.name.includes('/big-sur/'))), true);
-        const lines = await page.evaluate(() => [...document.querySelectorAll('.header-wrap *, .main-shell *')].filter(node =>
+        const lines = await page.evaluate(foot => [...document.querySelectorAll('.header-wrap *, .main-shell *')].filter(node =>
           [...node.childNodes].some(child => child.nodeType === 3 && child.data.trim()) && !node.closest('.sr-only, .skip-link, dialog, svg, [inert]') && node.offsetWidth !== 1 && node.checkVisibility({ opacityProperty: true, visibilityProperty: true })
         ).map(node => {
           const range = document.createRange();
@@ -723,7 +736,7 @@ async function skyText(browser) {
           let opacity = 1;
           for (let up = node; up; up = up.parentElement) opacity *= getComputedStyle(up).opacity;
           return { text: node.textContent.trim().slice(0, 30), x, y, width, height, color: style.color, opacity, large: parseFloat(style.fontSize) >= 24 || node.matches('.breadcrumbs > [aria-hidden]') };
-        }).filter(line => line.width && line.x >= 0 && line.x + line.width <= innerWidth && line.y >= 0 && line.y + line.height < 460));
+        }).filter(line => line.width && line.x >= 0 && line.x + line.width <= innerWidth && line.y >= 0 && line.y + line.height < foot), route === '/' ? 900 : 460);
         assert.ok(lines.length > 8, `${route}: text on the sky`);
         await page.addStyleTag({ content: 'body * { color:transparent!important; -webkit-text-fill-color:transparent!important } svg, img { visibility:hidden!important }' });
         const capture = (await page.screenshot()).toString('base64');
@@ -792,8 +805,6 @@ async function mediaFrames(browser) {
     for (const width of widths) {
       await page.setViewportSize({ width, height: 900 });
       portraits.set(width, await page.locator('.profile-portrait img').boundingBox());
-      // The handover has a wider stage of its own, and a taller one on phones. Every other picture shares one frame.
-      if (width > 560) await measure('.handover-view', false);
     }
     await visit('/about/');
     for (const width of widths) {
@@ -804,29 +815,38 @@ async function mediaFrames(browser) {
       }
     }
     await visit('/projects/');
-    const projects = await page.locator('.project-card').evaluateAll(cards => cards.map(card => card.dataset.projectUrl));
+    const projects = await page.locator('.project-card:not(.lab-demo)').evaluateAll(cards => cards.map(card => card.dataset.projectUrl));
     for (const width of widths) {
       await page.setViewportSize({ width, height: 900 });
       reference.set(width, (await page.locator('.project-visual').first().boundingBox()).width);
       await measure('.project-visual');
+      // Cards next to each other begin their titles and words on the same lines, and end on the same one.
+      const rows = await page.locator('.project-year:visible').evaluateAll(years => years.flatMap(year => Object.values(Object.groupBy([...year.querySelectorAll('.project-card')].filter(card => card.querySelector('.project-copy').getBoundingClientRect().top >= card.querySelector('.project-visual').getBoundingClientRect().bottom), card => Math.round(card.getBoundingClientRect().top)))).map(cards => cards.map(card => ['.project-meta', '.project-card-title', '.project-card-links'].map((part, i) => { const box = card.querySelector(part).getBoundingClientRect(); return i < 2 ? box.top : box.bottom; }))));
+      if (width > 760) assert.ok(rows.some(row => row.length === 2), `${width}px: cards stand next to each other`); for (const row of rows) for (const card of row) card.forEach((y, i) => assert.ok(Math.abs(y - row[0][i]) < 1, `${width}px: ${['dates', 'titles', 'links'][i]} in a row are at ${row.map(card => card[i])}`));
       await page.locator('[data-project-view="list"]').click();
       await measure('.project-visual', false);
       await page.locator('[data-project-view="cards"]').click();
     }
     await visit('/publications/');
+    for (const width of [...widths, 760]) {
+      await page.setViewportSize({ width, height: 900 }); const { left, first, foot, tall } = await page.evaluate(() => ({ left: document.querySelector('#under-review').getBoundingClientRect(), first: document.querySelector('.submissions h3').getBoundingClientRect(), foot: document.querySelector('.site-footer').getBoundingClientRect().bottom, tall: document.documentElement.scrollHeight }));
+      // A short page still reaches the bottom of the window. On wide screens the papers stand beside what they are, on narrow ones below it.
+      assert.ok(tall > 900 || Math.abs(foot - 900) < 1, `${width}px: the page ends at ${foot}`); assert.ok(width > 760 ? first.left > left.right : first.top >= left.bottom, `${width}px: the papers are at ${first.left}, ${first.top}`);
+    }
+    await visit('/research/'); await page.locator('.direction-closer').click(); await page.locator('.insertion-more.is-open').waitFor();
     for (const width of [...widths, 761, 760, 560, 412, 375]) {
       await page.setViewportSize({ width, height: 900 });
-      const row = await page.locator('.work-row .work-media').evaluateAll(frames => frames.map(frame => { const { width, height } = frame.getBoundingClientRect(); return { width, height }; }));
-      for (const { width: w, height: h } of row) assert.ok(Math.abs(w - row[0].width) < 1 && Math.abs(h - row[0].height) < 1, `${width}px: the three projects have pictures of the same size`);
+      // The two stages are equally wide, and equally tall as long as their words stand on them. In between, the handover has the shape of every other picture.
+      const [cup, stage] = await Promise.all(['.handover-view', '.direction-track'].map(part => page.locator(part).boundingBox())); assert.ok(Math.abs(cup.width - stage.width) < 1 && Math.abs(cup.x - stage.x) < 1, `${width}px: the stages are ${cup.width} and ${stage.width} wide`);
+      if (width >= 1220) assert.ok(Math.abs(cup.height - stage.height) < 1.5, `${width}px: the stages are ${cup.height} and ${stage.height} tall`); if (width > 560 && width <= 940) await measure('.handover-view', false);
+      // On wide screens the question, the introduction and the notes below both stages begin on one line, on narrow ones everything does.
+      const starts = await page.evaluate(() => ['.vision p', '.research-row > p', '.vision-figure figcaption p', '.direction-note:not(.is-away) > p'].map(part => document.querySelector(part).getBoundingClientRect().left)); for (const left of starts) assert.ok(Math.abs(left - starts[0]) < 1, `${width}px: the columns begin at ${starts}`);
       // The plates cut off whatever sticks out, so a line that is too long would not make the page scroll.
       const loose = await page.evaluate(() => {
-        const range = document.createRange(); return [...document.querySelectorAll('.insertion-tiles > div, .direction')].flatMap(plate => { const { left, right } = plate.getBoundingClientRect(); return [...plate.querySelectorAll('p,h3,h4,legend,label,button,dd,dt,li,.insertion-tick')].filter(e => e.getClientRects().length && e.offsetWidth > 1 && !e.closest('.sr-only')).filter(e => { range.selectNodeContents(e); return [...range.getClientRects()].some(line => line.left < left + 8 || line.right > right - 8); }).map(e => e.textContent.trim()); });
+        const range = document.createRange(); return [...document.querySelectorAll('.insertion-tiles > div:not(.insertion-note), .direction, .handover')].flatMap(plate => { const { left, right } = plate.getBoundingClientRect(); return [...plate.querySelectorAll('p,h3,h4,legend,label,button,dd,dt,li,.insertion-tick')].filter(e => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && e.offsetWidth > 1 && !e.closest('.sr-only')).filter(e => { range.selectNodeContents(e); return [...range.getClientRects()].some(line => line.left < left + 8 || line.right > right - 8); }).map(e => e.textContent.trim()); });
       });
       assert.deepEqual(loose, [], `${width}px: words reach the edge of their plate`);
       const [words, readings] = await Promise.all(['.insertion-close .insertion-words', '.insertion-readings'].map(part => page.locator(part).boundingBox())); assert.ok(readings.y > words.y + words.height + 40 || readings.x > words.x + words.width, `${width}px: the readings of the close-up stand on its words`);
-      for (const [shown, own] of await page.locator('.lab-demo-media').evaluateAll(frames => frames.map(frame => { const { width, height } = frame.getBoundingClientRect(), video = frame.querySelector('video'); return [width / height, video.width / video.height]; }))) {
-        assert.ok(Math.abs(shown / own - 1) < .01, width + 'px: a lab video keeps its own shape');
-      }
     }
     for (const route of projects) {
       await visit(route);
@@ -840,7 +860,7 @@ async function mediaFrames(browser) {
 }
 async function projects(page) {
   const requests = [];
-  page.on('request', req => { if (req.url().includes('.mp4')) requests.push(req.url()); });
+  page.on('request', req => { if (req.url().startsWith(origin) && req.url().includes('.mp4')) requests.push(req.url()); });
   await page.goto(origin + '/projects/', { waitUntil: 'networkidle' });
   const categories = await page.locator('[data-filter]').evaluateAll(es => es.map(e => e.dataset.filter));
   for (const category of categories) {
@@ -869,6 +889,8 @@ async function projects(page) {
     headless: true,
     ...(process.env.BROWSER_EXECUTABLE ? { executablePath: process.env.BROWSER_EXECUTABLE } : {}),
   });
+  // Two films on the Projects page come from the lab's site. These checks neither ask it for anything nor wait for it.
+  const open = browser.newContext.bind(browser); browser.newContext = async options => { const context = await open(options); await context.route(/^https:\/\/pairslab\.github\.io\//, route => route.abort()); return context; };
   try {
     for (const [name, viewport, scheme] of modes) {
       const context = await browser.newContext({ viewport, colorScheme: scheme, deviceScaleFactor: 1, timezoneId: 'Asia/Shanghai' });
@@ -925,7 +947,7 @@ async function projects(page) {
       if (enabled('search')) await check(`${name}: search keyboard and empty state`, () => search(page));
       if (enabled('portrait')) await check(`${name}: right-hand portrait and About link`, () => homePortrait(page));
       if (enabled('quicklook')) {
-        await check(`${name}: research vision and archive link`, () => homeVision(page));
+        await check(`${name}: homepage, and the way to the research vision`, () => homePage(page));
         try {
           await check(`${name}: Quick look follows project filters`, () => projectPreview(page));
         } finally {
@@ -1016,13 +1038,13 @@ async function projects(page) {
       const page = await context.newPage();
       try {
         await page.goto(origin, { waitUntil: 'networkidle' });
-        assert.equal(await page.locator('.research-vision .vision-statement').isVisible(), true);
+        assert.equal(await page.locator('.home-question h2').isVisible(), true);
         assert.equal(await page.locator('.home-page [data-project-url]').count(), 0);
         const projectsLink = page.locator('.desktop-nav a[href="/projects/"]');
         assert.equal(await projectsLink.isVisible(), true);
         await projectsLink.click();
         await page.waitForURL('**/projects/');
-        assert.equal(await page.locator('[data-category]:visible').count(), 6);
+        assert.equal(await page.locator('[data-category]:visible').count(), 8);
         await page.screenshot({ path: path.join(output, 'no-js.png'), fullPage: true });
       } finally { await context.close(); }
     });
@@ -1071,18 +1093,16 @@ async function projects(page) {
       const page = await context.newPage();
       const result = [];
       try {
-        const routes = ['/', '/projects/', '/about/', '/papers/', '/publications/', '/cv/', '/posts/',
+        const routes = ['/', '/projects/', '/about/', '/research/', '/papers/', '/publications/', '/cv/', '/posts/',
           '/posts/hello-world/', '/posts/how-this-blog-works/', '/projects/underactuated-hand/',
           '/projects/monocular-hand-control/', '/projects/robotic-fish/', '/projects/language-quadruped/',
           '/projects/hyadex/', '/projects/papernas/', '/404.html'];
         for (const route of routes) {
-          // /papers/ redirects into the lab videos' viewport. Assert the destination
-          // and its content without waiting for third-party video streams to go idle.
+          // /papers/ leads on to the Publications page.
           const response = await page.goto(origin + route, { waitUntil: route === '/papers/' ? 'commit' : 'networkidle' });
           if (route === '/papers/') {
-            await page.waitForURL(origin + '/publications/#publications', { waitUntil: 'domcontentloaded' });
-            await page.locator('h2#publications').waitFor();
-            assert.equal(await page.locator('.lab-demo-source:visible').count(), await page.locator('[data-lab-demo]').count());
+            await page.waitForURL(origin + '/publications/', { waitUntil: 'domcontentloaded' });
+            await page.locator('h1#publications').waitFor(); assert.ok(await page.locator('.submissions li:visible').count());
           }
           const info = await page.evaluate(() => ({ width: innerWidth, scrollWidth: document.documentElement.scrollWidth, h1: document.querySelector('h1')?.textContent.trim(), url: location.pathname }));
           result.push({ route, status: response.status(), ...info });

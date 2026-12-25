@@ -3,7 +3,7 @@
  * glide there: it keeps the speed it has, and gives way at once to anybody who takes hold of it. Where the styles have
  * put the directions below each other instead, the names stay plain links and nothing here runs. */
 const all = document.querySelector('.directions'), track = all?.querySelector('.direction-track'), names = all?.querySelector('.direction-tabs');
-const slides = track ? [...track.children] : [], more = all?.querySelector('.insertion-more'), calm = matchMedia('(prefers-reduced-motion: reduce)');
+const slides = track ? [...track.children] : [], notes = all ? [...all.querySelectorAll('.direction-notes > *')] : [], closer = all?.querySelector('.direction-closer'), more = all?.querySelector('.insertion-more'), calm = matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi), QUICK = 12.5;                        // how quickly it arrives: larger is quicker
 
 let index = 0, busy = false, waiting = [];
@@ -12,11 +12,11 @@ export const rest = () => (busy ? new Promise(done => waiting.push(done)) : Prom
 
 function begin() {
   const tabs = [...names.children], [back, on] = all.querySelectorAll('.direction-arrows button'), pill = Object.assign(document.createElement('span'), { className: 'direction-pill' }), voice = Object.assign(document.createElement('p'), { className: 'sr-only' });
-  voice.setAttribute('role', 'status'); all.append(voice); names.append(pill); names.classList.add('is-ready'); names.setAttribute('role', 'tablist');
+  voice.setAttribute('role', 'status'); all.append(voice); names.append(pill); names.classList.add('is-ready'); notes[0].parentElement.classList.add('is-ready'); names.setAttribute('role', 'tablist');
   tabs.forEach((tab, i) => { tab.id = `tab-${slides[i].id}`; tab.setAttribute('role', 'tab'); tab.setAttribute('aria-controls', slides[i].id); slides[i].setAttribute('role', 'tabpanel'); slides[i].setAttribute('aria-labelledby', tab.id); });
 
   /* ---- Where the track is ---- */
-  const last = slides.length - 1, step = () => (slides[last].offsetLeft - slides[0].offsetLeft) / last; let spots = [], wide = 0, at = 0, speed = 0, goal = null, frame = 0, before = 0, held = false, theirs = false, quiet = 0, notched = false, turned = -1000;
+  const last = slides.length - 1, step = () => (slides[last].offsetLeft - slides[0].offsetLeft) / last; let spots = [], wide = 0, at = 0, speed = 0, goal = null, opened = false, frame = 0, before = 0, held = false, theirs = false, quiet = 0, notched = false, turned = -1000;
   /* Where each name begins, and how wide it is. */
   function measure() { const from = names.getBoundingClientRect().left - names.scrollLeft; spots = tabs.map(tab => { const { left, width } = tab.getBoundingClientRect(); return [left - from, width]; }); }
   /* The surface behind the names lies between two of them while the track lies between two directions. On paper there is no track. */
@@ -32,7 +32,19 @@ function begin() {
   function choose(next) {
     index = next; tabs.forEach((tab, i) => { const mine = i === index; tab.setAttribute('aria-selected', mine); tab.tabIndex = mine ? 0 : -1; slides[i].inert = !mine; });
     [[back, -1, 'Previous'], [on, 1, 'Next']].forEach(([button, way, word]) => { const there = tabs[index + way], text = there ? `${word}: ${there.textContent}` : `${word} direction`; button.setAttribute('aria-disabled', !there); button.setAttribute('aria-label', text); button.title = there ? text : ''; });
-    more.classList.toggle('is-away', !slides[index].matches('[data-insertion]')); voice.textContent = '';
+    notes.forEach((note, i) => note.classList.toggle('is-away', i !== index)); unfold(); voice.textContent = '';
+  }
+  /* The closer look belongs to the arm. It opens when a visitor asks for it, and stays with the arm from then on. */
+  function unfold(asked = opened) { opened = asked; closer.setAttribute('aria-expanded', opened); closer.firstElementChild.textContent = opened ? 'Show less' : 'Take a closer look'; more.classList.toggle('is-open', opened && slides[index].matches('[data-insertion]')); }
+  closer.addEventListener('click', () => {
+    all.classList.toggle('is-smooth', !calm.matches); unfold(!opened); if (opened) reveal();
+  });
+  /* As much of it as fits comes into sight, with the button that closes it. The directions end the page, which only gets
+   * longer while the closer look opens, so this goes along with it picture by picture. Anybody can take over at once. */
+  function reveal() {
+    const { top, bottom } = closer.getBoundingClientRect(), far = Math.min(bottom + more.firstElementChild.scrollHeight + 48 - innerHeight, top - 24), from = scrollY, begun = performance.now(), hand = new AbortController(); if (far <= 0) return;
+    for (const name of ['wheel', 'touchstart', 'pointerdown', 'keydown']) addEventListener(name, () => hand.abort(), { signal: hand.signal, passive: true });
+    const move = now => { if (hand.signal.aborted) return; const t = calm.matches ? 1 : clamp((now - begun) / 700, 0, 1); scrollTo({ top: from + far * (1 - (1 - t) ** 3), behavior: 'instant' }); if (t < 1) requestAnimationFrame(move); else hand.abort(); }; move(begun);
   }
   /* The address names the direction that is shown, so a visitor who comes back or shares it finds the same one. */
   function arrived() {
@@ -92,7 +104,7 @@ function begin() {
   });
   [[back, -1], [on, 1]].forEach(([button, way]) => { button.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') soon(slides[index + way], true); }); button.addEventListener('click', () => { if (button.getAttribute('aria-disabled') === 'true') return; go(index + way); say(); }); });
   /* A link may lead to a direction, to one of its old names, or to something inside it. */
-  const holder = () => { let mark = null; try { mark = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch { /* not an address in this page */ } return mark ? (more.contains(mark) ? 0 : slides.findIndex(slide => slide.contains(mark))) : -1; };
+  const holder = () => { let mark = null; try { mark = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch { /* not an address in this page */ } if (mark && more.contains(mark)) { unfold(true); return slides.findIndex(slide => slide.matches('[data-insertion]')); } return mark ? slides.findIndex(slide => slide.contains(mark)) : -1; };
   addEventListener('hashchange', () => { const next = holder(); if (next >= 0) go(next); });
 
   wide = step(); measure(); choose(0); const first = holder(); if (first > 0) go(first, { smooth: false }); follow(); edges(); addEventListener('load', () => { const now = holder(); if (now > 0 && !busy) go(now, { smooth: false }); soon(slides[index + 1]); }, { once: true });

@@ -23,7 +23,9 @@
     {{ search_content | strip_html }}
     {% if item.collection == 'projects' %}{{ item.listing_title }} {{ item.listing_summary }}{% endif %}
     {%- if item.url == '/' -%}
-      {{ site.data.profile.home_intro }} {{ site.data.profile.research_vision | jsonify }}
+      {{ site.data.profile.home_intro }}
+    {%- elsif item.url == '/research/' -%}
+      {{ site.data.profile.research_vision | jsonify }} {{ site.data.profile.research_interests | jsonify }}
     {%- elsif item.url == '/about/' -%}
       {{ site.data.profile.bio | join: ' ' }}
       {{ site.data.profile.education | jsonify }}
@@ -32,24 +34,23 @@
       {{ site.data.profile.submissions | jsonify }}
       {{ site.data.profile.experiences | jsonify }}
     {%- elsif item.url == '/publications/' -%}
-      {{ site.data.profile.submissions | jsonify }} {{ site.data.profile.research_interests | jsonify }} {{ site.data.lab_demos | jsonify }}
+      {{ site.data.profile.submissions | jsonify }}
     {%- endif -%}
   {%- endcapture -%}
-  {"title":{{ item.title | jsonify }},"aliases":{{ nav_entry.aliases | default: nav_entry.title | default: '' | jsonify }},"description":{{ item.description | default: item.excerpt | strip_html | normalize_whitespace | truncate: 220 | jsonify }},"url":{{ item.url | relative_url | jsonify }},"keywords":{{ item.tags | join: ' ' | append: ' ' | append: item.category | append: ' ' | append: item.categories | jsonify }},"text":{{ search_text | normalize_whitespace | jsonify }},"type":{% if item.collection == 'projects' %}"Project"{% elsif item.collection == 'posts' %}"Post"{% elsif item.url == '/publications/' %}"Research"{% else %}"Page"{% endif %}}{% unless forloop.last %},{% endunless %}
+  {"title":{{ item.title | jsonify }},"aliases":{{ nav_entry.aliases | default: nav_entry.title | default: '' | jsonify }},"description":{{ item.description | default: item.excerpt | strip_html | normalize_whitespace | truncate: 220 | jsonify }},"url":{{ item.url | relative_url | jsonify }},"keywords":{{ item.tags | join: ' ' | append: ' ' | append: item.category | append: ' ' | append: item.categories | jsonify }},"text":{{ search_text | normalize_whitespace | jsonify }},"type":{% if item.collection == 'projects' %}"Project"{% elsif item.collection == 'posts' %}"Post"{% elsif item.url == '/research/' or item.url == '/publications/' %}"Research"{% else %}"Page"{% endif %}}{% unless forloop.last %},{% endunless %}
 {%- endfor -%}
 {%- for topic in site.data.profile.research_interests -%}
   {%- assign slug = topic.title | slugify -%}
-  ,{"type":"Research","title":{{ topic.title | jsonify }},"description":{{ topic.description | jsonify }},"url":{{ '/publications/#interest-' | append: slug | relative_url | jsonify }},"keywords":{{ topic.covers | join: ' ' | replace: '-', ' ' | prepend: 'research interest direction ' | jsonify }},"text":{{ topic.links | map: 'title' | join: ' ' | append: ' ' | append: topic.context | jsonify }}}
+  ,{"type":"Research","title":{{ topic.title | jsonify }},"description":{{ topic.description | jsonify }},"url":{{ '/research/#interest-' | append: slug | relative_url | jsonify }},"keywords":{{ topic.covers | join: ' ' | replace: '-', ' ' | prepend: 'research interest direction ' | jsonify }},"text":{{ topic.links | map: 'title' | join: ' ' | append: ' ' | append: topic.context | jsonify }}}
 {%- endfor -%}
 {%- for demo in site.data.lab_demos -%}
-  ,{"type":"Research","title":{{ demo.title | jsonify }},"description":{{ 'PAIRS Lab demonstration. ' | append: demo.description | jsonify }},"url":{{ '/publications/#' | append: demo.id | relative_url | jsonify }},"keywords":{{ demo.status | jsonify }}}
+  ,{"type":"Project","title":{{ demo.title | jsonify }},"description":{{ demo.description | jsonify }},"url":{{ '/projects/#' | append: demo.id | relative_url | jsonify }},"keywords":{{ demo.tags | join: ' ' | append: ' demo ' | append: demo.place | append: ' ' | append: demo.period | append: ' ' | append: demo.category | jsonify }}}
 {%- endfor -%}
 {%- assign comparable = site.projects | where_exp: 'item', 'item.design_choice and item.evidence' -%}
 {%- if comparable.size >= 2 -%}
 ,{"type":"Page","title":"Compare projects","description":"Compare design choices, contributions and evidence for two projects.","url":{{ '/projects/#compare-projects' | relative_url | jsonify }},"aliases":"comparison side by side"}
 {%- endif -%}
-,{"type":"Research","title":"Franka arm that learned to put a peg in a hole","description":"A policy trained with reinforcement learning in simulation. It runs live in the browser.","url":{{ '/publications/#fine-manipulation' | relative_url | jsonify }},"aliases":"robot arm demo insertion fine manipulation","keywords":"PPO simulation touch force control"}
-,{"type":"Research","title":"Publications","description":{{ site.data.profile.submissions | map: 'venue' | join: ' and ' | prepend: 'Papers under review at ' | append: '.' | jsonify }},"url":{{ '/publications/#publications' | relative_url | jsonify }},"aliases":"papers submissions","text":{{ site.data.profile.submissions | map: 'name' | join: ' ' | jsonify }}}
+,{"type":"Research","title":"Franka arm that learned to put a peg in a hole","description":"A policy trained with reinforcement learning in simulation. It runs live in the browser.","url":{{ '/research/#fine-manipulation' | relative_url | jsonify }},"aliases":"robot arm demo insertion fine manipulation","keywords":"PPO simulation touch force control"}
 ,{"type":"Page","title":"Curriculum vitae (PDF)","description":"Open the PDF version of Yu Han’s CV.","url":{{ '/assets/pdf/yu-han-cv.pdf' | relative_url | jsonify }},"aliases":"download résumé resume"}
 ,{"type":"Page","title":"Contact Yu Han","description":{{ site.data.profile.email | append: ' · ' | append: site.data.profile.location | jsonify }},"url":{{ '/about/#contact' | relative_url | jsonify }},"keywords":"email github contact"}
 ,{"type":"Page","title":"Research and industry experience","description":"Research appointments, internship, supervisors, and dates.","url":{{ '/about/#experience' | relative_url | jsonify }},"text":{{ site.data.profile.research_experience | jsonify | jsonify }}}

@@ -1,4 +1,4 @@
-/* Research vision on the homepage: take a cup out of a robot's hand.
+/* Research vision: take a cup out of a robot's hand.
  * Lift it and the robot feels the weight go, then opens. Pull it sideways and it only holds tighter.
  * handover/story.js decides what happens, handover/scene.js draws it, and this file connects both to the
  * visitor. Without scripts, WebGL2 or a graphics card, the picture and its text still tell the whole story. */
@@ -14,7 +14,7 @@ function begin(stage) {
   const words = $('words'), line = $('line'), why = $('why');
   const notes = [...stage.querySelectorAll('.handover-note')].map(box => ({ box, key: box.dataset.note, text: box.querySelector('span') }));
   const summary = [line.textContent, why.textContent], still = matchMedia('(prefers-reduced-motion: reduce)');
-  let scene = null, story = null, loading = null, size = [1, 1], far = 1, visible = false, seen = 0, clock = 0;
+  let scene = null, story = null, loading = null, size = [1, 1], far = 1, visible = false, seen = 0, clock = 0, near = false, asleep = false, nap = 0;
   // By day the studio is bright, by night it is dark. The page's theme decides.
   const light = () => (document.documentElement.dataset.theme === 'dark' ? 0 : 1); let day = light();
 
@@ -26,15 +26,22 @@ function begin(stage) {
       // Everything settles before anybody sees it, a few steps at a time so that the page stays quick.
       for (let i = 0; i <= 40; i++) { if (i % 8 === 0) await new Promise(done => setTimeout(done)); told.update(1 / 60); }
       scene = drawn; story = told; canvas.addEventListener('webglcontextlost', fail);
-      measure(); render(0); stage.classList.add('is-live', 'is-arriving'); setTimeout(() => stage.classList.remove('is-arriving'), 600); stage.handover = { story, scene }; demonstrate(); wake();
+      measure(); render(0); stage.classList.add('is-live', 'is-arriving'); setTimeout(() => stage.classList.remove('is-arriving'), 600); stage.handover = { story, scene }; demonstrate(); look(); wake();
     })().catch(fail);
     return loading;
   }
   /* Back to the picture and the text that came with the page. */
   function fail(event) {
     if (event instanceof Error) console.warn(`Handover: ${event.message}`);
-    cancelAnimationFrame(frame); frame = 0; scene?.gl.getExtension('WEBGL_lose_context')?.loseContext(); scene = story = null;
-    stage.classList.remove('is-live', 'is-grabbing'); stage.classList.add('is-still'); [line.textContent, why.textContent] = summary;
+    cancelAnimationFrame(frame); clearTimeout(nap); frame = 0; scene?.gl.getExtension('WEBGL_lose_context')?.loseContext(); scene = story = null;
+    stage.classList.remove('is-live', 'is-asleep', 'is-grabbing'); stage.classList.add('is-still'); [line.textContent, why.textContent] = summary;
+  }
+  /* Some way out of sight the scene gives its memory back, and the picture stands in for it. The directions further down
+   * need the same kind of memory. Visitors go back and forth, so it does not leave at once. */
+  function look() {
+    clearTimeout(nap); if (!scene || near !== asleep) return;
+    if (near) { asleep = false; stage.classList.remove('is-asleep'); measure(); render(0); return; }
+    nap = setTimeout(() => { asleep = true; stage.classList.add('is-asleep'); scene.resize(8, 8); }, 4000);
   }
 
   /* ---- Pace: give up sharpness before smoothness, and the scene before a page that stutters ---- */
@@ -60,7 +67,7 @@ function begin(stage) {
   /* ---- Layout ---- */
   let plot = null, tones = {};
   function measure() {
-    scene.resize(...size, levels[level]);
+    if (!asleep) scene.resize(...size, levels[level]);
     const wide = size[0] / size[1], lens = Math.tan(11 * Math.PI / 180); far = Math.max(.197, .168 / wide) / lens;
     notes.forEach(note => { note.shown = !!note.box.offsetParent; });
     const w = chart.clientWidth, h = chart.clientHeight, k = devicePixelRatio || 1;
@@ -118,13 +125,14 @@ function begin(stage) {
     const slow = calm ? 1 : 1 - Math.exp(-dt * 7); hand.elbow = hand.elbow.map((v, i) => v + (cup.move[i] * .45 - v) * slow);
     if (sway) hand.joints.forEach((_, i) => { hand.joints[i] += Math.sin(clock * .9 + i * 1.7) * .012 * sway; });
 
+    // `slide` is a share of the width, and a narrower stage only cuts the picture at its sides. The cup stays where the still has it.
     const phone = size[0] / size[1] < 1.35;
     scene.draw({
       time: clock, still: calm, day, hand, robot: { joints: story.joints, arm: story.body.arm(), open: story.open },
       view: {
         // Once the cup is the visitor's, the camera rises a little to look into it.
         azimuth: 68 + angle.turn + angle.lean[0] * 2.4, elevation: -14.5 - 5.5 * story.away + angle.tilt + angle.lean[1] * 1.2, distance: far * (1 + .04 * story.away),
-        at: [cup.move[0] * .3, 0, .082 + cup.move[2] * .34], slide: phone ? [.03, -.02] : [.05, 0],
+        at: [cup.move[0] * .3, 0, .082 + cup.move[2] * .34], slide: phone ? [.03, -.02] : [.0967 * size[1] / size[0], 0],
       },
       cup, water: story.water,
     });
@@ -242,8 +250,9 @@ function begin(stage) {
   else {
     new IntersectionObserver((entries, watcher) => {
       if (entries.some(entry => entry.isIntersecting)) { watcher.disconnect(); load(); }
-    }, { rootMargin: '900px 0px' }).observe(stage);
+    }, { rootMargin: '240px 0px' }).observe(stage);
   }
+  new IntersectionObserver(entries => { near = entries.at(-1).isIntersecting; look(); }, { rootMargin: '10% 0px' }).observe(view);
   new IntersectionObserver(entries => {
     const { isIntersecting, intersectionRatio } = entries.at(-1);
     visible = isIntersecting; seen = intersectionRatio; demonstrate(); wake();

@@ -1,0 +1,21 @@
+{%- comment -%}
+  Where the numbers and shapes of a demonstration come from, one note for each direction, in the order of the stage above.
+  assets/js/switcher.js shows the note of the direction that is on the stage. The button opens insertion-more.liquid.
+{%- endcomment -%}
+{%- assign numbers = site.data.insertion.numbers -%}
+{%- assign menagerie = 'https://github.com/google-deepmind/mujoco_menagerie/tree/main/' -%}
+<div class="direction-notes">
+  <div class="direction-note fine-print">
+    <h3>About the arm</h3>
+    <p>The policy is a network of {{ numbers | divided_by: 1000 }},{{ numbers | modulo: 1000 }} numbers, trained with PPO in simulation for this page. It illustrates the problem and is not a result from a paper. Arm model: <a href="{{ menagerie }}franka_emika_panda" target="_blank" rel="noopener noreferrer">Franka Emika Panda</a> from MuJoCo Menagerie.</p>
+    <button type="button" class="direction-closer" aria-expanded="false" aria-controls="closer-look"><span>Take a closer look</span>{% include icon.liquid name='chevron' %}</button>
+  </div>
+  <div class="direction-note fine-print">
+    <h3>About the hands</h3>
+    <p>The hand pose is computed from the drawn hand, and the muscle and motion signals are simulated from its movement. Nothing here is measured. Robot hand model: <a href="{{ menagerie }}sharpa_wave" target="_blank" rel="noopener noreferrer">Sharpa Wave</a> from MuJoCo Menagerie.</p>
+  </div>
+  <div class="direction-note fine-print">
+    <h3>About the film</h3>
+    <p>The film shows the real Unitree Go1. The instructions are paraphrased, and each one plays the part of the film that belongs to it.</p>
+  </div>
+</div>

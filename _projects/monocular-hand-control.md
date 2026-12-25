@@ -26,18 +26,6 @@ image_alt: A two-finger human hand gesture tracked with RGB landmarks beside the
 image_width: 1200
 image_height: 489
 image_caption: Project demo screenshot showing RGB hand landmarks and the corresponding robotic hand pose in SAPIEN simulation.
-# The parts shown side by side on the Research page: middle, top and height in pixels of the picture above.
-views:
-  - label: Camera
-    x: 940
-    y: 68
-    height: 403
-    alt: A two-finger human hand gesture with its tracked landmarks
-  - label: Simulation
-    x: 410
-    y: 95
-    height: 318
-    alt: The robotic hand in the same pose in SAPIEN
 image_source: https://github.com/ezoiHY/Kinematic-Control-of-Robotic-Hands-Based-on-a-Monocular-RGB-Cammera/blob/main/ex1.png
 tags: [HaMeR, Hand Reconstruction, Inverse Kinematics, Motion Retargeting]
 highlights:

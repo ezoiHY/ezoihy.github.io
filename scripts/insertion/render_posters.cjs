@@ -14,7 +14,7 @@ const SCREENS = [['', 378, { viewport: { width: 1440, height: 1500 }, deviceScal
     const page = await (await browser.newContext({ ...screen, colorScheme })).newPage();
     // Nothing moves by itself, and chances are the same every time, so the pictures only change when the scene does.
     await page.addInitScript(() => { window.requestAnimationFrame = () => 0; let seed; (window.again = () => { seed = 20; })(); Math.random = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; });
-    await page.goto(`${origin}/publications/`); await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; document.querySelector('[data-insertion]').scrollIntoView(); });
+    await page.goto(`${origin}/research/#closer-look`); await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; document.querySelector('[data-insertion]').scrollIntoView(); });
     await page.waitForFunction(() => document.querySelector('[data-insertion]').live?.far, null, { timeout: 20000, polling: 100 }); await page.waitForTimeout(300);
     const { arm, hole, said, size } = await page.evaluate(from => {
       const stage = document.querySelector('[data-insertion]'), more = document.querySelector('.insertion-more'), { live } = stage, { task } = live, first = stage.querySelector('canvas'), second = more.querySelector('canvas');

@@ -1,0 +1,45 @@
+---
+layout: default
+title: Research
+permalink: /research/
+searchable: true
+description: "Yu Han (Harry)'s research vision and interests in robot manipulation: dexterous and fine manipulation, human manipulation data for robots, and agentic robot systems."
+---
+{%- assign profile = site.data.profile -%}
+{%- assign quadruped = site.projects | where: 'url', '/projects/language-quadruped/' | first -%}
+<header class="page-heading shell split research-heading">
+  <h1>Research</h1>
+  <div class="vision">
+    <h2 id="vision">{{ profile.research_vision.statement | escape }}</h2>
+    <p>{{ profile.research_vision.example | escape }}</p>
+  </div>
+  <nav class="research-jumps" aria-label="On this page"><a href="#vision">Vision</a><a href="#research-interests">Directions</a></nav>
+</header>
+<div class="shell page-content research-page">
+  <section aria-labelledby="vision">{% include handover.liquid %}</section>
+  <section aria-labelledby="research-interests">
+    <div class="split research-row">
+      <h2 id="research-interests">Directions</h2>
+      <p>I work on robot manipulation: the skills, the human data behind them, and the agents that put them to use.</p>
+    </div>
+    {%- comment -%} The directions share one stage: assets/js/switcher.js and directions.css. Each one in `shown` has something to look at. {%- endcomment -%}
+    {%- assign shown = 'Dexterous and fine manipulation,Human manipulation data,Agentic robot systems' | split: ',' %}
+    <div class="directions">
+      <div class="direction-bar">
+        <nav class="direction-tabs" aria-label="Research directions">{% for topic in profile.research_interests %}{% if shown contains topic.title %}<a href="#interest-{{ topic.title | slugify }}">{{ topic.title | escape }}</a>{% endif %}{% endfor %}</nav>
+        <div class="direction-arrows"><button type="button" data-step="-1" aria-label="Previous direction">{% include icon.liquid name='chevron' %}</button><button type="button" data-step="1" aria-label="Next direction">{% include icon.liquid name='chevron' %}</button></div>
+      </div>
+      <div class="direction-track">
+        {% for topic in profile.research_interests %}
+          {% case topic.title %}
+            {% when 'Dexterous and fine manipulation' %}{% include insertion.liquid topic=topic %}
+            {% when 'Human manipulation data' %}{% include direction-hands.liquid topic=topic %}
+            {% when 'Agentic robot systems' %}{% include direction-film.liquid topic=topic project=quadruped %}
+          {% endcase %}
+        {% endfor %}
+      </div>
+      {% include direction-notes.liquid %}
+      {% include insertion-more.liquid %}
+    </div>
+  </section>
+</div>

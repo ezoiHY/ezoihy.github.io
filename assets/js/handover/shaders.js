@@ -122,11 +122,11 @@ vec3 surface(Matter m, vec3 p, vec3 n, vec3 v, float ao) {
 }
 `;
 
-/* Blends the bones that move a point of the person's hand. `aRing.x` is its distance from the elbow over the skin. */
+/* Blends the bones that move a point of the person's hand. */
 const SKIN = `
-layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNor; layout(location=2) in vec2 aRing;
+layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNor; layout(location=2) in vec3 aLook;
 layout(location=3) in vec4 aBone; layout(location=4) in vec4 aWeight;
-uniform mat4 uView; uniform vec4 uBone[51];
+uniform mat4 uView; uniform vec4 uBone[99];
 mat3x4 pose() {
   mat3x4 m = mat3x4(0.);
   for (int i = 0; i < 4; i++) { int k = int(aBone[i]) * 3; m += mat3x4(uBone[k], uBone[k + 1], uBone[k + 2]) * aWeight[i]; }
@@ -149,7 +149,7 @@ void main() {
   vec4 p = uModel * vec4(aPos, 1.);
   vP = p.xyz; vL = aPos; vN = mat3(uModel) * aNor; vM = aMat; vAO = mix(aShade.x, aShade.y, uOpen); gl_Position = uView * p;
 }`, `${STUDIO}
-centroid in vec3 vP, vN, vL; centroid in float vM, vAO; uniform float uFade; out vec4 o;
+centroid in vec3 vP, vN, vL; centroid in float vM, vAO; uniform vec2 uFade; out vec4 o;
 void main() {
   // Through a gap one sees the inside of a shell. No light gets in there.
   vec3 n = normalize(vN), v = normalize(uEye - vP); bool inner = dot(n, v) < -.02 && !gl_FrontFacing; if (inner) n = -n;
@@ -162,7 +162,7 @@ void main() {
   vec3 c = surface(m, vP, n, v, vAO * vAO * (1.6 - .6 * vAO)) * (inner ? .06 : 1.);
   // The front of a lens is coated: it swallows the room and returns little more than the lamps.
   if (vM > 4.5) c *= c / (c + .11) * vec3(.96, .93, 1.12);
-  o = pack(c, 1. - uFade * smoothstep(.24, .40, -vL.z));
+  o = pack(c, 1. - smoothstep(uFade.x, uFade.y, -vL.z));
 }`],
 
   cup: [`
@@ -253,21 +253,43 @@ void main() {
   c /= 1. + peak(c) * .16; o = pack(c * mix(1., .72, uDay), cover * mix(mix(.5, .14, uDay), mix(.96, .8, uDay), pow(1. - nv, 1.2)));
 }`],
 
-  /* The person's hand, unglazed like a cast, in the same light as everything else. Towards the elbow it fades into the dark. */
+  /* The person's hand, in the same light as everything else. Towards the elbow it fades out. What is finer than its mesh comes
+   * from a picture: brightness is the height of lines, wrinkles and nails, red how much blood shows through, blue the nails.
+   * `vQ` and `vT` are a place and where that lies on the picture. Unlike vP they are not kept inside the surface, so their
+   * change from pixel to pixel is exact. */
   skin: [`${SKIN}
-centroid out vec3 vP, vN, vL; centroid out float vF; invariant gl_Position;
-void main() { mat3x4 m = pose(); vP = vec4(aPos, 1.) * m; vN = vec4(aNor, 0.) * m; vL = aPos * .001; vF = aRing.x; gl_Position = uView * vec4(vP, 1.); }`, `${STUDIO}
-centroid in vec3 vP, vN, vL; centroid in float vF; uniform float uShow; uniform vec4 uTips[5]; uniform vec3 uNear; out vec4 o;
+centroid out vec3 vP, vN; centroid out vec2 vA; out vec3 vQ; out vec2 vT; invariant gl_Position;
+void main() { mat3x4 m = pose(); vP = vQ = vec4(aPos, 1.) * m; vN = vec4(aNor, 0.) * m; vA = vec2(aLook.x, aPos.z + 168.); vT = aLook.yz; gl_Position = uView * vec4(vP, 1.); }`, `${STUDIO}
+centroid in vec3 vP, vN; centroid in vec2 vA; in vec3 vQ; in vec2 vT; uniform float uShow; uniform vec4 uTips[5]; uniform vec3 uNear; uniform sampler2D uLines; out vec4 o;
+float bright(vec3 c) { return dot(c, vec3(.299, .587, .114)); }
+/* What skin receives. Light that enters it comes out again a little further on, the red of it furthest: so the edge of a
+ * shadow is soft and warm, and no part of a hand goes black. */
+vec3 flesh(vec3 p, vec3 n, float key) {
+  vec3 sum = mix(vec3(.016, .018, .023) * (1. + .5 * n.z), around(uTurn * n), uDay), soft = vec3(.26, .12, .08), edge = mix(vec3(key), sqrt(vec3(key)), vec3(.55, .12, 0.));
+  for (int i = 0; i < ${CARDS.length}; i++) {
+    Card k = CARD[i];
+    vec3 l = k.c - p; float d = dot(l, l), a = 4. * k.h.x * k.h.y; vec3 w = .30 * sqrt(a / (d + a)) + soft;
+    l *= inversesqrt(d);
+    vec3 m = max((dot(n, l) + w) / (1. + w), 0.);
+    sum += k.l * m * sqrt(m) * a * abs(dot(cross(k.u, k.v), l)) / (3.1416 * d + a) * (i == 0 ? edge * mix(1., .90, uDay) : vec3(mix(1., .12, uDay)));
+  }
+  return sum;
+}
 void main() {
-  vec3 n = normalize(normalize(vN) + uneven(vL, 380.) * .009), v = normalize(uEye - vP);
+  vec2 tx = dFdx(vT), ty = dFdy(vT); vec3 t = texture(uLines, vT).rgb, n = normalize(vN), v = normalize(uEye - vP); float high = bright(t), red = clamp((t.r - high) * 4.55, 0., 1.), nail = clamp((t.b - high) * 4.23, 0., 1.);
+  // How the surface leans follows from how its height changes from pixel to pixel. Metres: one step of 255 is .0056 mm.
+  vec2 rise = (vec2(bright(texture(uLines, vT + tx).rgb), bright(texture(uLines, vT + ty).rgb)) - high) * .001428; vec3 px = dFdx(vQ), py = dFdy(vQ), a = cross(py, n), b = cross(n, px); float size = dot(px, a);
+  n = normalize(abs(size) * n - sign(size) * (rise.x * a + rise.y * b) * smoothstep(.04, .30, dot(n, v))); if (dot(n, v) < .02) n = normalize(n + v * (.04 - dot(n, v)));
   // Fingers close to each other, and to the cup, take light from each other.
   float ao = 1.;
   for (int i = 0; i < 5; i++) { vec3 d = uTips[i].xyz - vP; float q = length(d); ao *= 1. - .34 * smoothstep(.034, .012, q) * smoothstep(.004, .012, q) * max(dot(n, d) / max(q, .001), 0.); }
   vec3 d = uNear - vP; float q = length(d.xy); ao *= 1. - uNear.z * .3 * smoothstep(.062, .036, q) * max(dot(n.xy, d.xy) / max(q, .001), 0.);
-  vec3 c = surface(Matter(vec3(.60, .545, .50), .50, 0., .10), vP, n, v, ao);
-  // Light that enters comes out again a little further on, warmer.
-  c += vec3(.020, .008, .004) * pow(1. - max(dot(n, v), 0.), 2.);
-  o = pack(c, smoothstep(8., 150., vF) * uShow);
+  ao *= (.30 + .70 * vA.x) * (1. - .9 * clamp(.439 - high, 0., .4));
+  vec3 base = vec3(.715, .490, .390) * mix(vec3(1.), vec3(.97, .80, .78), red); base = mix(base, vec3(.80, .52, .43), nail);
+  float nv = clamp(dot(n, v), .02, 1.), key = lit(vP, normalize(vN)), rough = mix(.44, .22, nail), bend = min(length(fwidth(n)) * .55, .7); vec2 e = fresnel(nv, rough);
+  vec3 c = base * flesh(vP, n, key) * pow(vec3(ao), vec3(.82, 1.06, 1.12));
+  c += shine(vP, reflect(-v, n), rough * rough * 1.5 + .01 + bend, key) * (mix(.040, .050, nail) * e.x + e.y * .7) * hidden(nv, ao, rough);
+  o = pack(c, smoothstep(8., 150., vA.y) * uShow);
 }`],
 
   /* Depth only, for the shadow maps. */

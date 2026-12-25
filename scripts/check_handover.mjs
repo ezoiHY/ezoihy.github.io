@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Checks the handover on the homepage without a browser: the packed hands, the contact model against the MuJoCo
+/* Checks the handover on the Research page without a browser: the packed hands, the contact model against the MuJoCo
  * runs in scripts/handover/mujoco.json, what a visitor can do with the cup, when its water spills and where that
  * goes, and that the person's hand never goes through anything on its way. Run with: node scripts/check_handover.mjs */
 import assert from 'node:assert/strict';
@@ -22,7 +22,7 @@ const { WORDS, createStory, reach } = await load('story.js');
 const { apply, chain, ease, inverse, length, multiply, rigid, turn, unit } = await load('space.js');
 const { AROUND, DENSITY, DROP, RINGS } = await load('water.js');
 const { BEADS, createWet } = await load('wet.js');
-const { bones, columns, decode, unpack } = await load('shapes.js');
+const { bones, columns, decode, skinPlaces, unpack } = await load('shapes.js');
 
 const packed = file('../assets/models/handover/hands.bin.gz'), raw = zlib.gunzipSync(packed);
 const { info, data } = unpack(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length));
@@ -31,20 +31,24 @@ const weight = info.cup.m * 9.81, mean = list => list.reduce((a, b) => a + b, 0)
 
 /* ---- The packed file ---- */
 const robot = info.robot.meshes.map(m => decode(data, m)), person = decode(data, info.human), { nv } = info.human;
-const phi = columns(data, info.human.phi, nv, 1, 'wide').map(v => v / 20);
 const bone = columns(data, info.human.bone, nv, 4, 'raw'), share = columns(data, info.human.weight, nv, 4, 'raw').map(v => v / 255);
 
 test('the packed hands are small and complete', async () => {
   assert.equal(raw.toString('latin1', 0, 4), 'HND1');
-  assert.ok(packed.length < 300_000, `${packed.length} bytes`);
+  assert.ok(packed.length < 320_000, `${packed.length} bytes`);
   for (const [mesh, { nv: points }] of [...robot.map((m, i) => [m, info.robot.meshes[i]]), [person, info.human]]) {
     assert.ok(mesh.position.every(v => Number.isFinite(v)) && mesh.normal.every(v => Number.isFinite(v)));
     assert.ok(mesh.index.every(i => i < points));
   }
   for (const { m, ao } of info.robot.inst) assert.ok(columns(data, ao, info.robot.meshes[m].nv, 2, 'thin').every(v => v >= 0 && v <= 60));
   for (let i = 0; i < nv; i++) assert.ok(Math.abs(share.slice(i * 4, i * 4 + 4).reduce((a, b) => a + b) - 1) < 1e-3);
-  // The hand fades towards the elbow by its distance from there, so that has to be right at both ends.
-  assert.equal(Math.min(...phi), 0); assert.ok(Math.max(...phi) > 250, `${Math.max(...phi)} mm from the elbow to the furthest fingertip`);
+  // Its fine lines come from a picture of the hand and the wrist, on which every point there has a place. The front is on the left half.
+  const [from, bytes] = info.human.skin, picture = Buffer.from(data.subarray(from, from + bytes)), places = skinPlaces(data, info.human, person.position);
+  assert.equal(picture.toString('latin1', 0, 4) + picture.toString('latin1', 8, 12), 'RIFFWEBP'); assert.equal(picture.readUInt32LE(4) + 8, bytes);
+  for (let i = 0; i < nv; i++) { const [seen, across, down] = places.subarray(i * 3, i * 3 + 3), z = person.position[i * 3 + 2]; assert.ok(seen > 0 && seen <= 1 && across > 0 && across < 1 && down > 0 && (down < 1 || z < -50), `point ${i} at ${z.toFixed(0)} mm lies beside it: ${across}, ${down}`); }
+  let front = 0, sure = 0; for (let i = 0; i < nv; i++) { const facing = person.normal[i * 3]; if (Math.abs(facing) > .9) { sure++; front += facing > 0 === places[i * 3 + 1] < .5; } } assert.ok(front / sure > .98, `${(front / sure * 100).toFixed(1)} % on the right half`);
+  // The arm fades out before it ends.
+  assert.ok(Math.min(...person.position.filter((_, i) => i % 3 === 2)) < -165);
 });
 
 /* ---- The contact model against MuJoCo ---- */

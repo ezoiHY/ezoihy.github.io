@@ -1,11 +1,12 @@
 {%- comment -%}
-  What belongs to the arm in insertion.liquid: the hole from close by, how it learned, and where the numbers come from.
-  It stands below the stage while the arm is on it. The curve comes from _data/insertion.json, see scripts/insertion/.
+  A closer look at the arm in insertion.liquid: the hole from close by, and how it learned. A visitor opens it with the
+  button in direction-notes.liquid. Without scripts and on paper it is open. The curve comes from _data/insertion.json,
+  see scripts/insertion/.
 {%- endcomment -%}
 {%- assign curve = site.data.insertion -%}
 {%- assign pictures = '/assets/img/insertion/' | relative_url -%}
 {%- assign themes = 'light,dark' | split: ',' -%}
-<div class="insertion-more" role="group" aria-label="More about the arm"><div class="insertion-tiles">
+<div class="insertion-more" id="closer-look" role="group" aria-label="A closer look at the arm"><div class="insertion-tiles">
   <div class="insertion-close">
     <div class="insertion-words">
       <h4>The last millimetres</h4>
@@ -41,5 +42,8 @@
     <table class="sr-only"><caption>How often the peg goes in, with a gap of 0.2 mm</caption><thead><tr><th scope="col">Hours of practice</th><th scope="col">Senses</th><th scope="col">Success</th></tr></thead><tbody>{% for kind in kinds reversed %}{% for stop in curve[kind].stops %}<tr><td>{{ stop.hours }}</td><td>{% if kind == 'touch' %}With touch{% else %}Camera only{% endif %}</td><td>{{ stop.won | times: 100 | round }}%</td></tr>{% endfor %}{% endfor %}</tbody></table>
   </div>
 
-  <p class="insertion-note">The policy is a network of {{ curve.numbers | divided_by: 1000 }},{{ curve.numbers | modulo: 1000 }} numbers, trained with PPO for this page. It shows the problem and is not a result from a paper. {{ curve.end | round }} hours of practice took about two minutes on a laptop, with 4,096 arms at once. The curves count how often the peg goes into the tightest hole in 2,048 attempts; thin lines are four more runs. Arm model: Franka Emika Panda from <a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/franka_emika_panda" target="_blank" rel="noopener noreferrer">MuJoCo Menagerie</a>.</p>
+  <div class="insertion-note fine-print">
+    <h4>About the curve</h4>
+    <p>{{ curve.end | round }} hours of practice took about two minutes on a laptop, with 4,096 arms at once. The curves count how often the peg goes into the tightest hole in 2,048 attempts; thin lines are four more runs.</p>
+  </div>
 </div></div>

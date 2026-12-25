@@ -1,24 +1,20 @@
 {%- comment -%}
-  Hands that show a research direction. kind='follow': a robot's hand copies a person's. kind='sense': a camera and a
-  wristband read the same hand together. The words and pictures are complete without scripts; assets/js/hands/ brings them to life.
+  Two hands that show how data about people reaches robots: a camera and a wristband read the person's hand, and the
+  robot's hand repeats what they found. The words and pictures are complete without scripts; assets/js/hands/ brings them to life.
 {%- endcomment -%}
 {%- assign topic = include.topic -%}
-{%- assign pictures = '/assets/img/hands/' | append: include.kind | relative_url -%}
+{%- assign pictures = '/assets/img/hands/capture' | relative_url -%}
 {%- assign themes = 'light,dark' | split: ',' -%}
-<article class="direction" id="interest-{{ topic.title | slugify }}" data-hands="{{ include.kind }}" data-model="{{ '/assets/models/handover/hands.bin.gz' | relative_url }}">
+<article class="direction" id="interest-{{ topic.title | slugify }}" data-hands data-model="{{ '/assets/models/handover/hands.bin.gz' | relative_url }}">
   {% for old in topic.covers %}<span id="interest-{{ old }}"></span>{% endfor %}
   {% include direction-copy.liquid topic=topic %}
-  <div class="direction-view" role="img" aria-label="{% if include.kind == 'follow' %}A person's hand and a robot's hand beside it make the same gesture.{% else %}A person's hand with a wristband on its wrist and a small camera beside it. The camera finds 21 landmarks on the hand, and the wristband picks up muscle activity and motion.{% endif %}">
-    {% for theme in themes %}<picture class="direction-still" data-still="{{ theme }}"><source media="(max-width: 760px)" srcset="{{ pictures }}-phone-{{ theme }}.webp" width="697" height="{% if include.kind == 'follow' %}747{% else %}658{% endif %}"><img src="{{ pictures }}-{{ theme }}.webp" width="1116" height="870" alt="" loading="lazy" decoding="async"></picture>{% endfor %}
-    <canvas></canvas>{% if include.kind == 'sense' %}<canvas class="direction-ink"></canvas>{% endif %}
+  <div class="direction-view" role="img" aria-label="A person's hand on the left and a robot's hand on the right. A small camera finds 21 landmarks on the person's hand, and a wristband picks up muscle activity and motion. These signals run across to the robot's hand, which makes the same gesture.">
+    {% for theme in themes %}<picture class="direction-still" data-still="{{ theme }}"><source media="(max-width: 760px)" srcset="{{ pictures }}-phone-{{ theme }}.webp" width="697" height="705"><img src="{{ pictures }}-{{ theme }}.webp" width="1116" height="870" alt="" loading="lazy" decoding="async"></picture>{% endfor %}
+    <canvas></canvas><canvas class="direction-ink"></canvas>
   </div>
   <div class="direction-controls">
-    {% if include.kind == 'follow' %}
-    <fieldset class="segments"><legend>Gesture</legend>{% assign gestures = 'open:Open,one:Point,two:Two,pinch:Pinch,fist:Fist' | split: ',' %}{% for gesture in gestures %}{% assign pair = gesture | split: ':' %}<label><input type="radio" name="gesture" value="{{ pair[0] }}"{% if pair[0] == 'two' %} checked{% endif %}><span>{{ pair[1] }}</span></label>{% endfor %}</fieldset>
-    {% else %}
     <fieldset class="switches"><legend>Sensors</legend><label><input type="checkbox" name="sensor" value="camera" checked><span>Camera</span></label><label><input type="checkbox" name="sensor" value="band" checked><span>Wristband</span></label></fieldset>
-    {% endif %}
-    <p class="direction-hint"><span class="direction-mouse">Point at</span><span class="direction-touch">Touch</span> a finger to bend it.{% if include.kind == 'follow' %} Robot hand: <a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/sharpa_wave" target="_blank" rel="noopener noreferrer">Sharpa Wave</a>.{% else %} The signals are generated from the drawing, not measured.{% endif %}</p>
+    <p class="direction-hint"><span class="direction-mouse">Point at</span><span class="direction-touch">Touch</span> the left hand to bend it.</p>
   </div>
-  <button type="button" class="direction-play" aria-label="Pause the hand{% if include.kind == 'follow' %}s{% endif %}" title="Pause the hand{% if include.kind == 'follow' %}s{% endif %}"><span aria-hidden="true"></span></button>
+  <button type="button" class="direction-play" aria-label="Pause the hands" title="Pause the hands"><span aria-hidden="true"></span></button>
 </article>

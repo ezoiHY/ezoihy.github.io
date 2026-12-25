@@ -107,36 +107,6 @@
     return move;
   }
 
-  // Keep section navigation part of the paper until it actually overlaps text.
-  const bar = document.querySelector('.home-jumps');
-  if (bar) {
-    const items = [...bar.querySelectorAll('a')].map(link => ({
-      link, heading: document.getElementById(link.hash.slice(1)),
-    })).filter(item => item.heading);
-    let current = null;
-    const move = movingIndicator(bar, 'home-jumps-pill', () => current?.link);
-    let scheduled = false;
-    const mark = () => {
-      scheduled = false;
-      const edge = bar.getBoundingClientRect().top;
-      const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
-      const next = atEnd ? items.at(-1) : items.filter(item => item.heading.getBoundingClientRect().top <= 120).at(-1);
-      bar.classList.toggle('is-pinned', edge <= parseFloat(getComputedStyle(bar).top) + .5);
-      if (next === current) return;
-      current?.link.removeAttribute('aria-current');
-      current = next;
-      current?.link.setAttribute('aria-current', 'location');
-      move(current?.link);
-    };
-    const schedule = () => {
-      if (!scheduled) requestAnimationFrame(mark);
-      scheduled = true;
-    };
-    addEventListener('scroll', schedule, { passive: true });
-    addEventListener('resize', schedule);
-    addEventListener('pageshow', schedule);
-    mark();
-  }
   const desktopNav = document.querySelector('.desktop-nav');
   const activeNav = () => desktopNav?.querySelector('.active');
   const moveNav = movingIndicator(desktopNav, 'motion-nav-indicator', activeNav);
@@ -592,7 +562,7 @@
       const count = group.querySelector('[data-year-count]');
       if (count) count.textContent = `${shown} ${shown === 1 ? 'project' : 'projects'}`;
     });
-    cards.forEach(card => indexRows.get(card.dataset.compareKey)?.classList.toggle('is-filtered-out', card.hidden));
+    cards.forEach(card => indexRows.get(card.dataset.compareKey || card.id)?.classList.toggle('is-filtered-out', card.hidden));
   }
   function filterCards(button, { motion = true, historyMode = null } = {}) {
     if (!button) return;

@@ -1,11 +1,14 @@
-{%- comment -%} Papers under review, from `submissions` in _data/profile.yml. Research and About show the same rows. {%- endcomment -%}
+{%- comment -%}
+  Papers under review, from `submissions` in _data/profile.yml. Publications and About show the same rows. With
+  grouped=true the status stands in the heading beside them, so a row only says what comes next.
+{%- endcomment -%}
 <ul class="submissions">
   {% for entry in site.data.profile.submissions %}
     <li>
       <h3>{{ entry.venue | escape }}</h3>
       <p class="submission-count">{{ entry.papers }} {% if entry.papers == 1 %}paper{% else %}papers{% endif %}</p>
       <p class="submission-name">{{ entry.name | escape }}</p>
-      <p class="submission-status">{{ entry.status | escape }}, {{ entry.note | downcase | escape }}</p>
+      <p class="submission-status">{% if include.grouped %}{{ entry.note | escape }}{% else %}{{ entry.status | escape }}, {{ entry.note | downcase | escape }}{% endif %}</p>
     </li>
   {% endfor %}
 </ul>

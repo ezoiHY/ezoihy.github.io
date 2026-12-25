@@ -29,7 +29,7 @@ The prior Astro site is preserved in Git history (`origin/main` before migration
 
 The layout retains al-folio’s academic reading order: a right-hand portrait, continuous biography, dated entries, and compact project summaries. The reading area is approximately 930px wide within padded panels. All public-facing content is in English.
 
-The homepage has three independent glass panels: profile, Selected projects, and Latest posts. Contact links sit at the end of Latest posts. Individual experience and project rows do not create nested glass layers. Interior pages use a single `document-panel`; there is no full-page glass sheet. Navigation remains in normal document flow rather than floating over the content. Panel radii are 32px on desktop and 26px on mobile.
+The homepage opens with one screen of sky and the introduction. A single question, experience, writing and contact follow on plain paper. Interior pages use a single `document-panel`; there is no full-page glass sheet. Navigation remains in normal document flow rather than floating over the content. [Motion and visual design](docs/MOTION-DESIGN.md#visual-design--december-24-2026) describes the current look; the notes on materials below record how earlier versions got there.
 
 Wallpaper mode uses white text, translucent materials, a neutral contrast scrim, and thin edge highlights. Solid-background mode restores the standard light/dark document palette and hides the optical layers. [macOS Liquid Glass](https://www.apple.com/newsroom/2025/06/apple-introduces-a-delightful-and-elegant-new-software-design/) is the visual reference for the controls.
 

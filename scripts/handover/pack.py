@@ -69,7 +69,7 @@ def pack_robot():
 def pack_person():
     mesh, grasp = np.load(BUILD / "person_mesh.npz"), json.loads((BUILD / "person_grasp.json").read_text())
     F, old = walk(mesh["Q"], len(mesh["P"]))
-    # The four strongest bones of each point, in whole 255ths.
+    # The bones of each point, four at most, in whole 255ths.
     W = mesh["W"][old]
     bone = np.argsort(-W, axis=1)[:, :4]
     w = np.take_along_axis(W, bone, 1)
@@ -79,8 +79,13 @@ def pack_person():
     order = np.argsort(np.where(w > 0, bone, 99), axis=1)
     bone, w = np.take_along_axis(bone, order, 1), np.take_along_axis(w, order, 1)
     out = put_mesh(mesh["P"][old], mesh["n"][old], F)
-    out.update(bone=put(bone, "raw"), weight=put(w, "raw"), phi=put(np.round(np.maximum(mesh["phi"][old], 0) * 20)), rest=short(REST, 4))
-    return dict(out, R=short(np.array(grasp["R"])), p=short(grasp["pos"]), grasp=short(grasp["q"], 4), open=short(grasp["open"], 4))
+    # Where a point lies on the picture of the skin: on which half, and how far from where it lies on the hand. Only the thumb is moved.
+    moved = np.round(mesh["moved"][old] * 20).astype(int)
+    out.update(bone=put(bone, "raw"), weight=put(w, "raw"), open=put(np.round(mesh["open"][old] * 60), "thin"), side=put(mesh["side"][old], "thin"), moved=put(moved), rest=short(REST, 4))
+    skin = (BUILD / "person_skin.webp").read_bytes()
+    out.update(chart=short(mesh["chart"]), skin=[len(buffer), len(skin)])
+    buffer.extend(skin)
+    return dict(out, R=short(np.array(grasp["R"])), p=short(grasp["pos"]), grasp=short(grasp["q"], 4), wide=short(grasp["open"], 4))
 
 
 if __name__ == "__main__":

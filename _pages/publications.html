@@ -1,66 +1,29 @@
 ---
 layout: default
-title: Research & Publications
+title: Publications
 permalink: /publications/
 searchable: true
-description: "Yu Han (Harry)'s research in robot manipulation. Four directions: fine manipulation with a Franka arm, dexterous hands, human sensing and embodied intelligence. Publications and demos on real hardware."
+description: Publications by Yu Han (Harry), including papers under review.
 ---
-{%- assign profile = site.data.profile -%}
-{%- assign prosthesis = site.projects | where: 'url', '/projects/underactuated-hand/' | first -%}
-{%- assign fish = site.projects | where: 'url', '/projects/robotic-fish/' | first -%}
-{%- assign quadruped = site.projects | where: 'url', '/projects/language-quadruped/' | first -%}
-{%- assign retargeting = site.projects | where: 'url', '/projects/monocular-hand-control/' | first -%}
-<header class="page-heading shell research-heading">
-  <h1>Research</h1>
-  <p>I study how robots use their hands: how they learn fine tasks, follow a person, sense movement and act on an instruction.</p>
-  <nav class="research-jumps" aria-label="On this page"><a href="#research-interests">Directions</a><a href="#publications">Publications</a><a href="#demos">Demos</a></nav>
-</header>
-<div class="shell page-content research-page">
-  <section aria-labelledby="research-interests">
-    <h2 class="sr-only" id="research-interests">Research directions</h2>
-    {%- comment -%} The directions share one stage: assets/js/switcher.js and directions.css. Each one in `shown` has something to look at. {%- endcomment -%}
-    {%- assign shown = 'Fine manipulation,Dexterous manipulation,Human sensing,Embodied intelligence' | split: ',' %}
-    <div class="directions">
-      <div class="direction-bar">
-        <nav class="direction-tabs" aria-label="Research directions">{% for topic in profile.research_interests %}{% if shown contains topic.title %}<a href="#interest-{{ topic.title | slugify }}">{{ topic.title | escape }}</a>{% endif %}{% endfor %}</nav>
-        <div class="direction-arrows"><button type="button" data-step="-1" aria-label="Previous direction">{% include icon.liquid name='chevron' %}</button><button type="button" data-step="1" aria-label="Next direction">{% include icon.liquid name='chevron' %}</button></div>
-      </div>
-      <div class="direction-track">
-        {% for topic in profile.research_interests %}
-          {% case topic.title %}
-            {% when 'Fine manipulation' %}{% include insertion.liquid topic=topic %}
-            {% when 'Dexterous manipulation' %}{% include direction-hands.liquid topic=topic kind='follow' %}
-            {% when 'Human sensing' %}{% include direction-hands.liquid topic=topic kind='sense' %}
-            {% when 'Embodied intelligence' %}{% include direction-film.liquid topic=topic project=quadruped %}
-          {% endcase %}
-        {% endfor %}
-      </div>
-      {% include insertion-more.liquid %}
-    </div>
+{%- comment -%} Until December 2026 this page also held the vision, the directions and the demos. Their addresses lead to where they are now. {%- endcomment -%}
+<script>
+  (() => {
+    const name = location.hash.slice(1), go = page => location.replace(page + location.search + (name === 'demos' || name === 'research-projects' ? '' : name === 'lab-demos' ? '#wrist-sensing' : location.hash));
+    if (/^(vision|research-interests|fine-manipulation|closer-look|interest-.+)$/.test(name)) go({{ '/research/' | relative_url | jsonify }});
+    else if (/^(demos|research-projects|lab-demos|wrist-sensing|block-stacking)$/.test(name)) go({{ '/projects/' | relative_url | jsonify }});
+  })();
+</script>
+{%- capture papers -%}{% bibliography %}{%- endcapture -%}
+<header class="page-heading shell"><h1 id="publications">Publications</h1></header>
+<div class="shell page-content publications">
+  {%- if papers contains 'publication-entry' -%}
+  <section class="split" aria-labelledby="published">
+    <h2 id="published">Published</h2>
+    <div class="bibliography-content">{{ papers }}</div>
   </section>
-  <section class="aside-section" aria-labelledby="publications">
-    <h2 id="publications">Publications</h2>
-    <div class="publications">{% include submissions.liquid %}<div class="bibliography-content">{% bibliography %}</div></div>
-  </section>
-  <section aria-labelledby="demos">
-    <div class="demos-heading">
-      <h2 id="demos">Demos</h2>
-      <a href="{{ '/projects/' | relative_url }}">All projects {% include icon.liquid name='arrow' %}</a>
-    </div>
-    <div id="research-projects">
-      {% include research-project.liquid project=prosthesis size='feature' %}
-      <div class="work-row">
-        {% include research-project.liquid project=fish %}
-        {% include research-project.liquid project=quadruped %}
-        {% include research-project.liquid project=retargeting %}
-      </div>
-    </div>
-    <div class="aside-section lab-section">
-      <div class="aside-heading">
-        <h3 id="lab-demos">From PAIRS Lab</h3>
-        <p>Prototypes from <a href="https://pairslab.github.io/research/" target="_blank" rel="noopener noreferrer">PAIRS Lab</a> at HKUST(GZ), where I work as a research assistant.</p>
-      </div>
-      <div class="lab-demos">{% for demo in site.data.lab_demos %}{% include lab-demo.liquid demo=demo %}{% endfor %}</div>
-    </div>
+  {%- endif -%}
+  <section class="split" aria-labelledby="under-review">
+    <h2 id="under-review">Under review</h2>
+    {% include submissions.liquid grouped=true %}
   </section>
 </div>

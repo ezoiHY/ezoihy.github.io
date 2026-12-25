@@ -1,5 +1,5 @@
-/* Research vision on the homepage: take a cup from a robot's hand.
-   The picture is transparent and stands on the page's own plate in both themes, like the arm on the Research page.
+/* Research vision: take a cup from a robot's hand.
+   The picture is transparent and stands on the page's own plate in both themes, like the arm further down.
    assets/js/handover.js adds .is-live once the scene runs and .is-still when it cannot. */
 .handover {
   --sight:var(--accent); --touch:#a34a00; --rule:color-mix(in srgb,var(--ink) 14%,transparent);
@@ -7,7 +7,8 @@
   background:radial-gradient(74% 105% at 60% 42%,#fff,transparent) var(--plate); color:var(--ink); text-align:left;
 }
 :root[data-theme="dark"] .handover { --sight:#69b1ff; --touch:#ffb066; background:radial-gradient(74% 105% at 60% 42%,#26262a,transparent) var(--plate); }
-.handover-view { position:relative; isolation:isolate; aspect-ratio:var(--media-ratio); -webkit-user-select:none; user-select:none; }
+/* As tall as the stage of the directions, where both are at their widest. */
+.handover-view { position:relative; isolation:isolate; aspect-ratio:1122 / 580; -webkit-user-select:none; user-select:none; }
 .handover-view > canvas,.handover-still,.handover-still img { position:absolute; inset:0; display:block; width:100%; height:100%; }
 .handover-still img { object-fit:cover; }
 :root:not([data-theme="dark"]) .handover-still[data-still="dark"],:root[data-theme="dark"] .handover-still[data-still="light"] { display:none; }
@@ -46,10 +47,14 @@
 .handover:not(.is-live,.is-waiting) .handover-actions { visibility:hidden; }
 .is-still :is(.handover-trace,.handover-actions) { display:none; }
 .is-live .handover-view > canvas { opacity:1; }
+/* Some way out of sight the scene gives its memory back, and the picture stands in for it. */
+.is-asleep .handover-view > canvas { opacity:0; }
+.is-asleep .handover-still { visibility:visible; }
 @media (prefers-reduced-motion:no-preference) { .is-arriving .handover-view > canvas { animation:arrive .5s linear; } .is-arriving .handover-still { animation:leave .5s linear; } }
 
 /* On a tablet the words, the chart and the buttons move below the picture. */
 @media (max-width:940px) {
+  .handover-view { aspect-ratio:var(--media-ratio); }
   .handover-note { display:none; }
   .handover-view > canvas,.handover-still { -webkit-mask-image:linear-gradient(#000 86%,transparent); mask-image:linear-gradient(#000 86%,transparent); }
   .handover-panel { position:static; display:grid; grid-template-columns:1fr 1fr; gap:0 28px; width:auto; padding:4px 26px 26px; }

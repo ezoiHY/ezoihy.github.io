@@ -25,6 +25,7 @@ export async function start(stage, { fail, label, mark, more, rest }) {
   const parts = model.parts.map(part => ({ body: arm.body(part.body), thing: near.add(part) })), finger = parts.find(part => part.body === arm.body('left_finger')); parts.push({ body: arm.body('right_finger'), thing: near.twin(finger.thing) });
   const board = near.add(boardShape({ size: SIZE, round: .008, holes: HOLES })), shape = pegShape(PEG), peg = near.add(shape);
   let far = null, blocks = [], tip = null;
+  /* The hole needs a second renderer, so it waits until somebody takes the closer look and it has unfolded. */
   async function magnify() {
     const studio = await createStudio(cut.querySelector('canvas'), { cast: 768 });
     blocks = HOLES.map(hole => studio.add(blockShape(hole, { w: .16, d: .03, t: .07 }))); tip = studio.add(shape); far = studio; measure();
@@ -170,6 +171,8 @@ export async function start(stage, { fail, label, mark, more, rest }) {
   for (const box of [view, cut]) box.querySelector('canvas').addEventListener('webglcontextlost', () => stop(new Error('the graphics card went away')));
   for (const box of [view, cut]) { const { width, height } = box.getBoundingClientRect(); sizes.set(box, [width, height]); watch.observe(box); }
   arm.reach(task.s.p, [Math.cos(YAW), Math.sin(YAW), 0], [0, 0, -1], model.info.fingers, 40);
-  still.addEventListener('change', wake); measure(); loop.redraw(); label(false); curve.show(); wake(); magnify().then(() => { loop.redraw(); cut.classList.add('is-ready', 'is-arriving'); setTimeout(() => cut.classList.remove('is-arriving'), 600); }).catch(stop);
+  still.addEventListener('change', wake); measure(); loop.redraw(); label(false); curve.show(); wake();
+  const show = () => { if (!loop.ended) magnify().then(() => { loop.redraw(); cut.classList.add('is-ready', 'is-arriving'); setTimeout(() => cut.classList.remove('is-arriving'), 600); }).catch(stop); };
+  const peek = new IntersectionObserver(entries => { if (entries.some(entry => entry.intersectionRatio >= .001)) { peek.disconnect(); setTimeout(show, still.matches ? 0 : 600); } }, { threshold: [0, .001] }); peek.observe(cut);
   return { task, tally, arm, near, curve, loop, wake, toggle, paint, get far() { return far; }, get level() { return loop.level; }, get resting() { return loop.resting; } };
 }

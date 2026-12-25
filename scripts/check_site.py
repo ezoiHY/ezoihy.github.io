@@ -32,8 +32,9 @@ REQUIRED_ROUTES = (
     "/projects/language-quadruped/",
     "/papers/",
     "/404.html",
+    "/research/",
 )
-SEARCH_REQUIRED = set(REQUIRED_ROUTES[6:12])
+SEARCH_REQUIRED = set(REQUIRED_ROUTES[6:12]) | {"/research/", "/publications/"}
 UNRENDERED = re.compile(r"\{%\s*(?:\w|[-])[^%]*%\}|\{\{\s*[\w.'\"]+[^}]*\}\}")
 EXAMPLE_IDENTITY = re.compile(r"\b(?:Albert\s+Einstein|Einstein|Your\s+Name)\b", re.I)
 

@@ -1,4 +1,4 @@
-/* About, which is also the CV, and what it shares with Research. */
+/* About, which is also the CV, and the Publications page. */
 .folio-jumps { display:flex; flex-wrap:wrap; align-items:center; gap:0 26px; margin:clamp(26px,4.4vw,52px) 0 0; padding-bottom:10px; border-bottom:1px solid var(--line); }
 .folio-jumps a { display:inline-flex; align-items:center; min-height:44px; color:var(--on-sky); font:500 .9375rem/1.3 var(--system); letter-spacing:-.012em; }
 
@@ -47,7 +47,14 @@
   .dossier-email:hover { text-decoration:none; }
 }
 
-/* ---- Papers under review, on About and Research. They read like any other entry. ---- */
+/* ---- Publications: a heading, and its papers a third of the way across, as on the other pages ---- */
+.publications.page-content { padding-top:clamp(16px,3.6vw,48px); }
+.publications .split h2 { margin:0; }
+.publications > .split + .split { margin-top:clamp(56px,8vw,104px); }
+/* The first rows stand where the sky fades into the paper. */
+.publications.page-content .submissions p { color:var(--on-sky); }
+
+/* ---- Papers under review, on About and Publications. They read like any other entry. ---- */
 .submissions { margin:0; padding:0; list-style:none; }
 .submissions li { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:baseline; gap:4px clamp(18px,3vw,32px); padding:20px 0; }
 .submissions li:first-child { padding-top:0; }
@@ -63,6 +70,9 @@
 }
 @media (max-width:700px) {
   .dossier-row { grid-template-columns:minmax(0,1fr); gap:18px; padding-block:36px; }
+}
+@media (max-width:760px) {
+  .publications .split { gap:22px; }
 }
 @media (max-width:480px) {
   .submissions :is(.submission-name,.submission-status) { grid-column:1/-1; text-align:left; }

@@ -2,13 +2,13 @@
  * Metres throughout. The cup stands at the origin and z is up. The Research page draws hands with it too, without the
  * cup: there `at` says where each of them is, and `add` puts something else on the stage. */
 import { apply, chain, cross, dot, inverse, multiply, rigid, shift, sub, swing, turn, unit } from './space.js';
-import { TIPS, bones, columns, cupShape, decode, forearm, portions, read } from './shapes.js';
+import { TIPS, WRIST, bones, columns, cupShape, decode, forearm, portions, read, skinPlaces } from './shapes.js';
 import { CENTRE, KEY, SHADERS } from './shaders.js';
 import { AROUND, MOST, RINGS, WALL } from './water.js';
 import { BEADS, createWet } from './wet.js';
 
 const FIELD_OF_VIEW = 22;                             // degrees, from top to bottom: a long lens keeps the hands in proportion
-const SHADOW_SPAN = .36;
+const SHADOW_SPAN = .36, FADE = [.24, .40], NEVER = [9, 10];   // how far behind the wrist the robot's forearm fades out, if the scene does not say so itself
 const THUMB_TIP = 5;                                  // the robot link that carries the thumb's pad
 const four = list => new Float32Array(list.flat());
 /* What falling water can hit on the robot: from a point on one link to a point on another, and how thick it is there. */
@@ -112,12 +112,15 @@ export async function createScene(canvas, url, { light = false, maxRatio = 2, cu
   // The person's hand
   await work.rest();
   const { nv } = info.human, hand = decode(data, info.human);
-  hand.phi = columns(data, info.human.phi, nv, 1, 'wide').map(v => v / 20);
   hand.bone = columns(data, info.human.bone, nv, 4, 'raw');
   hand.weight = columns(data, info.human.weight, nv, 4, 'raw').map(v => v / 255);
-  const ring = new Float32Array(nv * 2); hand.phi.forEach((v, i) => { ring[i * 2] = v; });
-  const skin = shape(hand, () => { attribute(buffer(ring), 2, 2); attribute(buffer(hand.bone), 3, 4); attribute(buffer(hand.weight), 4, 4); });
+  // How open each point is to its surroundings, and where it lies on the picture of the skin.
+  hand.look = skinPlaces(data, info.human, hand.position);
+  const skin = shape(hand, () => { attribute(buffer(hand.look), 2, 3); attribute(buffer(hand.bone), 3, 4); attribute(buffer(hand.weight), 4, 4); });
   gl.bindVertexArray(null);
+  const lines = gl.createTexture(), [from, bytes] = info.human.skin, drawn = await createImageBitmap(new Blob([data.subarray(from, from + bytes)], { type: 'image/webp' }));
+  gl.bindTexture(gl.TEXTURE_2D, lines); gl.texStorage2D(gl.TEXTURE_2D, 5, gl.RGBA8, drawn.width, drawn.height); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, drawn);
+  gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); drawn.close();
   await work.rest();
 
   // The grasp was solved in millimetres in the frame of the palm. This carries it to the cup.
@@ -218,7 +221,8 @@ export async function createScene(canvas, url, { light = false, maxRatio = 2, cu
     mirrored = dot(cross(at.subarray(0, 3), at.subarray(4, 7)), at.subarray(8, 11)) < 0;
     // From the wrist to the elbow, which has gone its own way: seen from the palm, that is how far the wrist bends.
     elbow = along || unit([0, 1, 2].map(k => info.human.p[k] + came[k] + forearmAt[k] + bend[k] - at[12 + k]));
-    pose[0] = swing([0, 0, -1], unit([0, 1, 2].map(c => dot(elbow, at.subarray(c * 4, c * 4 + 3)))), .5);
+    const down = [0, 0, -1], way = [0, 1, 2].map(c => dot(elbow, at.subarray(c * 4, c * 4 + 3))); pose[0] = swing(down, unit(way), .5);
+    pose[WRIST] = swing(down, unit(sub(apply(pose[0], down), [0, 0, 1])));            // half as far
     pose.forEach((b, i) => {
       const m = chain(at, b, rest[i]);
       for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) skinning[(i * 3 + r) * 4 + c] = m[c * 4 + r];
@@ -228,6 +232,8 @@ export async function createScene(canvas, url, { light = false, maxRatio = 2, cu
   }
   /* The 21 landmarks that hand trackers use: the wrist, then four for each finger from its base to its tip, thumb first. */
   const landmarks = () => [[0, 0, 0], ...TIPS.flatMap(([bone, tip]) => [bone - 2, bone - 1, bone].map(b => apply(posed.pose[b], [0, 0, 0])).concat([apply(posed.pose[bone], tip)]))].map(p => apply(posed.at, p));
+  /* The robot's fingertips, thumb first. */
+  const fingertips = () => [6, 9, 12, 15, 18].map(i => solids[i].slice(3, 6));
   // The callout for touch sits on the outside of the thumb and has to follow it when the hand opens.
   poseRobot({ joints: info.robot.held, arm: [0, 0, 0] });
   const [thumb] = info.robot.contact, onThumb = apply(inverse(bodies[THUMB_TIP].world), [thumb[0] + .0086, thumb[1], thumb[2] + .002]);
@@ -275,10 +281,10 @@ export async function createScene(canvas, url, { light = false, maxRatio = 2, cu
     });
     let p = use.robot(); studio(p, base); gl.uniform1f(p.uOpen, s.robot.open); gl.vertexAttrib2f(3, .92, .92);
     if (!s.robot.away) {
-      gl.uniform1f(p.uFade, 1); paint(arm); gl.uniform1f(p.uFade, 0);
+      gl.uniform2fv(p.uFade, s.robot.fade || FADE); paint(arm); gl.uniform2fv(p.uFade, NEVER);
       for (const l of links) { gl.uniformMatrix4fv(p.uModel, false, l.world); paint(l); }
     }
-    gl.uniform1f(p.uFade, 0); for (const t of things) if (t.world) { gl.uniformMatrix4fv(p.uModel, false, t.world); paint(t); }
+    gl.uniform2fv(p.uFade, NEVER); for (const t of things) if (t.world) { gl.uniformMatrix4fv(p.uModel, false, t.world); paint(t); }
     if (!cupAt) return;
 
     p = use.cup(); studio(p, cupAt); gl.uniform2f(p.uCup, info.cup.rt, info.cup.h);
@@ -314,6 +320,7 @@ export async function createScene(canvas, url, { light = false, maxRatio = 2, cu
   /* The hand fades in and out as a whole: its depth goes first, then only what is nearest is painted. */
   function drawPerson(s, tips, cupAt) {
     const p = use.skin(); studio(p, base); gl.uniform4fv(p.uBone, skinning); gl.uniform1f(p.uShow, s.hand.show); gl.uniform4fv(p.uTips, four(tips.map(t => [...t, 1]))); gl.uniform3f(p.uNear, cupAt?.[12] || 0, cupAt?.[13] || 0, cupAt ? 1 : 0);
+    gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, lines); gl.uniform1i(p.uLines, 3);
     // A mirrored palm turns its triangles over.
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.CULL_FACE); gl.frontFace(mirrored ? gl.CW : gl.CCW);
     gl.colorMask(false, false, false, false); paint(skin); gl.colorMask(true, true, true, true); gl.depthMask(false); paint(skin);
@@ -335,5 +342,5 @@ export async function createScene(canvas, url, { light = false, maxRatio = 2, cu
 
   /* Where the water has hit the robot, and what becomes of it there. */
   const soak = (dt, water) => { wet.update(dt, water.hits.map(([limb, ...rest]) => [LIMBS[limb][0], ...rest]), water.drip); };
-  return { info, camera, marks, solids, wet, soak, gl, resize, draw, project, add, landmarks };
+  return { info, camera, marks, solids, wet, soak, gl, resize, draw, project, add, landmarks, fingertips };
 }

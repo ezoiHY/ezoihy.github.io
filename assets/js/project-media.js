@@ -79,7 +79,7 @@
     let blocked = false;
     const title = video.closest('.lab-demo')?.querySelector('h3')?.textContent.trim() || 'demonstration';
     const message = video.closest('.lab-demo')?.querySelector('.lab-demo-error');
-    const fallbackMessage = message?.textContent || 'Preview unavailable. Watch the demonstration at the source below.';
+    const fallbackMessage = message?.textContent || 'Preview unavailable. Watch the full demo instead.';
     // null follows automatic playback; true/false preserve explicit user intent.
     const state = { video, visible: !canObserve, intent: null };
     video.muted = true;
@@ -88,18 +88,20 @@
     video.controls = false;
     video.tabIndex = -1;
     media.classList.add('is-enhanced');
-    poster.hidden = false;
-    // A remote poster may move independently of its video. Keep Play available.
-    const hidePoster = () => { poster.hidden = true; };
-    poster.addEventListener('error', hidePoster, { once: true });
-    if (poster.complete && !poster.naturalWidth) hidePoster();
+    // The picture comes from another site as well. As long as it is hidden the browser does not fetch it, so the page
+    // never waits for it. A remote poster may also move independently of its video. Keep Play available.
+    state.near = () => { poster.loading = 'eager'; poster.hidden = poster.complete && !poster.naturalWidth; };
+    poster.addEventListener('error', () => { poster.hidden = true; }, { once: true });
+    if (!canObserve) state.near();
     button.hidden = false;
     video.inert = true;
+    // A film that starts by itself says nothing about loading. Only somebody who asked for it is told that it is on its way.
     const label = () => {
-      button.textContent = failed ? 'Retry preview' : pending ? 'Cancel loading' : video.paused ? 'Play preview' : 'Pause preview';
-      button.dataset.state = failed ? 'failed' : pending ? 'pending' : video.paused ? 'paused' : 'playing';
+      const asked = pending && state.intent === true;
+      button.textContent = failed ? 'Retry preview' : asked ? 'Cancel loading' : video.paused || pending ? 'Play preview' : 'Pause preview';
+      button.dataset.state = failed ? 'failed' : asked ? 'pending' : video.paused || pending ? 'paused' : 'playing';
       button.setAttribute('aria-label', `${button.textContent}: ${title}`);
-      if (pending) button.setAttribute('aria-busy', 'true');
+      if (asked) button.setAttribute('aria-busy', 'true');
       else button.removeAttribute('aria-busy');
     };
     const resetButton = () => {
@@ -131,7 +133,7 @@
       pending = true;
       label();
       loadTimeout = setTimeout(() => {
-        if (request === playRequest && pending) showError('This demonstration took too long to load. Retry or watch it at the source below.');
+        if (request === playRequest && pending) showError('This demonstration took too long to load. Retry, or watch the full demo instead.');
       }, 20000);
       video.play().catch(error => {
         if (request !== playRequest) return;
@@ -147,10 +149,11 @@
     };
     state.pause = pause;
     button.addEventListener('click', () => {
-      if (pending || !video.paused) { state.intent = false; pause(); return; }
+      if (pending ? state.intent === true : !video.paused) { state.intent = false; pause(); return; }
       state.intent = true;
       blocked = false;
-      if (allowed()) play();
+      if (pending) label();
+      else if (allowed()) play();
     });
     video.addEventListener('play', () => {
       // A queued event from a cancelled request is not a manual-play gesture.
@@ -228,7 +231,12 @@
         state.update();
       });
     }, { threshold: .1 });
-    labVideos.forEach(video => labVisibility.observe(video));
+    const nearby = new IntersectionObserver(entries => {
+      entries.filter(entry => entry.isIntersecting).forEach(({ target }) => { nearby.unobserve(target); byVideo.get(target).near(); });
+    }, { rootMargin: '1000px 0px' });
+    // These films come from another site. The page itself loads first, even where one stands on the first screen.
+    const approach = () => labVideos.forEach(video => { nearby.observe(video); labVisibility.observe(video); });
+    if (document.readyState === 'complete') approach(); else window.addEventListener('load', approach, { once: true });
   }
   document.addEventListener('visibilitychange', refresh);
   reducedMotion.addEventListener('change', () => labRecords.forEach(state => state.update()));

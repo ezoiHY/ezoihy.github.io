@@ -7,15 +7,12 @@
 }
 :root[data-theme="dark"] { --amber:#ffb454; --amber-fill:#ff9f0a; }
 
-/* The first visit resolves in two short groups. No text metrics change. */
+/* The first visit arrives once. No text metrics change. */
 @media (prefers-reduced-motion:no-preference) {
   html { scroll-behavior:smooth; }
   html:has(:focus-visible) { scroll-behavior:auto; }
   :root[data-intro="play"] :is(.profile-section,.document-panel > .shell) {
     animation:arrival 640ms var(--ease-out-soft) backwards;
-  }
-  :root[data-intro="play"] .home-page > .home-jumps + .work-block {
-    animation:arrival 640ms var(--ease-out-soft) 90ms backwards;
   }
   :is(.quick-trigger,.filter-button,.project-view-switch button,.compare-swap,.search-scopes button) {
     transition:transform var(--motion-fast) var(--motion-ease),color var(--motion-fast) ease,background-color var(--motion-fast) ease;
@@ -59,7 +56,8 @@
 }
 @media (hover:none) { .footer-shortcuts { display:none !important; } }
 @media (max-width:760px) {
-  .footer-main { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  /* The longest names of the first list stand side by side, even on the narrowest phone. */
+  .footer-main { grid-template-columns:minmax(12.4em,1fr) minmax(0,1fr); }
   .footer-identity { grid-column:1 / -1; }
   .footer-column a { min-height:40px; font-size:.875rem; }
   .footer-sitemap { grid-template-columns:repeat(2,minmax(0,max-content)); }
@@ -194,7 +192,7 @@ button.search-result:focus-visible { outline:2px solid var(--accent); outline-of
 .error-page .error-code { margin:0 0 10px; color:var(--muted); font:500 1.0625rem/1.4 var(--system); letter-spacing:-.016em; }
 .error-page h1 { font:var(--section-font); letter-spacing:var(--section-spacing); }
 .error-page > p:not(.error-code) { max-width:42ch; margin:16px auto 24px; color:var(--muted); font:var(--intro-font); letter-spacing:var(--intro-spacing); }
-@media (max-width:680px) { .error-page { padding-block:30px 40px; } .reach-readout { justify-content:center; } }
+@media (max-width:680px) { .error-page { padding-block:30px 40px; } /* Always two lines, so a longer one moves nothing. */ .reach-readout { flex-direction:column; align-items:center; gap:0; } }
 
 @media (prefers-contrast:more), (forced-colors:active) {
   .toast,.shortcuts-dialog { border-width:2px; }

@@ -1,0 +1,33 @@
+{%- comment -%}
+  Research vision: take a cup from a robot's hand. The picture and the words are complete without scripts, and
+  assets/js/handover.js brings them to life.
+{%- endcomment -%}
+{%- assign pictures = '/assets/img/handover/' | relative_url -%}
+{%- assign themes = 'light,dark' | split: ',' -%}
+<figure class="vision-figure">
+  <div class="handover" data-handover data-model="{{ '/assets/models/handover/hands.bin.gz' | relative_url }}" role="group" aria-label="Take a cup from a robot's hand">
+    <div class="handover-view">
+      {% for theme in themes %}<picture class="handover-still" data-still="{{ theme }}">
+        <source media="(max-width: 560px)" srcset="{{ pictures }}phone-{{ theme }}.webp" width="700" height="728">
+        <img src="{{ pictures }}wide-{{ theme }}.webp" width="1683" height="870" loading="lazy" decoding="async"
+             alt="A robot's hand holds a cup by its sides. A person's hand reaches for the rim.">
+      </picture>{% endfor %}
+      <canvas aria-hidden="true"></canvas>
+      <div class="handover-grab" aria-hidden="true"></div>
+      <div class="handover-note" data-note="sight" aria-hidden="true"><p><b>Sight</b><span></span></p></div>
+      <div class="handover-note" data-note="touch" aria-hidden="true"><p><b>Touch</b><span></span></p></div>
+    </div>
+    <div class="handover-panel">
+      <div class="handover-words" aria-live="off">
+        <p class="handover-line">It lets go when you take the weight.</p>
+        <p class="handover-why">Pull the cup sideways and it holds tighter.</p>
+      </div>
+      <canvas class="handover-trace" aria-hidden="true"></canvas>
+      <div class="handover-actions"><button type="button">Take the cup</button><button type="button">Tug it sideways</button></div>
+    </div>
+  </div>
+  <figcaption class="fine-print">
+    <h3>About the handover</h3>
+    <p>This is an interactive concept. Forces and water are computed live, and the grasp was solved in MuJoCo. Robot hand model: <a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/sharpa_wave" target="_blank" rel="noopener noreferrer">Sharpa Wave</a> from MuJoCo Menagerie.</p>
+  </figcaption>
+</figure>

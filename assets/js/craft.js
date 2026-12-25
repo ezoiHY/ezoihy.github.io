@@ -339,7 +339,7 @@
   }
   const destinations = new Map();
   document.querySelectorAll('.desktop-nav a').forEach(anchor => {
-    const letter = anchor.textContent.trim().charAt(0).toLowerCase();
+    const letter = (anchor.dataset.key || anchor.textContent.trim()).charAt(0).toLowerCase();
     if (letter && !destinations.has(letter)) destinations.set(letter, anchor.href);
   });
   const editable = target => target instanceof Element && Boolean(target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])'));

@@ -67,30 +67,45 @@ export function decode(data, mesh) {
   return { position, normal, index };
 }
 
-/* ---- The person's hand, in millimetres: the same skeleton the grasp was solved on ---- */
+/* ---- The person's hand, in millimetres: the skeleton of scripts/handover/person.py, which has to say the same ---- */
+/* Where a finger begins and how long its first two bones are; how it stands and is rolled; how its second and third bone
+ * lean; and how far each of its knuckles comes out when it is bent to a right angle. */
 const FINGERS = [
-  { knuckle: [-2, 26, 91], length: [43, 25.5], spread: .10 },
-  { knuckle: [-4, 6, 95], length: [47, 29], spread: 0 },
-  { knuckle: [-3, -13.5, 89], length: [43.5, 27.5], spread: -.10 },
-  { knuckle: [0, -31, 79], length: [34, 19.5], spread: -.21 },
+  { knuckle: [-1, 26.5, 88], length: [42.5, 25.5], spread: .10, roll: -.07, lean: [.025, .035], knob: [2.4, 1.4, .7] },
+  { knuckle: [-3, 6, 88.5], length: [47, 29.5], spread: 0, roll: 0, lean: [0, .012], knob: [2.6, 1.4, .7] },
+  { knuckle: [-2.5, -13.5, 82.5], length: [43.5, 28], spread: -.10, roll: .09, lean: [-.02, -.03], knob: [2.4, 1.3, .7] },
+  { knuckle: [.5, -30.5, 73.5], length: [34, 20], spread: -.21, roll: .20, lean: [-.04, -.075], knob: [2, 1.1, .5] },
 ];
 const THUMB = (() => {
   const z = unit([.42, .62, .66]), a = [.62, -.70, .20], k = dot(a, z), x = unit(a.map((v, i) => v - z[i] * k));
   return frame(x, cross(z, x), z, [8, 22, 20]);
 })();
 /* Fingertips in the frame of the last bone of each finger, thumb first. */
-export const TIPS = [[4, [0, 0, 14.5]], [7, [0, 0, 11.6]], [10, [0, 0, 12.2]], [13, [0, 0, 12.2]], [16, [0, 0, 10.7]]];
+export const TIPS = [[4, [0, 0, 18]], [7, [0, 0, 14.5]], [10, [0, 0, 15]], [13, [0, 0, 15]], [16, [0, 0, 13]]];
 
+/* The forearm, the palm, three bones for each finger with the thumb first, and then helpers: one for the wrist and one for
+ * each joint. A helper turns half as far as the bone behind it. Without them a bent finger would look like a hose. */
+export const WRIST = 17;
 export function bones(q) {
-  const base = chain(THUMB, turn('y', q[0]), turn('x', q[1]), turn('z', q[2]));
-  const middle = chain(base, shift(0, 0, 45), turn('y', q[3])), end = chain(middle, shift(0, 0, 33), turn('y', q[4]));
-  const out = [turn('y', 0), shift(0, 0, 0), base, middle, end];
-  FINGERS.forEach(({ knuckle, length, spread }, i) => {
-    const k = 5 + i * 4;
-    const a = chain(shift(...knuckle), turn('x', -(spread + q[k + 1])), turn('y', q[k]));
-    const b = chain(a, shift(0, 0, length[0]), turn('y', q[k + 2]));
-    out.push(a, b, chain(b, shift(0, 0, length[1]), turn('y', q[k + 3])));
+  const out = Array(33); out[0] = out[1] = out[WRIST] = shift(0, 0, 0);
+  const finger = (i, root, length, bends, lean, knob) => {
+    // Each joint turns its bone and its helper, and the helper also comes out a little, as knuckles do.
+    const half = (joint, k) => chain(joint, shift(-knob[k] * Math.min(1 - Math.cos(bends[k]), 1.4), 0, 0)); let bone = root(1); out[2 + i * 3] = bone; out[18 + i * 3] = half(root(.5), 0);
+    for (const k of [1, 2]) { const at = chain(bone, shift(0, 0, length[k - 1])), aside = turn('x', lean[k - 1]); out[18 + i * 3 + k] = half(chain(at, turn('y', bends[k] / 2), aside), k); out[2 + i * 3 + k] = bone = chain(at, turn('y', bends[k]), aside); }
+  };
+  finger(0, k => chain(THUMB, turn('y', q[0] * k), turn('x', q[1] * k), turn('z', q[2] * k)), [45, 32.5], [0, q[3], q[4]], [0, 0], [0, 1.2, 1]);
+  FINGERS.forEach(({ knuckle, length, spread, roll, lean, knob }, i) => {
+    const [mcp, abd, pip, dip] = q.slice(5 + i * 4, 9 + i * 4);
+    finger(i + 1, k => chain(shift(...knuckle), turn('x', -(spread + abd * k)), turn('z', roll), turn('y', mcp * k)), length, [mcp, pip, dip], lean, knob);
   });
+  return out;
+}
+
+/* The picture of the skin shows the hand laid flat, its front on the left half and its back on the right. For each point: how
+ * open it is to its surroundings, then where it lies there, across and down from 0 to 1. Only the thumb had to be moved. */
+export function skinPlaces(data, { nv, open, side, moved, chart: [left, top, wide, tall] }, position) {
+  const seen = columns(data, open, nv, 1, 'thin'), back = columns(data, side, nv, 1, 'thin'), off = columns(data, moved, nv, 2, 'wide'), out = new Float32Array(nv * 3);
+  for (let i = 0; i < nv; i++) out.set([seen[i] / 60, ((position[i * 3 + 1] + off[i * 2] / 20 - left) / wide + back[i]) / 2, (top - position[i * 3 + 2] - off[i * 2 + 1] / 20) / tall], i * 3);
   return out;
 }
 

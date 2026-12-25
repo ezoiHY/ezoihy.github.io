@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Takes the still pictures of the handover on the homepage for visitors who see a picture first, or only a picture.
+/* Takes the still pictures of the handover on the Research page for visitors who see a picture first, or only a picture.
  * They are transparent like the scene, one for each theme. The live scene replaces them without a jump, so run this
  * after changing the camera, the light, the hands or the first frame.
  *   BROWSER_EXECUTABLE=/path/to/full/chrome SITE_URL=http://127.0.0.1:4000 node scripts/handover/render_posters.cjs */
@@ -13,7 +13,7 @@ const SCREENS = [['wide', { viewport: { width: 1440, height: 900 }, deviceScaleF
   await Promise.all(SCREENS.flatMap(([name, screen]) => ['light', 'dark'].map(async colorScheme => {
     // Reduced motion keeps the scene on its first frame.
     const page = await (await browser.newContext({ ...screen, colorScheme, reducedMotion: 'reduce' })).newPage();
-    await page.goto(`${origin}/`); await page.locator('[data-handover]').scrollIntoViewIfNeeded(); await page.locator('[data-handover].is-live').waitFor({ timeout: 20000 }); await page.waitForTimeout(700);
+    await page.goto(`${origin}/research/`); await page.locator('[data-handover]').scrollIntoViewIfNeeded(); await page.locator('[data-handover].is-live').waitFor({ timeout: 20000 }); await page.waitForTimeout(700);
     const picture = await page.evaluate(async () => {
       const { scene } = document.querySelector('[data-handover]').handover, { draw } = scene; let last = null; scene.draw = what => { last = what; draw(what); };
       dispatchEvent(new Event('resize')); document.querySelector('[data-handover]').dispatchEvent(new PointerEvent('pointermove', { clientX: 5, clientY: 5, bubbles: true })); while (!last) await new Promise(requestAnimationFrame);

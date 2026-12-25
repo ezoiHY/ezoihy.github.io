@@ -3,5 +3,5 @@ import { prepare } from './stage.js';
 
 const part = (stage, name) => stage.querySelector(name), more = document.querySelector('.insertion-more');
 for (const stage of document.querySelectorAll('[data-insertion]')) prepare(stage, { what: 'the arm', play: part(stage, '.direction-play'), controls: part(stage, '.direction-controls'), more, bring: () => import('./insertion/live.js') });
-for (const stage of document.querySelectorAll('[data-hands]')) prepare(stage, { what: stage.dataset.hands === 'follow' ? 'the hands' : 'the hand', play: part(stage, '.direction-play'), controls: part(stage, '.direction-controls'), bring: () => import('./hands/live.js') });
+for (const stage of document.querySelectorAll('[data-hands]')) prepare(stage, { what: 'the hands', play: part(stage, '.direction-play'), controls: part(stage, '.direction-controls'), bring: () => import('./hands/live.js') });
 const footage = document.querySelector('[data-instruct]'); if (footage) import('./instruct.js').then(({ begin }) => begin(footage));

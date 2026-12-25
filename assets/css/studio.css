@@ -28,6 +28,8 @@
   --page-gutter:clamp(20px,6.25vw,52px);
   --page-inset:max(var(--page-gutter), (100% - var(--measure)) / 2);
   --section-gap:clamp(76px,10.5vw,148px);
+  /* Rows with a title on the left. What there is to say begins on the same line everywhere, a third of the way across. */
+  --split:minmax(0,1fr) minmax(0,2fr); --split-gap:clamp(28px,4.4vw,54px);
 
   --ink:#1d1d1f; --muted:#66666b; --soft:#6e6e73; --accent:#0066cc;
   --surface:#fff; --bg:#fff; --line:#e2e2e6; --plate:#f5f5f7; --plate-hover:#efeff2;
@@ -92,6 +94,12 @@ h3 { font:var(--entry-title); letter-spacing:var(--entry-spacing); text-wrap:pre
 h4,h5,h6 { font:500 1.0625rem/1.4 var(--display); letter-spacing:-.014em; }
 strong { font-weight:600; }
 [hidden] { display:none !important; }
+/* What needs a script appears once it runs. Where scripts run, its place is kept until then, so nothing else moves. */
+@media screen and (scripting:enabled) {
+  .project-browser-controls[hidden] { display:grid !important; visibility:hidden; }
+  .footer-clock[hidden] { display:flex !important; visibility:hidden; }
+}
+@media screen and (scripting:enabled) and (hover:hover) { .footer-shortcuts[hidden] { display:inline-flex !important; visibility:hidden; } }
 :focus-visible { outline:2px solid var(--accent); outline-offset:4px; border-radius:4px; }
 ::selection { background:color-mix(in srgb,var(--accent) 22%,transparent); }
 kbd { padding:1px 5px; border:1px solid var(--line); border-radius:5px; background:var(--surface); font:500 .6875rem var(--system); }
@@ -109,22 +117,30 @@ kbd { padding:1px 5px; border:1px solid var(--line); border-radius:5px; backgrou
 }
 
 /* ---- Picture frames ---- */
-.project-visual,.lab-demo-media,.project-motion,
+.project-visual,.project-motion,
 .project-figure .project-media-link,.project-screenshot > a {
   width:100%; aspect-ratio:var(--media-ratio); min-width:0; min-height:0;
   overflow:hidden; border-radius:var(--radius-media);
 }
-.project-visual,.lab-demo-media { align-self:start; }
+.project-visual { align-self:start; }
 /* Keep the source intact. The frame fills any space around a non-widescreen image. */
 [data-media-kind="Hardware"] { --media-matte:#141414; }
 [data-media-kind="Simulation"] { --media-matte:#24272d; }
-.project-visual,.lab-demo-media,
+.project-visual,
 .project-figure .project-media-link,.project-figure .project-motion,.project-screenshot > a {
   box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 7%,transparent);
   background:var(--media-matte,var(--plate));
 }
 
 /* ---- Page frame ---- */
+/* The paper of a short page reaches down to the footer, and the footer to the edge of the window. */
+@media screen {
+  body { display:flex; flex-direction:column; min-height:100vh; min-height:100svh; }
+  .main-shell { display:grid; flex:1 0 auto; grid-template-columns:minmax(0,1fr); }
+}
+.split { display:grid; grid-template-columns:var(--split); align-items:first baseline; gap:var(--split-gap); }
+@media (max-width:760px) { .split { grid-template-columns:minmax(0,1fr); gap:14px; } }
+@media print { .split { display:block; } }
 .shell { width:calc(100% - 48px); max-width:var(--measure); margin-inline:auto; }
 .document-panel > .shell { width:100%; max-width:none; }
 .main-shell { padding:0; min-height:0; }
@@ -217,13 +233,7 @@ kbd { padding:1px 5px; border:1px solid var(--line); border-radius:5px; backgrou
 .error-page { text-align:center; padding-block:70px; }
 .error-page p { margin:20px 0; }
 
-/* ---- Research and project media ---- */
-.lab-demo { min-width:0; }
-.lab-demo-media { position:relative; }
-.lab-demo-media video { display:block; width:100%; height:100%; }
-.lab-demo-poster { position:absolute; inset:0; width:100%; height:100%; }
-.lab-demo-media.is-enhanced:not(.is-ready) video { opacity:0; pointer-events:none; }
-.lab-demo-media.is-ready .lab-demo-poster { display:none; }
+/* ---- Project media ---- */
 .project-figure { max-width:580px; margin:0 auto 30px; }
 .project-figure .project-media-link img,.project-screenshot > a img { width:100%; height:100%; object-fit:contain; }
 .project-figure figcaption { text-align:center; }
@@ -424,11 +434,8 @@ kbd { padding:1px 5px; border:1px solid var(--line); border-radius:5px; backgrou
   :root[data-theme="dark"] { --muted:#d2d2d7; --soft:#d2d2d7; --on-sky:#d2d2d7; --on-sky-large:#d2d2d7; --line:#8e8e93; }
 }
 @media print {
-  .home-jumps,.project-browser-controls,.project-empty,.breadcrumbs { display:none !important; }
+  .project-browser-controls,.project-empty,.breadcrumbs { display:none !important; }
   .project-motion-video,.project-motion-toggle { display:none !important; }
-  .lab-demo-media { display:none !important; }
-  .lab-demo { break-inside:avoid; }
-  .lab-demo + .lab-demo { margin-top:18px; }
   :root,:root[data-theme="dark"],:root[data-background="wallpaper"],:root[data-background="wallpaper"][data-theme="dark"] { --bg:#fff; --ink:#111; --muted:#444; --soft:#555; --on-sky:#444; --on-sky-large:#555; --line:#ccc; --accent:#222; --surface:#fff; --glass:#fff; --plate:#fff; --pill:transparent; }
   .header-wrap,.site-footer,.search-dialog,.wallpaper-dialog,.skip-link,.desktop-wallpaper { display:none !important; }
   body { font-size:11pt; background:#fff; }

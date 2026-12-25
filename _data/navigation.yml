@@ -1,11 +1,19 @@
+# The header, the menu on phones, the footer, the search and the keyboard shortcuts follow this list. G and the first letter
+# of a title open a page. `key` names another letter where two pages begin with the same one.
 - title: Home
   url: /
   icon: home
 - title: Research
-  aliases: Research publications papers
-  url: /publications/
+  aliases: Research vision interests directions
+  url: /research/
   icon: research
+- title: Publications
+  aliases: Publications papers submissions
+  url: /publications/
+  icon: book
+  key: u
 - title: Projects
+  aliases: Projects demos
   url: /projects/
   icon: grid
 - title: About

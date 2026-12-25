@@ -1,5 +1,5 @@
 #!/bin/sh
-# Rebuilds the hands that the homepage draws. README.md in this folder explains the steps.
+# Rebuilds the hands that the Research page draws. README.md in this folder explains the steps.
 #   SHARPA_WAVE=/path/to/mujoco_menagerie/sharpa_wave scripts/handover/build.sh
 # Needs uv and Node. The steps in between are kept in scripts/handover/build, which git ignores.
 set -eu

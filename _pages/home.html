@@ -4,9 +4,11 @@ title: Yu Han (Harry)
 permalink: /
 page_class: home
 searchable: true
-description: Yu Han (Harry), Robotics Engineering undergraduate at SCUT and research assistant at PAIRS Lab, HKUST(GZ). Research vision, experience and writing.
+description: Yu Han (Harry), Robotics Engineering undergraduate at SCUT and research assistant at PAIRS Lab, HKUST(GZ). Research, experience and writing.
 ---
 {% assign profile = site.data.profile %}
+{%- comment -%} The vision moved to the Research page in December 2026. Its old address leads there. {%- endcomment %}
+<script>if (location.hash === '#vision') location.replace({{ '/research/#vision' | relative_url | jsonify }});</script>
 <article class="home-page shell">
   {% include coastal-field.liquid %}
   <section class="profile-section" aria-labelledby="profile-name">
@@ -31,7 +33,7 @@ description: Yu Han (Harry), Robotics Engineering undergraduate at SCUT and rese
         </li>
       </ul>
       <nav class="profile-links" aria-label="Explore my work">
-        <a class="profile-primary-link" href="{{ '/publications/' | relative_url }}">Research {% include icon.liquid name='arrow' %}</a>
+        <a class="profile-primary-link" href="{{ '/research/' | relative_url }}">Research {% include icon.liquid name='arrow' %}</a>
         <a href="{{ '/assets/pdf/yu-han-cv.pdf' | relative_url }}" download><span><span class="narrow-hidden">Download </span>CV</span> {% include icon.liquid name='download' %}</a>
         <a href="mailto:{{ profile.email | escape }}">Email</a>
       </nav>
@@ -48,40 +50,11 @@ description: Yu Han (Harry), Robotics Engineering undergraduate at SCUT and rese
     </a>
   </section>
 
-  <nav class="home-jumps" aria-label="On this page"><a href="#vision">Vision</a><a href="#experience-title">Experience</a><a href="#posts-title">Writing</a></nav>
-
-  <section class="home-section work-block research-vision" aria-labelledby="vision">
-    <div class="vision-copy">
-      <h2 id="vision">Research vision</h2>
-      <div class="vision-lead">
-        <p class="vision-statement">{{ profile.research_vision.statement | escape }}</p>
-        <p class="vision-example">{{ profile.research_vision.example | escape }}</p>
-      </div>
-    </div>
-    <figure class="vision-figure">
-      <div class="handover" data-handover data-model="{{ '/assets/models/handover/hands.bin.gz' | relative_url }}" role="group" aria-label="Take a cup from a robot's hand">
-        <div class="handover-view">
-          {% assign themes = 'light,dark' | split: ',' %}{% for theme in themes %}<picture class="handover-still" data-still="{{ theme }}">
-            <source media="(max-width: 560px)" srcset="{{ '/assets/img/handover/phone-' | append: theme | append: '.webp' | relative_url }}" width="700" height="728">
-            <img src="{{ '/assets/img/handover/wide-' | append: theme | append: '.webp' | relative_url }}" width="1683" height="947" loading="lazy" decoding="async"
-                 alt="A robot's hand holds a cup by its sides. A person's hand reaches for the rim.">
-          </picture>{% endfor %}
-          <canvas aria-hidden="true"></canvas>
-          <div class="handover-grab" aria-hidden="true"></div>
-          <div class="handover-note" data-note="sight" aria-hidden="true"><p><b>Sight</b><span></span></p></div>
-          <div class="handover-note" data-note="touch" aria-hidden="true"><p><b>Touch</b><span></span></p></div>
-        </div>
-        <div class="handover-panel">
-          <div class="handover-words" aria-live="off">
-            <p class="handover-line">It lets go when you take the weight.</p>
-            <p class="handover-why">Pull the cup sideways and it holds tighter.</p>
-          </div>
-          <canvas class="handover-trace" aria-hidden="true"></canvas>
-          <div class="handover-actions"><button type="button">Take the cup</button><button type="button">Tug it sideways</button></div>
-        </div>
-      </div>
-      <figcaption><span>Interactive concept. Forces and water are computed live; the grasp was solved in MuJoCo with the <a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/sharpa_wave">Sharpa Wave hand model</a>.</span><a class="vision-link" href="{{ '/projects/' | relative_url }}?area=robotics">Robotics projects {% include icon.liquid name='arrow' %}</a></figcaption>
-    </figure>
+  <section class="home-section work-block home-question">
+    <a href="{{ '/research/' | relative_url }}">
+      <h2>{{ profile.research_vision.statement | escape }}</h2>
+      <span>Research vision {% include icon.liquid name='arrow' %}</span>
+    </a>
   </section>
 
   <section class="home-section work-block work-path" aria-labelledby="experience-title">

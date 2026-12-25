@@ -1,8 +1,8 @@
-# Models for the hands on the homepage and the Research page
+# Models for the hands on the Research page
 
 `hands.bin.gz` holds what the scene draws with: the robot's hand, a person's hand, the two grasps and the
 recorded motion of the robot's fingers. `assets/js/handover/shapes.js` reads it and `scripts/handover/` makes it. The
-directions Dexterous manipulation and Human sensing on the Research page use the hands without the grasps.
+direction Human manipulation data uses the hands without the grasps.
 
 ## The robot's hand
 

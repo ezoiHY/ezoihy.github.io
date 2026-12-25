@@ -32,7 +32,7 @@
     if (body) { body.classList.add('has-outline'); body.prepend(navigation); } else content.before(navigation);
 
     // The section being read is marked once its heading passes the upper third of the window,
-    // as the home page's section navigator does; at the end of the page the last one is.
+    // and at the end of the page the last one is.
     let current = -1;
     let scheduled = false;
     const mark = index => {

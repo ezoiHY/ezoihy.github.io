@@ -3,13 +3,14 @@
  * along its own. Material numbers are those of the robot's shader. */
 import { clamp, cross, unit } from '../handover/space.js';
 
-const TAU = Math.PI * 2, WRIST = { x: -.0005, a: .0204, b: .0288 }, SHELL = 0, JOINT = 1, METAL = 2, STRAP = 4, GLASS = 5;
+const TAU = Math.PI * 2, WRIST = { x: -.00034, reach: [.02641, -.00400, -.00084] }, SHELL = 0, JOINT = 1, METAL = 2, STRAP = 4, GLASS = 5;
 export const SENSORS = 8;
 
-/* A point on the skin and the way out from it. */
+/* A point on the skin of the wrist and the way out from it. `reach` says how far the tangent is from the middle in each
+ * direction, so a strap that follows it never bends inwards. scripts/hands/gestures.py measures it on the person's arm. */
 function skin(angle) {
-  const c = Math.cos(angle), s = Math.sin(angle);
-  return { p: [WRIST.x + WRIST.a * c, WRIST.b * s, 0], out: unit([c / WRIST.a, s / WRIST.b, 0]) };
+  const [r, two, four] = WRIST.reach, c = Math.cos(angle), s = Math.sin(angle), away = r + two * Math.cos(2 * angle) + four * Math.cos(4 * angle), along = -2 * two * Math.sin(2 * angle) - 4 * four * Math.sin(4 * angle);
+  return { p: [WRIST.x + away * c - along * s, away * s + along * c, 0], out: [c, s, 0] };
 }
 /* Where each sensor sits, at even distances round the wrist and starting on the palm's side. */
 export const SEATS = (() => {
@@ -48,7 +49,7 @@ function workshop() {
 export function bandShape() {
   const make = workshop();
   // The strap: a flat rounded profile swept round the wrist. Each row is how far out, how high, and the way it faces.
-  const profile = [], tall = .0082, thin = .0006, thick = .0030, r = .0011;
+  const profile = [], tall = .0082, thin = 0, thick = .0024, r = .0011;
   for (const [x, z, from] of [[thick - r, tall - r, 0], [thin + r, tall - r, 1], [thin + r, r - tall, 2], [thick - r, r - tall, 3]]) {
     for (let i = 0; i <= 4; i++) { const a = (from + i / 4) * Math.PI / 2; profile.push([x + Math.cos(a) * r, z + Math.sin(a) * r, Math.cos(a), Math.sin(a)]); }
   }
@@ -57,7 +58,7 @@ export function bandShape() {
   make.weave(0, turns + 1, profile.length, true);
   for (const { p, out } of SEATS) {
     const axes = [cross([0, 0, 1], out), out, [0, 0, 1]], up = away => p.map((v, i) => v + out[i] * away);
-    make.block(up(.0037), axes, [.0078, .0031, .0122], .0026, SHELL); make.block(up(.0068), axes, [.0008, .0005, .0040], .0004, METAL);
+    make.block(up(.0031), axes, [.0078, .0031, .0122], .0026, SHELL); make.block(up(.0062), axes, [.0008, .0005, .0040], .0004, METAL);
   }
   return make.done();
 }

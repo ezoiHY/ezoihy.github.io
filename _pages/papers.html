@@ -2,17 +2,18 @@
 layout: default
 title: Publications
 permalink: /papers/
+nav_section: /publications/
 canonical_url: /publications/
 sitemap: false
 ---
 <section class="shell papers-forward" aria-labelledby="papers-title">
   <h1 id="papers-title">Publications</h1>
-  <p>The publication list is part of my research page, alongside my research directions and demos.</p>
-  <a class="folio-action" href="{{ '/publications/#publications' | relative_url }}">View publications {% include icon.liquid name='arrow' %}</a>
+  <p>My publications have moved to a page of their own.</p>
+  <a class="folio-action" href="{{ '/publications/' | relative_url }}">View publications {% include icon.liquid name='arrow' %}</a>
 </section>
 <script>
-  const researchPage = new URL({{ '/publications/' | relative_url | jsonify }}, location.href);
-  researchPage.search = location.search;
-  researchPage.hash = location.hash || '#publications';
-  location.replace(researchPage.href);
+  const page = new URL({{ '/publications/' | relative_url | jsonify }}, location.href);
+  page.search = location.search;
+  page.hash = location.hash;
+  location.replace(page.href);
 </script>

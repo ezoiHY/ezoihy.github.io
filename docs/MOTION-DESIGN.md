@@ -43,15 +43,13 @@ A second pass adds personality without decoration for its own sake. The language
 
 | Interaction | Response |
 | --- | --- |
-| First page of a visit | The introduction and portrait arrive together over 640ms. The research vision follows 90ms later. `harry-intro` in session storage limits this to the first page. The scenery settles separately, and the intro attribute clears after 900ms. |
+| First page of a visit | The introduction and portrait arrive together over 640ms. `harry-intro` in session storage limits this to the first page. The scenery settles separately, and the intro attribute clears after 900ms. |
 | Theme toggle | The new palette expands from the button over 240ms when View Transitions are available. A keyboard shortcut or reduced motion applies the new theme immediately. |
 | Portrait (pointer only) | Two marks move along the image edges. A small label gives the normalized pointer coordinates. |
 | Project imagery | On Projects, hovering over a picture reveals measured project facts. Hovering over Quick look enlarges its background over 140 ms. The 44px target stays fixed. Reduced motion disables the transform. |
 | Quick look | The dialog follows the current project filters. Buttons advance the images and arrow keys change the selection immediately. Horizontal drags follow the finger. A 100ms velocity projection determines whether to advance or return. The critically damped spring starts from the release velocity and can be interrupted. Vertical scrolling and pinch zoom stay native. Reduced motion preserves swipes with an immediate change on release. |
 | Section headings | A link to the full record shares the heading baseline. No separate entry effect runs on the heading. |
-| Research vision | The example sentence takes on ink as the reader scrolls, and the stage of the handover settles from 93% to full size as it enters. Both are CSS view timelines, so they follow the reader's own scroll and stop with it. |
 | Timeline | Lines draw from left to right once in view, then labels fade in. Hovering an appointment (or focusing a link inside it) highlights its bar and dims the rest; the pointer shows a date scrubber over the axis, which scrolling clears. |
-| Homepage section navigator | A single pill follows the section in view. The links rest at the foot of the sky and become a glass capsule once they pin above other content. |
 | Long pages | A 2px reading-progress line follows the scroll position (CSS `scroll()` timeline, or a passive listener where unsupported or with reduced motion). |
 | Feedback | Copy actions show a toast in the top layer (manual popover) and announce the message through a separate polite live region. |
 | 404 page | A planar three-link arm solves inverse kinematics (FABRIK) toward the pointer and reports its joint angles. After 2.6s without input its target drifts along a slow figure eight; out-of-reach targets turn amber. The loop stops while the stage is off screen or the tab is hidden. |
@@ -75,7 +73,7 @@ The background light was rebuilt around Apple's published guidance: [Human Inter
 | Give people a stationary frame of reference; avoid motion at the edges of the view. | The photograph no longer pans or zooms. The margins change only in luminance. |
 | Avoid sustained oscillation, especially around 0.2 Hz. | The 8–15s back-and-forth sweeps are gone. Each layer breathes and drifts on its own 30–75s period per axis (full cycles of 30–150s), with amplitudes of at most 2.4%. Every cycle divides one hour, so the composite repeats at most hourly and the clock phase stays continuous across its hourly wrap. |
 | Motion should be realistic and follow expectations. | One sun, interpolated from Apple's own solar samples for these frames (`apple-solar.json`), lights everything. The camera looks up the coast, so sunrise light enters from the land on the right and sunset light from the ocean on the left; midday light is diffuse. Previewing a time moves the sun with a 1.4s glide. |
-| Liquid Glass belongs to the control layer, reflects its surroundings, shows specular highlights that react to movement, and should be used sparingly. | The header, pinned section navigator and project toolbar share a specular edge. It reflects the sky's hue, has sun-tinted light just beneath it, and leans toward a nearby mouse or pen. Content panels keep a standard material with a still 1px top highlight. |
+| Liquid Glass belongs to the control layer, reflects its surroundings, shows specular highlights that react to movement, and should be used sparingly. | The header and the project toolbar share a specular edge. It reflects the sky's hue, has sun-tinted light just beneath it, and leans toward a nearby mouse or pen. Content panels keep a standard material with a still 1px top highlight. |
 | Make motion optional. | The wallpaper switch is now **Animate light**. Reduced motion keeps the light visible and completely still, with no pointer response. Reduced transparency, increased contrast and forced colors remove the light layers. |
 
 Two further details follow Apple's habits rather than a specific rule. The inline head script sets `--ambient-t` from the clock and every light animation uses it as a negative delay, so the light continues across navigation instead of restarting (measured phase error 0.04s between Home and About). And like macOS Sonoma's aerial wallpaper, which moves on the lock screen and comes to rest on the desktop, the scenery settles into place once, on the first page of a visit, then holds still while you read.
@@ -90,7 +88,7 @@ Two further details follow Apple's habits rather than a specific rule. The inlin
 
 ## Research interests and typography
 
-The interests became four [research directions](#research-directions--december-24-2026) on December 24, 2026.
+The interests became [research directions](#research-directions--december-24-2026) on December 24, 2026, four at first and three a day later.
 
 The first typography took cues from the [Mac overview](https://www.apple.com/mac/) and [Apple Machine Learning Research](https://machinelearning.apple.com/) and used the system faces; since December 24 the site is set in Geist. The display scale, body text and labels are defined in `assets/css/studio.css`. The homepage name has its own size in `assets/css/home-work.css`. Body text uses 17 px type with 26 px line spacing at the default browser font size.
 
@@ -109,7 +107,7 @@ The Projects page and case studies were reorganised around the archive's own str
 | Year sections | Each year has a heading and a live count. A year with no match is hidden in the same pass that moves the cards, so the reflow animates once. |
 | Cards | A kicker with year, category and Ongoing; an evidence label on the image; topic chips that search in place and bring the toolbar into view when it is off screen; the case-study arrow nudges 3px on hover. |
 | Comparison | Compare opens in the same place as Index. Covers and years head the columns, and a swap control exchanges them. Changing the pair fades the table from 35% over 260 ms without moving it. |
-| Case-study outline | At 1100px and wider the outline sits in the left column of the engineering-notes grid, stays in view while the text scrolls, and marks the section whose heading has passed the upper third of the window, or the last section at the end of the page (the same rule as the homepage navigator, using one passive scroll listener that reads layout once per frame). |
+| Case-study outline | At 1100px and wider the outline sits in the left column of the engineering-notes grid, stays in view while the text scrolls, and marks the section whose heading has passed the upper third of the window, or the last section at the end of the page (one passive scroll listener reads the layout once per frame). |
 | Continuation | Related projects appear as thumbnail cards with descriptions; previous and next follow the archive order and skip a neighbour already shown as related. Thumbnails lean in on hover and the pager arrows nudge toward their direction. |
 | Page transitions | The image morph now also starts from an index thumbnail or a related-project thumbnail, and a case study reached from another case study names its own hero. The picture that was pressed or focused wins; otherwise index thumbnails yield to the larger card images. |
 
@@ -127,7 +125,7 @@ A section-link mark (`#`) that wrapped some case-study headings onto an empty se
 
 ## Visual design — December 24, 2026
 
-The owner asked for a more refined, premium look with Apple's and OpenAI's sites as references. From both come large medium-weight headings, one typeface, pills with a single dark primary action, gray plates in place of outlined boxes, and very little color. Content, routes and the 930px text column are unchanged. The implementation is original site code; the typeface is the only addition.
+This version aims for a more refined, premium look, with Apple's and OpenAI's sites as references. From both come large medium-weight headings, one typeface, pills with a single dark primary action, gray plates in place of outlined boxes, and very little color. Content, routes and the 930px text column are unchanged. The implementation is original site code; the typeface is the only addition.
 
 | Element | Treatment |
 | --- | --- |
@@ -136,10 +134,10 @@ The owner asked for a more refined, premium look with Apple's and OpenAI's sites
 | Sky | Every page opens under the Big Sur photograph, which dissolves into plain paper through an eased gradient before the reading starts. On the light theme the darker hours are exposed like a high-key print; on the dark theme the paper is black. |
 | Text on the sky | Secondary text uses `--on-sky` and `--on-sky-large`, which keep 4.5:1 (3:1 from 24px up) against the photograph at every hour. |
 | Plates | The timeline, writing cards, engineering notes, related projects and footer sit on `--plate`. A picture inside a plate uses a smaller, concentric corner. |
-| Width | Text keeps to 930px. On wide screens the research vision, the timeline and the writing cards reach up to 96px past it (`--bleed`). |
-| Research vision | The question and its example read as one paragraph in two tones. The lighter tone already meets 3:1 for large text, so nothing waits to be revealed. Without view timelines, or with reduced motion, both stay as they are. |
+| Width | Text keeps to 930px. On wide screens the stages of the Research page, the timeline and the writing cards reach up to 96px past it (`--bleed`). |
+| Research vision | The question stands beside the name of the page, with its example below in the size of an introduction. Nothing waits to be revealed. |
 | Page load | Safari styles a page once before its stylesheets apply, so links, buttons and timeline bars used to fade in from the browser's defaults. The inline head script marks the page `data-loading`, which holds transitions until two frames after the document is ready. |
-| Controls | Buttons, filters and tags are pills. One dark button leads a group; the others are light. The pinned navigator, Projects toolbar and mobile menu are the only glass. |
+| Controls | Buttons, filters and tags are pills. One dark button leads a group; the others are light. The Projects toolbar and the mobile menu are the only glass. |
 
 ### Validation
 
@@ -160,6 +158,8 @@ A third round took the glow out. The person's hand had been a cloud of blue poin
 
 A fourth round took the backdrop away. The scene had been a dark box in both themes, while the robot arm on the Research page stood on the page itself. The handover is transparent now too, and stands on the same gray plate. It has two sets of lamps: a bright room, reflected by the robot and the water, on the light theme, and the soft lamps in the dark from before on the dark one. A change of theme changes the light within half a second.
 
+The scene stood on the homepage at first. On December 25 it moved to the Research page, where it opens the vision, and the person's hand was made anew. See [pages and hands](#pages-and-hands--december-25-2026).
+
 | Situation | Response |
 | --- | --- |
 | Lift the cup | The load on the robot's fingertips falls, and its grip with it. Once almost none of the weight is left, the hand opens. |
@@ -174,7 +174,7 @@ A fourth round took the backdrop away. The scene had been a dark box in both the
 | Opening | Once, when most of the scene is in view, the person takes the cup and hands it back. Any action stops that. |
 | Wrist | The person's elbow follows the cup later and less far than the hand does, so the wrist bends. |
 | Color | The picture itself is neutral. Blue and orange mark only the words: what the robot sees and what it feels, and in the chart who carries the cup. |
-| At rest | The scene draws about 30 frames a second while nobody touches it, and none out of view or in a hidden tab. After 25 s without any action its time slows to a stop, until a pointer or a finger comes back. |
+| At rest | The scene draws about 30 frames a second while nobody touches it, and none out of view or in a hidden tab. After 25 s without any action its time slows to a stop, until a pointer or a finger comes back. Four seconds after it has left the window it gives its memory back. |
 | Reduced motion | No opening, drift or lean, and the water stays level and in the cup. Only the visitor's own actions move anything. |
 | Slow devices | Sharpness drops in steps when frames take too long. If they still take over 70 ms, the picture and its two sentences come back. |
 | Without the scene | The picture and the two sentences stand alone, without buttons. With Save-Data on, the first press of a button loads the scene. |
@@ -215,7 +215,7 @@ What it does is real in the sense that matters here. A small policy was trained 
 | Slow devices | Less sharpness first, then the pictures. |
 | Without the scene | The pictures, the curve and its table. Without JavaScript too. |
 
-Papers under review are a short list in the size of any other entry, between the directions and the demos, and on About.
+Papers under review are a short list in the size of any other entry, on Publications and on About.
 
 ### Validation
 
@@ -230,16 +230,19 @@ Papers under review are a short list in the size of any other entry, between the
 
 ## Research directions — December 24, 2026
 
-Projects, a robot arm, six interests, papers and lab videos stood below each other on the Research page, without an order that a visitor could follow. The page now goes from research directions to publications to demos. Two of the six interests overlapped others, so there are four directions. Force-aware robot learning is part of fine manipulation, where touch decides, and multimodal sensing is part of human sensing. Each direction has a name, a question, a few words about the owner's own work and one thing to look at.
+Projects, a robot arm, six interests, papers and lab videos stood below each other on the Research page, without an order that a visitor could follow. The page then went from research directions to publications to demos, before the last two got [pages of their own](#pages-and-hands--december-25-2026). Two of the six interests overlapped others, so there were four directions at first. Force-aware robot learning became part of fine manipulation, where touch decides, and multimodal sensing part of human sensing. Each direction got a name, a line about it, a few words about the owner's own work and one thing to look at.
 
 A second round on December 25 put the four on one stage. Visitors switch between them from side to side, and the demonstration changes with the words. Below each other they had taken several screens. The same round brought the camera and the wristband together: visitors had to choose one of them before, and now both read the same hand at the same time.
 
+A third round the same day made three directions of the four, as the owner set them: dexterous and fine manipulation, the collection of human manipulation data for robots, and agentic robot systems. The two scenes with hands had each told one half of the same story, so they became one. Sensors read a person's hand, and a robot's hand does what arrives. Every direction has one statement, a few sentences about the owner's own work and links to the projects behind it. The two demonstrations made at PAIRS Lab stand among the owner's other work, in the same kind of card.
+
+The page also got one grid. From its top to its end, headings and names stand in the left third, and everything else begins on one line in the right two thirds. Cards next to each other, now on Projects, share their rows, so their titles, texts and links line up.
+
 | Direction | Response |
 | --- | --- |
-| Fine manipulation | The [robot arm](#robot-arm--december-24-2026). Its close-up and its learning curve lie below the stage and fold away while another direction is shown. |
-| Dexterous manipulation | A person's hand makes five gestures and a robot's hand copies it a moment later. Visitors pick a gesture, or bend a finger of either hand by pointing at it; the other hand bends the same one. A pointer on the palm closes the hand. |
-| Human sensing | A small camera and a wristband read one hand together. The camera finds 21 landmarks, and the page works out the gesture's name from them. The wristband has eight muscle sensors and one for motion, whose lines run from the band across the plate. They are generated from how the fingers move, and the page says so. Either sensor can be taken away and brought back. |
-| Embodied intelligence | The film of the real quadruped. An instruction travels along three stations, then the film plays the part in which the robot does it, and stops at its last frame. |
+| Dexterous and fine manipulation | The [robot arm](#robot-arm--december-24-2026) puts pegs into holes. Its close-up and its learning curve open below the stage with a button, and fold away while another direction is shown. |
+| Human manipulation data | A small camera and a wristband read a person's hand together. The camera finds 21 landmarks, and the page works out the gesture's name from them. The wristband has eight muscle sensors and one for motion. What both find runs along lines to a robot's hand, which makes the same gesture .9 s later. The signals are generated from how the fingers move, and the page says so. Visitors bend a finger by pointing at it, close the hand with a pointer on the palm, and take either sensor away or bring it back. Without any sensor the robot's hand rests. |
+| Agentic robot systems | The film of the real quadruped. An instruction travels along three stations, then the film plays the part in which the robot does it, and stops at its last frame. |
 
 | On the stage | Response |
 | --- | --- |
@@ -248,25 +251,54 @@ A second round on December 25 put the four on one stage. Visitors switch between
 | Mouse wheel | A browser that snaps after every notch never gets to the next direction. One turn sideways therefore counts like a press on an arrow. |
 | Keyboard, screen reader | The names are tabs. Arrow keys, Home and End move between them, and only the direction that is shown can be reached. |
 | Address | It names the direction that is shown. A link, a reload and the way back open the same one. The old addresses of the six interests lead to where they went. |
-| Phones | The names run off the screen, and a swipe takes the place of the arrows. All four directions are as tall as the tallest one, so the stage keeps its height. |
-| By itself | The stage never moves on by itself. The hands go through their gestures until somebody picks one. After 45 s without a visitor they come to rest. |
-| Out of view | Nothing is drawn. After four seconds a scene gives its memory back, and its still picture stands in until it returns. |
-| Loading | A direction loads once it is shown or about to be; a pointer that rests on its name is enough. Its scene is put together when the stage has come to rest, and what only flies past stays a picture. The first pictures of videos far down the page load late as well. Two of those come from the lab's website and used to hold up the whole page. |
+| Phones | The names run off the screen, and a swipe takes the place of the arrows. All directions are as tall as the tallest one, so the stage keeps its height. |
+| By itself | The stage never moves on by itself. The hands go through their gestures until somebody points at them. After 45 s without a visitor they come to rest. |
+| Closer look | A button in the note about the arm opens it. The close-up is not drawn before that, which saves two fifths of the arm's frame cost. |
+| Notes | One short note below the stage belongs to the direction that is shown. It says where the shapes and numbers come from, and what is simulated. |
+| Out of view | Nothing is drawn. A scene that is more than a tenth of a screen away for four seconds gives its memory back, and its still picture stands in until it returns. |
+| Loading | A direction loads once it is shown or about to be; a pointer that rests on its name is enough. Its scene is put together when the stage has come to rest, and what only flies past stays a picture. |
 | From picture to scene | Both show the same moment in the same place, and one fades into the other without a flicker. |
 | Reduced motion | The next direction fades in where it is. Scenes are pictures until somebody presses one of their buttons, and with Save-Data as well. |
 | Slow devices | Less sharpness first, then the pictures. |
 | Without the scene | Pictures without buttons. Without JavaScript and on paper the directions stand below each other, the names are links and the film is an ordinary video. |
 
-The hands are those of the homepage, drawn by the same code, so a visitor who comes from there has most of it already. `assets/js/switcher.js` moves the stage. `assets/js/loop.js` keeps all live directions going, and slows them down, by the same rules.
+The hands are those of the handover further up the page, drawn by the same code, so most of what they need is there already. `assets/js/switcher.js` moves the stage. `assets/js/loop.js` keeps all live directions going, and slows them down, by the same rules.
 
 ### Validation
 
-- `scripts/check_hands.mjs` 12/12: every gesture within the reach of both hands' joints, one finger at a time, the names of the gestures from their landmarks, the robot following, the muscle signals at rest and in motion, both sensors at once and either of them taken away and brought back, and 40 simulated seconds of random choices in which nothing jumps. CI runs it before deploying.
-- `scripts/check_browser.cjs` with two new checks. `AUDIT_CHECKS=directions`: gestures by keyboard, pointer and finger, the camera and the wristband together and alone, pausing, memory given back and taken again, the film with its stations, reduced motion and no graphics card. `AUDIT_CHECKS=switching`: names, arrows, keys, wheel and finger, two quick presses, a change of mind on the way, old and new addresses, the way back from another page, five widths, a window that changes while the stage glides, pictures of the whole page, paper, and that nothing is fetched for a direction nobody looked at. All of its checks pass, with the four live ones run with a graphics card and without. `scripts/check_portfolio_flows.cjs` 9/9, now with the order of the page and the old addresses of the interests. `scripts/check_site.py`: 16 HTML pages, 14 required routes, 1728 local links and fragments, 16 search indexes. The three layout overrides are acknowledged.
-- Widths from 320px to 1460px in steps of 20px, for each of the four: no words at the edge of a plate or behind a hand, and no finger outside its picture. This found the close-up of the hole collapsed between 605 and 760 px, which is fixed.
-- Switching on the development Mac: 60 frames a second at desktop and phone size, and none of 1,103 frames took longer than 16.8 ms, whether a direction was new or had been seen before. The scene takes over from its picture 20 to 40 ms after the stage comes to rest, also with a processor slowed four times. None of its tasks reaches 50 ms there.
-- Frame cost there, on the graphics card and the processor together: .8 ms for the arm, 2.2 ms for the two hands and 1.2 ms for the hand with both sensors at 2x on a 1440px desktop, and .3, 1.0 and .6 ms at phone size. Frame pace: 60 frames a second, 99% of them within 16.8 ms. The main thread is as busy as with the version before, measured in turns: 15 to 17% with the arm at work.
-- Transfer on a first visit, before scrolling: 597 KB on the desktop, against 715 KB with the published page. A phone transfers 490 KB against 356, because the arm is near the top now. Read to the end it is 737 KB against 723, and 697 against 635 on the phone. Whoever looks at all four directions has 1107 and 1001 KB; 261 KB of that are the hands, which the homepage uses too.
-- Load, as the median of five local runs on an emulated 10 Mbit/s link: largest contentful paint 456 ms on a 2x desktop (444 before) and 468 ms on a 3x phone with its processor slowed four times (400 before), without layout shift. The page's load event comes after .4 s instead of 1.0 s.
+- `scripts/check_hands.mjs` 15/15: every gesture within the reach of both hands' joints, one finger at a time, the names of the gestures from their landmarks, the robot following once a gesture has arrived and not before, resting without a sensor, the muscle signals at rest and in motion, lines that carry how far each finger is bent, both sensors at once and either of them taken away and brought back, and random choices in which nothing jumps. CI runs it before deploying.
+- `scripts/check_browser.cjs`, all groups. `AUDIT_CHECKS=directions`: fingers bent by pointer and by touch, the camera and the wristband together and alone, pausing, memory given back and taken again, the film with its stations, reduced motion and no graphics card. `AUDIT_CHECKS=switching`: names, arrows, keys, wheel and finger, two quick presses, a change of mind on the way, old and new addresses, the way back from another page, the notes, the closer look and its address, five widths, a window that changes while the stage glides, pictures of the whole page, paper, and that nothing is fetched for a direction nobody looked at. `AUDIT_CHECKS=layout` also holds the page to its grid: the columns begin on one line, and cards in a row line up. The four live checks were run with a graphics card and without. `scripts/check_portfolio_flows.cjs` 9/9, now with the old addresses of all earlier interests, and with nothing asked of the lab's website before one of its films is near. `scripts/check_site.py`: 16 HTML pages, 14 required routes, 1709 local links and fragments, 16 search indexes. The three layout overrides are acknowledged.
+- Widths from 320px to 1460px in steps of 20px, for each of the three, and for the hands with every finger straight: no words at the edge of a plate or behind a hand, and no finger outside its picture. On phones the open hand used to touch the edge, which is fixed.
+- Frame cost on the development Mac, on the graphics card and the processor together: .5 ms for the arm, .8 ms with its closer look open and 2.2 ms for the two hands with both sensors at 2x on a 1440px desktop, and .3, .4 and 1.0 ms at phone size. The version before drew the close-up all the time, .8 ms with the arm. Frame pace: 60 frames a second, 99% of them within 16.8 ms. The main thread is busy 2% of the time with the arm, 15% with its closer look and 7% with the hands.
+- Switching there: 60 frames a second, and one of 995 frames took longer than 16.8 ms. The hands take over from their picture 20 to 60 ms after the stage comes to rest, also with a processor slowed four times, and none of their tasks reaches 50 ms there.
+- Transfer on a first visit, before scrolling: 828 KB on the desktop, against 796 KB with the published page at the same hour, because the picture of the hands shows more. A phone transfers 544 KB against 565. Read to the end it is 968 KB against 937, and 751 against 772 on the phone. Whoever looks at everything, the closer look included, has 1273 KB against 1306, and 1055 against 1076.
+- Load, as the median of five local runs on an emulated 10 Mbit/s link: largest contentful paint 408 ms on a 2x desktop (376 before) and 444 ms on a 3x phone with its processor slowed four times (464 before), without layout shift.
 - Unusual situations on the stage, one by one: a graphics card that goes away, a steady eight and thirty frames a second, 47 seconds without a visitor, a change of theme, text at 140% and 200%, forced colors, a phone held sideways, Save-Data, no JavaScript, and print.
-- Safari's engine: switching, addresses and all scenes work without errors at desktop and phone size, at 60 frames a second with 95% of them within 19 ms. Firefox and real phones were not tested.
+- Safari's engine: switching, addresses, the closer look, the film and all scenes work without errors at desktop and phone size, at 60 frames a second with 95% of them within 19 ms. Firefox and real phones were not tested.
+
+## Pages and hands — December 25, 2026
+
+The person's hand in both scenes did not look like a hand, and one page had to carry interests, papers and demos at once. This round gives the site a simpler order: a calm homepage, a Research page about interests and vision only, publications on a page of their own, and the demos among the projects.
+
+| Element | Treatment |
+| --- | --- |
+| Homepage | The first screen is all sky and as tall as the window, between 600 and 1080px. It holds a name, one sentence, two affiliations and three links. One question below it leads to Research. Experience, writing and contact follow. The floating section navigator is gone, because so short a page needs none. |
+| Research | The question comes first, with the handover as its example, then the three directions. Both stages have the same size on a desktop, and both stand on the page's grid. |
+| Publications | Papers under review are a short, quiet list. Published papers will stand above them. |
+| Projects | The two films made at PAIRS Lab are cards among the others: search, filters, the index and the list view include them. They ask the lab's website for nothing before the page itself has loaded and their card is 1000px away. |
+| Earlier addresses | A link to a section that moved leads to where it is now, and keeps the rest of the address. |
+| The person's hand | One smooth skin with 9,267 points in the proportions of an adult hand. Fingers taper, knuckles come out when they bend, and the thumb rests on the fingers it closes over. Lines, wrinkles and nails lie on it as a picture. The strap of the wristband follows the shape of the wrist. |
+| Closer look | The directions are the end of the page now, so the page only gets long enough while the closer look opens. It moves along with it, picture by picture. Whoever scrolls, presses or types takes over at once. |
+| Memory | The handover and the directions share a page. Whatever has been a tenth of a screen out of view for four seconds gives its memory back, so a scene that nobody can see holds none. |
+| Filters, clock | Their place is kept from the start, so nothing below them moves when the script brings them to life. |
+
+### Validation
+
+- Unit suites: hands 16/16, handover 14/14, insertion 6/6, wallpaper 13/13, light 8/8, glass 13/13, carousel 11/11. `scripts/check_site.py`: 17 HTML pages, 15 required routes, 1832 local links and fragments, 17 search indexes. The three layout overrides are acknowledged.
+- `scripts/check_browser.cjs`, all groups, and the four live ones with a graphics card and without. New are the first screen of the homepage, the way from its question to the demonstration, the layout of Publications, equal stages, and a handover that gives its memory back and goes on where it was. The check of the text over the sky now covers the whole first screen of the homepage. `scripts/check_portfolio_flows.cjs` 13/13, with the films among the projects and thirteen addresses from earlier versions.
+- Widths from 320px to 1920px for the homepage in three window heights, Research, Publications and Projects in both views, and from 320px to 1460px for each direction: nothing wider than the window, no words at an edge or on top of each other, and no finger on the words.
+- Frame cost of the handover on the development Mac: 2.4 ms at 2x on a 1440px desktop and 1.3 ms at phone size, against 2.5 and 1.1 ms before. All scenes run at 60 frames a second, 99% of them within 16.8 ms, with the main thread busy 7 to 18% of the time. Coming back to a scene that had given its memory back drops no frame.
+- Transfer on a first visit, against the version before at the same hour. The homepage: 472 KB instead of 807 on the desktop, 243 instead of 567 on a phone. Research before scrolling: 804 KB against 716, and 629 against 536 on a phone, as it opens with the handover now. Read to the end: 1049 against 856, and 874 against 743. Whoever looks at everything has 1099 KB against 1226, and 924 against 1047.
+- Load, as the median of five local runs on an emulated slow line, against the version before in the same runs. Largest contentful paint on a 2x desktop: homepage 376 ms (380), Research 528 (536), Projects 464 (508). On a 3x phone with its processor slowed four times: 284 (292), 444 (480) and 464 (448).
+- Layout shift: none on the homepage, Publications and Projects, where the filters used to push the first year down by up to 152px. On Research it is none on a phone and .0014 on a desktop, where the words on the stage change. In a browser without a graphics card it is up to .02, because the buttons of the handover disappear.
+- Safari's engine: the handover, all directions, switching and the closer look work without errors at desktop and phone size, at 60 frames a second. Firefox and real phones were not tested.

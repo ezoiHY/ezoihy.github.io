@@ -13,9 +13,9 @@ github: https://github.com/ezoihy
 avatar: /assets/img/portrait.webp
 avatar_small: /assets/img/optimized/portrait-480.webp
 avatar_large: /assets/img/optimized/portrait-800.webp
-headline: Research in dexterous manipulation, sensing, and embodied intelligence.
+headline: Research in dexterous and fine manipulation, human manipulation data for robots, and agentic robot systems.
 intro: I am pursuing a bachelor's degree in Robotics Engineering at South China University of Technology and work as a research assistant at PAIRS Lab, HKUST(GZ), supervised by Prof. Fangqiang Ding.
-home_intro: I study how robots interpret hand movements, adjust their grip and learn fine manipulation.
+home_intro: I work on dexterous and fine manipulation, human manipulation data for robots, and agentic robot systems.
 research_vision:
   statement: When should a robot let go?
   example: >-
@@ -25,40 +25,37 @@ bio:
   - >-
     I study Robotics Engineering at [South China University of Technology](https://www.scut.edu.cn/), with graduation expected in 2027. I also work as a research assistant in [Prof. Fangqiang Ding](https://fangqiangding.com/)'s [PAIRS Lab](https://pairslab.github.io/) at [The Hong Kong University of Science and Technology (Guangzhou)](https://www.hkust-gz.edu.cn/).
   - >-
-    I work in four directions: fine manipulation, dexterous manipulation, human sensing, and embodied intelligence. I use reinforcement learning for fine manipulation, for example with a Franka arm. My work also connects mechanism design with perception and control: I designed a [304 g, single-actuator prosthetic hand](/projects/underactuated-hand/) for adaptive grasping and developed [monocular RGB hand-motion retargeting](/projects/monocular-hand-control/) for a robotic hand in simulation. I have also worked on underwater visual recognition and natural-language robot control.
+    My research follows three directions: dexterous and fine manipulation, the collection of human manipulation data for robots, and agentic robot systems. I apply reinforcement learning to fine manipulation, for example with a Franka arm, and designed a [304 g, single-actuator prosthetic hand](/projects/underactuated-hand/) for adaptive grasping. I developed [monocular RGB hand-motion retargeting](/projects/monocular-hand-control/) for a robotic hand in simulation and connected a [locally deployed language model](/projects/language-quadruped/) to a quadruped robot. I have also worked on underwater visual recognition.
   - >-
     Before robotics, I spent six years (2016–2022) training and competing in informatics. That background in algorithms and programming informs my robot perception and control work, as well as the open-source tools I build: [PaperNAS](/projects/papernas/) for paper reading and research records, and [Hyadex](/projects/hyadex/) for coordinating coding agents.
-# Four directions, in the order of the Research page. `description` is the question, `context` what I did about it.
-# `covers` keeps the addresses of earlier interests that are part of a direction now.
+# Three directions, set by the owner, in the order of the Research page. `description` is what each is about in one line,
+# `context` what I did about it and what its demonstration shows. `covers` keeps the addresses of earlier interests.
 research_interests:
-  - title: Fine manipulation
-    description: How can a robot learn tasks that are decided within the last few millimetres, from what it sees and feels?
+  - title: Dexterous and fine manipulation
+    description: Learning contact-rich skills with millimetre precision.
     context: >-
-      I use reinforcement learning for fine manipulation, for example with a Franka arm. This one learned in simulation to put a peg in a hole, by trial and error. It runs live in your browser.
-    covers: [force-aware-robot-learning]
-  - title: Dexterous manipulation
-    description: How can a robot hand follow a person’s hand and adapt to what it holds?
-    context: >-
-      My prosthetic hand adapts its grasp with a single actuator. In simulation, I control a robot hand from one camera. Here one copies a person’s hand.
+      I apply reinforcement learning to fine manipulation, for example with a Franka arm, and designed an underactuated prosthetic hand for adaptive grasping. Here, a policy trained in simulation performs peg-in-hole insertion, live in your browser.
+    covers: [fine-manipulation, dexterous-manipulation, force-aware-robot-learning]
     links:
       - title: Prosthetic hand
         url: /projects/underactuated-hand/
-      - title: Hand retargeting
-        url: /projects/monocular-hand-control/
-  - title: Human sensing
-    description: What can a camera and a wristband tell a robot about a hand?
+      - title: Block stacking
+        url: /projects/#block-stacking
+  - title: Human manipulation data
+    description: Capturing how people use their hands, as data robots can learn from.
     context: >-
-      I reconstruct hand poses from RGB images to control a robot hand. A PAIRS Lab prototype on the wrist records muscle activity and motion alongside gestures.
-    covers: [multimodal-sensing]
+      I reconstruct 3D hand poses from monocular RGB images and retarget them to a robot hand in simulation. I also built a wristband that records muscle activity and inertial signals. Here, both reach a robot hand, which repeats the gesture.
+    covers: [human-sensing, multimodal-sensing]
     links:
       - title: Hand retargeting
         url: /projects/monocular-hand-control/
-      - title: PAIRS Lab demo
-        url: /publications/#wrist-sensing
-  - title: Embodied intelligence
-    description: How does a robot turn an instruction into movement?
+      - title: Wrist sensing
+        url: /projects/#wrist-sensing
+  - title: Agentic robot systems
+    description: Building agents that turn instructions into robot actions.
     context: >-
-      I connected a Qwen model that runs locally to the motion-control interface of a Unitree Go1. Pick an instruction and watch the real robot.
+      I deployed a Qwen model locally and connected it to the motion-control interface of a Unitree Go1, so that the robot acts on natural-language instructions. The film shows the real robot.
+    covers: [embodied-intelligence]
     links:
       - title: Quadruped control
         url: /projects/language-quadruped/
